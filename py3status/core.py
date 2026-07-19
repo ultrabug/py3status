@@ -13,7 +13,7 @@ from threading import Event, Thread
 from traceback import extract_tb, format_stack, format_tb
 
 from py3status.command import CommandServer
-from py3status.constants import LOGGING_CONFIG, LOGGING_LOG_FILE_CONFIG
+from py3status.constants import CONFIG_RESERVED_SECTIONS, LOGGING_CONFIG, LOGGING_LOG_FILE_CONFIG
 from py3status.events import Events
 from py3status.formatter import expand_color
 from py3status.helpers import print_stderr
@@ -25,17 +25,6 @@ from py3status.profiling import profile
 from py3status.udev_monitor import UdevMonitor
 
 DBUS_LEVELS = {"error": "critical", "warning": "normal", "info": "low"}
-
-CONFIG_SPECIAL_SECTIONS = [
-    ".group_extras",
-    ".module_groups",
-    "general",
-    "i3s_modules",
-    "on_click",
-    "order",
-    "py3_modules",
-    "py3status",
-]
 
 ENTRY_POINT_NAME = "py3status"
 ENTRY_POINT_KEY = "entry_point"
@@ -237,6 +226,7 @@ class Py3statusWrapper:
         self.notified_messages = {}
         self.options = options
         self.output_modules = {}
+        self.output_module_name_map = {}
         self.py3_modules = []
         self.loaded_entry_points = None
         self.running = True
@@ -615,7 +605,7 @@ class Py3statusWrapper:
 
     def setup(self):
         """
-        Setup py3status and spawn i3status/events/modules threads.
+        Setup py3status and spawn events/modules threads.
         """
         # set up early to log config parsing
         self._setup_logging()
@@ -914,6 +904,7 @@ class Py3statusWrapper:
         """
         py3_config = self.config["py3_config"]
         output_modules = self.output_modules
+        output_module_name_map = {}
         # position in the bar of the modules
         positions = {}
         for index, name in enumerate(py3_config["order"]):
@@ -922,14 +913,17 @@ class Py3statusWrapper:
             positions[name].append(index)
 
         # py3status modules
-        for name in self.modules:
+        for name, module in self.modules.items():
             if name not in output_modules:
                 output_modules[name] = {}
                 output_modules[name]["position"] = positions.get(name, [])
                 output_modules[name]["module"] = self.modules[name]
                 output_modules[name]["color"] = self.mappings_color.get(name)
 
+            output_module_name_map[(module.module_name, module.module_inst)] = name
+
         self.output_modules = output_modules
+        self.output_module_name_map = output_module_name_map
 
     def create_mappings(self, config):
         """
@@ -938,7 +932,7 @@ class Py3statusWrapper:
         mappings = {}
         for name, cfg in config.items():
             # Ignore special config sections.
-            if name in CONFIG_SPECIAL_SECTIONS:
+            if name in CONFIG_RESERVED_SECTIONS:
                 continue
             color = self.get_config_attribute(name, "color")
             if hasattr(color, "none_setting"):
@@ -986,18 +980,18 @@ class Py3statusWrapper:
             self.inhibit_signal_ts = time.monotonic() + 0.1
 
     def wake_modules(self):
-        # Wake up all py3modules.
+        # Wake up all modules.
         for module in self.output_modules.values():
             module["module"].wake()
 
     @profile
     def run(self):
         """
-        Main py3status loop, continuously read from i3status and modules
-        and output it to i3bar for displaying.
+        Main py3status loop, continuously read from
+        modules and output to i3bar for displaying.
         """
-        # SIGUSR1 forces a refresh of the bar both for py3status and i3status,
-        # this mimics the USR1 signal handling of i3status (see man i3status)
+        # SIGUSR1 forces a refresh of the bar, this
+        # mimics the USR1 signal handling of i3status
         signal(SIGUSR1, self.sig_handler)
         signal(SIGTERM, self.terminate)
 

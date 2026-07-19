@@ -2,7 +2,6 @@ import argparse
 import os
 from pathlib import Path
 from platform import python_version
-from shutil import which
 
 from py3status.version import version
 
@@ -61,7 +60,7 @@ def parse_cli_args():
 
     # command line options
     parser = Parser(
-        description="The agile, python-powered, i3status wrapper",
+        description="The agile, python-powered statusline generator",
         formatter_class=HelpFormatter,
     )
     parser.add_argument(
@@ -110,7 +109,7 @@ def parse_cli_args():
         "--standalone",
         action="store_true",
         dest="standalone",
-        help="run py3status without i3status",
+        help=argparse.SUPPRESS,
     )
     parser.add_argument(
         "-t",
@@ -133,11 +132,11 @@ def parse_cli_args():
         "-u",
         "--i3status",
         action="store",
-        default=which("i3status") or "i3status",
+        nargs="?",
+        const=True,
         dest="i3status_path",
-        help="specify i3status path",
+        help=argparse.SUPPRESS,
         metavar="PATH",
-        type=Path,
     )
     parser.add_argument(
         "-v",
@@ -191,6 +190,8 @@ def parse_cli_args():
 
     # defaults
     del options.print_version
+    del options.standalone
+    del options.i3status_path
     options.minimum_interval = 0.1  # minimum module update interval
     options.click_events = not options.__dict__.pop("disable_click_events")
 
