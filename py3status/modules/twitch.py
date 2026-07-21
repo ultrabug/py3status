@@ -109,19 +109,11 @@ class Py3status:
 
     class Meta:
         deprecated = {
-            "remove": [{"param": "format_invalid", "msg": "obsolete"}],
             "rename": [
                 {
                     "param": "tag_delimiter",
                     "new": "format_tag_separator",
                     "msg": "obsolete parameter, use format_tag_separator",
-                }
-            ],
-            "rename_placeholder": [
-                {
-                    "placeholder": "stream_name",
-                    "new": "display_name",
-                    "format_strings": ["format"],
                 }
             ],
         }
@@ -269,7 +261,6 @@ class Py3status:
 
         twitch_data = {
             "user": self.user,
-            # ensure display name is still there, deprecate+remove later?
             "display_name": self.user["display_name"],
         }
         current_format = ""
