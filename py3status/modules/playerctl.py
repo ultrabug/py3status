@@ -118,15 +118,6 @@ class Py3status:
     thresholds = {"status": [("Playing", "good"), ("Paused", "degraded"), ("Stopped", "bad")]}
     volume_delta = 10
 
-    class Meta:
-        update_config = {
-            "update_placeholder_format": [
-                {
-                    "format_strings": ["format_player"],
-                }
-            ]
-        }
-
     def post_config_hook(self):
         # Initialize module settings
         self._setup_buttons()
