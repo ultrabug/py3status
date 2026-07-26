@@ -103,6 +103,7 @@ class Py3:
         self._format_color_names = {}
         self._format_placeholders = {}
         self._format_placeholders_cache = {}
+        self._has_thresholds = None
         self._logger = None
         self._module = module
         self._replacements = None
@@ -676,6 +677,12 @@ class Py3:
         self._format_placeholders_cache[format_string][key] = False
         return False
 
+    def _thresholds_available(self):
+        if self._has_thresholds is None:
+            module = getattr(self, "_py3status_module", None)
+            self._has_thresholds = bool(getattr(module, "thresholds", None))
+        return self._has_thresholds
+
     def get_color_names_list(self, format_string, matches=None):
         """
         Returns a list of color names in ``format_string``.
@@ -693,9 +700,7 @@ class Py3:
             [seq] 	matches any character in seq
             [!seq] 	matches any character not in seq
         """
-        if not getattr(self._py3status_module, "thresholds", None):
-            return []
-        elif not format_string:
+        if not self._thresholds_available() or not format_string:
             return []
 
         try:
@@ -1208,6 +1213,9 @@ class Py3:
         :param thresholds: dict containing threshold values
         :param format_string: format string to check for threshold names
         """
+        if not self._thresholds_available() or not thresholds or "color=" not in format_string:
+            return
+
         try:
             names = self._threshold_update_names[format_string]
         except KeyError:
