@@ -881,7 +881,7 @@ class Py3:
             return result
         except Exception as err:
             self._report_exception(f"Invalid format `{format_string}` ({err})")
-            return f"invalid format ({err})"
+            raise
 
     def composite_update(self, item, update_dict, soft=False):
         """
