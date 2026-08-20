@@ -10,7 +10,8 @@ Configuration parameters:
         (default '\[Reject\]')
     format_device: display format for USB devices
         (default '{format_button_reject} [{name}|{usb_id}] {format_button_allow}')
-    format_device_separator: show separator if more than one (default ' ')
+    format_device_separator: show separator if more than one;
+        booleans control native separators (default ' ')
 
 Format placeholders:
     {device}                  number of USB devices
@@ -139,8 +140,7 @@ class Py3status:
 
             device_info.append(self.py3.safe_format(self.format_device, device))
 
-        format_device_separator = self.py3.safe_format(self.format_device_separator)
-        format_device = self.py3.composite_join(format_device_separator, device_info)
+        format_device = self.py3.safe_join(self.format_device_separator, device_info)
 
         return format_device
 

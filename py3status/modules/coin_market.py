@@ -13,7 +13,8 @@ Configuration parameters:
     format_coin: display format for coins
         *(default '{name} ${usd_price:.2f} '
         '[\?color=usd_percent_change_24h {usd_percent_change_24h:.1f}%]')*
-    format_coin_separator: show separator if more than one (default ' ')
+    format_coin_separator: show separator if more than one;
+        booleans control native separators (default ' ')
     markets: specify a list of markets (default ['btc', 'eth'])
     thresholds: specify color thresholds to use
         (default [(-100, 'bad'), (0, 'good')])
@@ -180,8 +181,7 @@ class Py3status:
 
             new_coin.append(self.py3.safe_format(self.format_coin, market))
 
-        format_coin_separator = self.py3.safe_format(self.format_coin_separator)
-        format_coin = self.py3.composite_join(format_coin_separator, new_coin)
+        format_coin = self.py3.safe_join(self.format_coin_separator, new_coin)
 
         return {
             "cached_until": self.py3.time_in(self.cache_timeout),

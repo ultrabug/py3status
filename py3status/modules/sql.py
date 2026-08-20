@@ -6,7 +6,8 @@ Configuration parameters:
     database: specify database name to import (default None)
     format: display format for this module (default '{format_row}')
     format_row: display format for SQL rows (default '')
-    format_separator: show separator if more than one (default ' ')
+    format_separator: show separator if more than one;
+        booleans control native separators (default ' ')
     parameters: specify connection parameters to use (default None)
     query: specify command to query a database (default None)
     thresholds: specify color thresholds to use (default [])
@@ -159,8 +160,7 @@ class Py3status:
 
                 new_data.append(self.py3.safe_format(self.format_row, row))
 
-            format_separator = self.py3.safe_format(self.format_separator)
-            format_row = self.py3.composite_join(format_separator, new_data)
+            format_row = self.py3.safe_join(self.format_separator, new_data)
             sql_data.update({"row": count_row, "format_row": format_row})
 
             for x in self.thresholds_init["format"]:

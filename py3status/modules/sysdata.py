@@ -13,7 +13,8 @@ Configuration parameters:
         '{mem_total_unit} ({mem_used_percent}%)]')*
     format_cpu: display format for CPUs
         (default '\?color=used_percent {used_percent}%')
-    format_cpu_separator: show separator if more than one (default ' ')
+    format_cpu_separator: show separator if more than one;
+        booleans control native separators (default ' ')
     mem_unit: the unit of memory to use in report, case insensitive.
         ['dynamic', 'KiB', 'MiB', 'GiB'] (default 'GiB')
     swap_unit: the unit of swap to use in report, case insensitive.
@@ -501,8 +502,7 @@ class Py3status:
                         self.py3.threshold_get_color(cpu[x], x)
                 new_cpu.append(self.py3.safe_format(self.format_cpu, cpu))
 
-            format_cpu_separator = self.py3.safe_format(self.format_cpu_separator)
-            sys["format_cpu"] = self.py3.composite_join(format_cpu_separator, new_cpu)
+            sys["format_cpu"] = self.py3.safe_join(self.format_cpu_separator, new_cpu)
 
     def _update_cpu_temp(self, sys):
         sys["cpu_temp"], sys["cpu_temp_unit"] = self._get_cputemp(self.cpu_temp_unit)

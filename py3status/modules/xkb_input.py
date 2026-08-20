@@ -9,7 +9,8 @@ Configuration parameters:
     format: display format for this module (default '{format_input}')
     format_input: display format for inputs
         (default '[{alias}][\?soft  ][\?color=s {s}[ {v}]]')
-    format_input_separator: show separator if more than one (default ' ')
+    format_input_separator: show separator if more than one;
+        booleans control native separators (default ' ')
     inputs: specify a list of inputs to use in swaymsg (default [])
     switcher: specify xkb-switch, xkblayout-state, xkbgroup,
         or swaymsg to use, otherwise auto (default None)
@@ -447,8 +448,7 @@ class Py3status:
                     self.py3.threshold_get_color(_input[x], x)
             new_input.append(self.py3.safe_format(self.format_input, _input))
 
-        format_input_separator = self.py3.safe_format(self.format_input_separator)
-        format_input = self.py3.composite_join(format_input_separator, new_input)
+        format_input = self.py3.safe_join(self.format_input_separator, new_input)
 
         input_data = {
             "format_input": format_input,
