@@ -8,6 +8,17 @@ from py3status.composite import Composite
 from py3status.constants import COLOR_NAMES, COLOR_NAMES_EXCLUDED
 
 
+class FormatString(str):
+    """A module format string carrying its configuration setting name."""
+
+    __slots__ = ("setting_name",)
+
+    def __new__(cls, value, setting_name):
+        instance = super().__new__(cls, value)
+        instance.setting_name = setting_name
+        return instance
+
+
 def expand_color(color, default=None, passthrough=False, block=None):
     """
     Expand various colors to #RRGGBB.
