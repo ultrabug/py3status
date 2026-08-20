@@ -10,7 +10,7 @@ from types import FunctionType
 
 from py3status.composite import Composite
 from py3status.constants import MARKUP_LANGUAGES, ON_ERROR_VALUES, POSITIONS
-from py3status.formatter import Formatter
+from py3status.formatter import FormatString, Formatter
 from py3status.log import module_logger_name
 from py3status.profiling import profile
 from py3status.py3 import ModuleErrorException, Py3
@@ -176,7 +176,19 @@ class Module:
                     "post_config_hook failed", notify_user=False, name=self.module_logger_name
                 )
                 self._logger.error("terminating module")
+        # Re-run in case post_config_hook() reassigned a format_* attribute (eg. file_status
+        # re-assigns self.format via .replace(), not update_placeholder_formats()).
+        self._attach_format_setting_names()
         self.enabled = True
+
+    def _attach_format_setting_names(self):
+        """Attach setting names to configured module format strings."""
+        for name in dir(self.module_class):
+            if name != "format" and not name.startswith("format_"):
+                continue
+            value = getattr(self.module_class, name)
+            if isinstance(value, str) and getattr(value, "setting_name", None) != name:
+                setattr(self.module_class, name, FormatString(value, name))
 
     def runtime_error(self, msg, method):
         """
@@ -759,6 +771,10 @@ class Module:
                                 format_string, placeholder_formats
                             )
                             setattr(class_inst, format_param, format)
+
+            # Name format strings before post_config_hook() runs, so code inside
+            # it (eg. lm_sensors) can already rely on the names being correct.
+            self._attach_format_setting_names()
 
             # Add the py3 module helper if modules self.py3 is not defined
             if not hasattr(self.module_class, "py3"):

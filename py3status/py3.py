@@ -15,7 +15,7 @@ from time import sleep
 from uuid import uuid4
 
 from py3status import exceptions
-from py3status.formatter import Composite, Formatter, expand_color
+from py3status.formatter import Composite, FormatString, Formatter, expand_color
 from py3status.log import log_message, module_logger_name
 from py3status.request import HttpResponse
 from py3status.storage import Storage
@@ -789,8 +789,11 @@ class Py3:
         This is useful when for example a placeholder has a floating point
         value but by default we only want to show it to a certain precision.
         """
-
-        return self._formatter.update_placeholder_formats(format_string, formats)
+        result = self._formatter.update_placeholder_formats(format_string, formats)
+        setting_name = getattr(format_string, "setting_name", None)
+        if setting_name is not None and getattr(result, "setting_name", None) is None:
+            result = FormatString(result, setting_name)
+        return result
 
     def safe_format(
         self,

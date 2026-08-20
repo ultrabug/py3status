@@ -1,9 +1,8 @@
 from pprint import pformat
 
 from py3status.composite import Composite
-from py3status.formatter import Formatter
+from py3status.formatter import FormatString, Formatter
 from py3status.py3 import Py3
-
 
 py3 = Py3()
 
@@ -102,6 +101,19 @@ def test_safe_join_native_separator_nested():
         {"full_text": "two"},
         {"full_text": " Y"},
     ]
+
+
+def test_update_placeholder_formats_preserves_setting_name(monkeypatch):
+    monkeypatch.setattr(Py3, "_formatter", None)
+    scoped_py3 = Py3(MockModule({}))
+
+    named = FormatString("{value}", "format")
+    result = scoped_py3.update_placeholder_formats(named, {"value": ":.2f"})
+    assert result == "{value:.2f}"
+    assert result.setting_name == "format"
+
+    plain_result = scoped_py3.update_placeholder_formats("{value}", {"value": ":.2f"})
+    assert getattr(plain_result, "setting_name", None) is None
 
 
 def test_format_units():
