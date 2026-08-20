@@ -386,7 +386,7 @@ class Py3status:
             "total_minutes": total_minutes,
         }
 
-    def _format_timedelta(self, index, time_delta, event_active):
+    def _format_timedelta(self, time_delta, event_active):
         """
         Formats the dict time_to containing days/hours/minutes until an
         event starts into a composite according to time_to_formatted.
@@ -453,7 +453,7 @@ class Py3status:
             else:
                 event_active = False
 
-            event_dict["format_timer"] = self._format_timedelta(index, time_delta, event_active)
+            event_dict["format_timer"] = self._format_timedelta(time_delta, event_active)
 
             if self.warn_threshold > 0:
                 self._check_warn_threshold(time_delta, event_dict)
