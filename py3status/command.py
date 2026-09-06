@@ -94,9 +94,6 @@ examples:
 
         # list all modules
         py3-cmd list --all
-
-        # show full (i.e. docstrings)
-        py3-cmd list vnstat uname -f
 """
 REFRESH_EPILOG = """
 examples:
@@ -143,7 +140,6 @@ LIST_OPTIONS = [
     ("", "all", "show all modules"),
     ("", "core", "show core modules"),
     ("", "user", "show user modules"),
-    ("f", "full", "show full (i.e. docstrings)"),
 ]
 REFRESH_OPTIONS = [("all", "refresh all modules")]
 # i3bar mouse button numbers (on_click, py3-cmd click)
@@ -358,7 +354,7 @@ def build_command_parser():
         arg = f"--{name}"
         sp.add_argument(arg, action="store_true", help=msg)
 
-    # list subparser: add all, core, user, full
+    # list subparser: add all, core, user
     sp = sps["list"]
     for short, name, msg in LIST_OPTIONS:
         name = f"--{name}"
