@@ -389,21 +389,12 @@ def command_parser():
         else:
             options.modifiers = []
     elif options.command == "refresh":
-        # refresh all
-        # ALL_DEPRECATION
         if options.module is None:
             options.module = []
-        # end
-        valid = False
-        if options.all:  # keep this
+        if options.all:
             options.command = "refresh_all"
             options.module = []
-            valid = True
-        if "all" in options.module:  # remove this later
-            options.command = "refresh_all"
-            options.module = []
-            valid = True
-        if not options.module and not valid:
+        elif not options.module:
             sps["refresh"].error("missing positional or optional arguments")
     elif options.command == "list":
         parse_list(options, sps)
