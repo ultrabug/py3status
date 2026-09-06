@@ -8,9 +8,17 @@ def test_core_module_docstrings_no_format_argument():
     assert "".join(data["clock"]).startswith("Display date and time.")
 
 
+def test_core_module_docstrings_name_filter_skips_unmatched_modules():
+    # name_filter skips parsing unmatched files, not just filters the results
+    data = core_module_docstrings(name_filter=["clock"])
+    assert list(data) == ["clock"]
+
+    data = core_module_docstrings(name_filter=["coin*"])
+    assert set(data) == {"coin_balance", "coin_market"}
+
+
 def test_docstring_to_markdown_escapes_tags_in_summary():
-    # a summary line containing < > & gets HTML-escaped for markdown display -
-    # show_modules() (py3-cmd list) has to undo this for plain-text output
+    # a summary containing < > & gets HTML-escaped for markdown display
     raw = "Do a thing with <input> & things.\n"
     markdown = _docstring_to_markdown(raw.strip().split("\n"))
     assert "&lt;input&gt;" in markdown[0]
@@ -26,8 +34,7 @@ def test_show_modules_brief_mode(capsys):
 
 
 def test_show_modules_unescapes_tags_in_summary(capsys, monkeypatch):
-    # regression guard for the HTML-escaping show_modules() has to undo -
-    # a module whose summary contains < > & must print them raw, not escaped
+    # show_modules() must undo the escaping - print < > & raw, not as entities
     def fake_docstrings(**kwargs):
         return {"fake_module": ["Do a thing with <input> & things.\n"]}
 
@@ -41,9 +48,7 @@ def test_show_modules_unescapes_tags_in_summary(capsys, monkeypatch):
 
 
 def test_show_modules_brief_mode_has_no_leftover_markdown():
-    # broad sweep: every core module's one-line summary, run through the real
-    # show_modules()/list pipeline, must be plain text - no leftover HTML-escaped
-    # tag entities from _docstring_to_markdown()'s display-only escaping.
+    # broad sweep: no module's summary should leak HTML-escaped tag entities
     import contextlib
     import io
 
