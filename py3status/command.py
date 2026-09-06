@@ -84,26 +84,6 @@ examples:
         # more options. however, there are no modules that
         # uses the aforementioned options.
 """
-DOCSTRING_EPILOG = """
-examples:
-    check:
-        # check one or more docstrings
-        py3-cmd docstring --check clock loadavg xrandr
-
-        # check all docstrings
-        py3-cmd docstring --check
-
-    diff:
-        # show diff docstrings
-        py3-cmd docstring --diff
-
-    update:
-        # update one or more docstrings
-        py3-cmd docstring --update clock loadavg xrandr
-
-        # update modules according to README.md
-        py3-cmd docstring --update modules
-"""
 LIST_EPILOG = """
 examples:
     list:
@@ -136,7 +116,6 @@ examples:
 EPILOGS = {
     "refresh": REFRESH_EPILOG,
     "list": LIST_EPILOG,
-    "docstring": DOCSTRING_EPILOG,
     "click": CLICK_EPILOG,
 }
 INFORMATION = [
@@ -145,7 +124,6 @@ INFORMATION = [
 ]
 SUBPARSERS = [
     ("click", "click modules", "+"),
-    ("docstring", "docstring utility", "*"),
     ("list", "list modules", "*"),
     ("refresh", "refresh modules", "*"),
     # ('exec', 'execute methods', '+'),
@@ -166,11 +144,6 @@ LIST_OPTIONS = [
     ("", "core", "show core modules"),
     ("", "user", "show user modules"),
     ("f", "full", "show full (i.e. docstrings)"),
-]
-DOCSTRING_OPTIONS = [
-    ("check", "check docstrings"),
-    ("diff", "diff docstrings"),
-    ("update", "update docstrings"),
 ]
 REFRESH_OPTIONS = [("all", "refresh all modules")]
 # i3bar mouse button numbers (on_click, py3-cmd click)
@@ -354,13 +327,10 @@ def build_command_parser():
     subparsers = parser.add_subparsers(dest="command", metavar=metavar)
     sps = {}
 
-    # subparsers: add click, list, refresh... hide docstring
+    # subparsers: add click, list, refresh
     data = {"formatter_class": argparse.RawTextHelpFormatter}
     for name, msg, nargs in SUBPARSERS:
         data.update({"epilog": EPILOGS[name], "help": msg})
-        # don't show docstring in py3-cmd --help
-        if name in ["docstring"]:
-            del data["help"]
         sps[name] = subparsers.add_parser(name, **data)
         sps[name].add_argument(nargs=nargs, dest="module", help="module name")
 
@@ -381,12 +351,6 @@ def build_command_parser():
             sp.add_argument(arg, metavar="KEY", help=msg)
         else:
             sp.add_argument(arg, metavar="INT", type=int, help=msg)
-
-    # docstring subparser: add check, diff, update
-    sp = sps["docstring"]
-    for name, msg in DOCSTRING_OPTIONS:
-        arg = f"--{name}"
-        sp.add_argument(arg, action="store_true", help=msg)
 
     # refresh subparser: add all
     sp = sps["refresh"]
@@ -445,8 +409,8 @@ def command_parser():
             valid = True
         if not options.module and not valid:
             sps["refresh"].error("missing positional or optional arguments")
-    elif options.command in ["list", "docstring"]:
-        parse_list_or_docstring(options, sps)
+    elif options.command == "list":
+        parse_list(options, sps)
         parser.exit()
     elif options.version:
         # print version
@@ -485,9 +449,9 @@ def command_parser():
     return options
 
 
-def parse_list_or_docstring(options, sps):
+def parse_list(options, sps):
     """
-    Handle py3-cmd list and docstring options.
+    Handle py3-cmd list options.
     """
     import py3status.docstrings as docstrings
 
@@ -511,30 +475,11 @@ def parse_list_or_docstring(options, sps):
     modules = [Path(x).stem for x in config["module"]]
 
     # list module names and details
-    if config["command"] == "list":
-        tests = [not config[x] for x in ["all", "user", "core"]]
-        if all([not modules] + tests):
-            msg = "missing positional or optional arguments"
-            sps["list"].error(msg)
-        docstrings.show_modules(config, modules)
-
-    # docstring formatting and checking
-    elif config["command"] == "docstring":
-        if config["check"]:
-            docstrings.check_docstrings(False, config, modules)
-        elif config["diff"]:
-            docstrings.check_docstrings(True, config, None)
-        elif config["update"]:
-            if not modules:
-                msg = "missing positional arguments or `modules`"
-                sps["docstring"].error(msg)
-            if "modules" in modules:
-                docstrings.update_docstrings()
-            else:
-                docstrings.update_readme_for_modules(modules)
-        else:
-            msg = "missing positional or optional arguments"
-            sps["docstring"].error(msg)
+    tests = [not config[x] for x in ["all", "user", "core"]]
+    if all([not modules] + tests):
+        msg = "missing positional or optional arguments"
+        sps["list"].error(msg)
+    docstrings.show_modules(config, modules)
 
 
 def send_command():
