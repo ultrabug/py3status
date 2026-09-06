@@ -426,7 +426,7 @@ def module_function(self):
 
 All contributed modules should have correct documentation. A module's
 docstring is used to generate its entry on the
-[available modules](modules.md) page, and `py3-cmd list --full`.
+[available modules](modules.md) page.
 
 It starts with a single line summary, a blank line, and a longer
 description. Then come these sections, in this order, each one only if

@@ -31,7 +31,7 @@ Usage:
 
 ### list
 
-Print a list of matching modules or module docstrings.
+Print a list of matching modules.
 ```bash
 {{ command_help('list') }}
 ```

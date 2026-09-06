@@ -60,14 +60,6 @@ def core_module_docstrings(include_core=True, include_user=False, config=None):
 
 re_listing = re.compile(r"^\w.*:$")
 
-# match in module docstring; \Z not $, to dodge "unmatchable dollar" linters
-re_to_param = re.compile(r"^- `([a-z<][^`]*)`(\Z|[ \t])")
-re_to_status = re.compile(r"^- `({[^`]*})`(\Z|[ \t])")
-re_to_item = re.compile(r"^\s+-")
-re_to_data = re.compile(r"^\*\*(author|license|source)\*\*(\Z|[ \t])")
-re_to_tag = re.compile("&lt;([^.]*)&gt;")
-re_to_defaults = re.compile(r"\*(\(default.*?\))\*", re.DOTALL)
-
 # name can contain spaces (eg "swaymsg (extra):", "format, format_forecast:");
 # lazy .*? stops at the first colon+boundary so it won't over-match into the
 # description's own trailing colon (eg "...refresh interval ... the site:")
@@ -110,44 +102,6 @@ def _reformat_docstring(doc, format_fn, code_newline=""):
                 status["listing"] = True
         out.append(line.rstrip() + "\n")
     return out
-
-
-def _markdown_to_docstring(doc):
-    """
-    format from Markdown to docstring
-    """
-
-    def format_fn(line, status):
-        """format function"""
-        # strip a bullet's embedded blank-line spacer and/or trailing "\n" so
-        # the \Z-anchored regexes below match either shape (see
-        # _docstring_to_markdown()'s bullet format)
-        line = line.strip("\n")
-        # swap &lt; &gt; to < >
-        line = re_to_tag.sub(r"<\1>", line)
-        if re_to_data.match(line):
-            line = re_to_data.sub(r"@\1 ", line)
-            status["eat_line"] = True
-        if status["listing"]:
-            # parameters
-            if re_to_param.match(line):
-                line = re_to_param.sub(r"    \1: ", line)
-            # status items
-            elif re_to_status.match(line):
-                line = re_to_status.sub(r"    \1 ", line)
-            # bullets
-            elif re_to_item.match(line):
-                line = re_to_item.sub(r"    -", line)
-            # is continuation line
-            else:
-                line = " " * 8 + line.lstrip()
-        return line
-
-    out = _reformat_docstring(doc, format_fn)
-    # strip *(...)* on the joined text, not per-line, so a multiline default
-    # (eg a list of tuples) still matches across the line break
-    text = re_to_defaults.sub(r"\1", "".join(out), count=0)
-    return text.splitlines(keepends=True)
 
 
 def _docstring_to_markdown(doc):
@@ -205,9 +159,8 @@ def _docstring_to_markdown(doc):
 
 def show_modules(config, modules_list):
     """
-    List modules available optionally with details.
+    List modules available.
     """
-    details = config["full"]
     core_mods = not config["user"]
     user_mods = not config["core"]
 
@@ -226,14 +179,9 @@ def show_modules(config, modules_list):
         new_modules = list(modules)
 
     for name in sorted(new_modules):
-        module = _markdown_to_docstring(modules[name])
-        desc = module[0][:-1]
-        if details:
-            dash_len = len(name) + 4
-            print("#" * dash_len)
-            print(f"# {name} #")
-            print("#" * dash_len)
-            for description in module:
-                print(description[:-1])
-        else:
-            print(f"{name:<22} {desc}")
+        # the summary line was HTML-escaped for markdown display; undo that
+        # for plain-text terminal output
+        desc = modules[name][0].rstrip("\n")
+        for entity, char in (("&lt;", "<"), ("&gt;", ">"), ("&amp;", "&")):
+            desc = desc.replace(entity, char)
+        print(f"{name:<22} {desc}")
