@@ -1,6 +1,7 @@
 import ast
 import re
 import warnings
+from fnmatch import fnmatch
 from pathlib import Path
 
 
@@ -11,10 +12,15 @@ def modules_directory():
     return Path(__file__).resolve().parent / "modules"
 
 
-def core_module_docstrings(include_core=True, include_user=False, config=None):
+def core_module_docstrings(include_core=True, include_user=False, config=None, name_filter=None):
     """
     Get docstrings for all core modules and user ones if requested
     returns a dict of {<module_name>: <docstring>}
+
+    `name_filter`, if given, is a list of fnmatch patterns - a module whose
+    name matches none of them is skipped entirely (not even parsed), so a
+    caller like show_modules() asking for one or two specific modules
+    doesn't pay to parse and convert every module's docstring.
     """
     paths = {}
     docstrings = {}
@@ -31,6 +37,12 @@ def core_module_docstrings(include_core=True, include_user=False, config=None):
                 if file.suffix != ".py":
                     continue
                 paths[file.stem] = (file, "user")
+
+    if name_filter is not None:
+        paths = {
+            name: p for name, p in paths.items() if any(fnmatch(name, pat) for pat in name_filter)
+        }
+
     for name in paths:
         path, module_type = paths[name]
         with path.open() as f:
@@ -164,12 +176,15 @@ def show_modules(config, modules_list):
     core_mods = not config["user"]
     user_mods = not config["core"]
 
-    modules = core_module_docstrings(include_core=core_mods, include_user=user_mods, config=config)
+    modules = core_module_docstrings(
+        include_core=core_mods,
+        include_user=user_mods,
+        config=config,
+        name_filter=modules_list or None,
+    )
 
     new_modules = []
     if modules_list:
-        from fnmatch import fnmatch
-
         for _filter in modules_list:
             for name in modules:
                 if fnmatch(name, _filter):
@@ -179,8 +194,7 @@ def show_modules(config, modules_list):
         new_modules = list(modules)
 
     for name in sorted(new_modules):
-        # the summary line was HTML-escaped for markdown display; undo that
-        # for plain-text terminal output
+        # undo the HTML-escaping markdown display needed, for plain-text output
         desc = modules[name][0].rstrip("\n")
         for entity, char in (("&lt;", "<"), ("&gt;", ">"), ("&amp;", "&")):
             desc = desc.replace(entity, char)
