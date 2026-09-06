@@ -123,7 +123,6 @@ SUBPARSERS = [
     ("click", "click modules", "+"),
     ("list", "list modules", "*"),
     ("refresh", "refresh modules", "*"),
-    # ('exec', 'execute methods', '+'),
 ]
 CLICK_OPTIONS = [
     ("button", "specify a button number (default %(default)s)"),
@@ -150,8 +149,6 @@ BUTTON_NUMBERS = {
     "scroll up": 4,
     "scroll down": 5,
 }
-# ALIAS_DEPRECATION: click aliases, eg leftclick
-ALIAS_BUTTONS = {name.replace(" ", ""): number for name, number in BUTTON_NUMBERS.items()}
 
 
 class CommandRunner:
@@ -318,9 +315,8 @@ def build_command_parser():
     for short, name, msg in INFORMATION:
         parser.add_argument(f"-{short}", f"--{name}", action="store_true", help=msg)
 
-    # make subparsers // ALIAS_DEPRECATION: remove metavar later
-    metavar = "{click,list,refresh}"
-    subparsers = parser.add_subparsers(dest="command", metavar=metavar)
+    # make subparsers
+    subparsers = parser.add_subparsers(dest="command")
     sps = {}
 
     # subparsers: add click, list, refresh
@@ -329,11 +325,6 @@ def build_command_parser():
         data.update({"epilog": EPILOGS[name], "help": msg})
         sps[name] = subparsers.add_parser(name, **data)
         sps[name].add_argument(nargs=nargs, dest="module", help="module name")
-
-    # ALIAS_DEPRECATION: subparsers: add click (aliases)
-    for name in sorted(ALIAS_BUTTONS):
-        sps[name] = subparsers.add_parser(name)
-        sps[name].add_argument(nargs="+", dest="module", help="module name")
 
     # click subparser: add button, index, width, height, relative_{x,y}, x, y
     sp = sps["click"]
@@ -410,24 +401,14 @@ def command_parser():
     elif not options.command:
         parser.error("too few arguments")
 
-    # ALIAS_DEPRECATION
-    alias = options.command in ALIAS_BUTTONS
-
     # py3-cmd click 3 dpms ==> py3-cmd click --button 3 dpms
     new_modules = []
     for index, name in enumerate(options.module):
         if name.isdigit():
-            if alias:
-                continue
             if not index:  # zero index
                 options.button = int(name)
         else:
             new_modules.append(name)
-
-    # ALIAS_DEPRECATION: Convert (click) aliases to buttons
-    if alias:
-        options.button = ALIAS_BUTTONS[options.command]
-        options.command = "click"
 
     if options.command == "click" and not new_modules:
         sps[options.command].error("too few arguments")
