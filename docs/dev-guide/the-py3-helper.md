@@ -269,6 +269,14 @@ This is useful because we just get simple placeholder without any
 formatting that may be applied to them
 eg ``'{placeholder:.2f}'`` will give ``['{placeholder}']``
 
+### get_config(name)
+
+Return a supported py3status configuration value. Supported names:
+`module.testing` (`True` when the module runs under module_test),
+`module.full_name` (this module's own full name, eg `"disk_info /"`),
+`wm.name`, `wm.msg` (eg `"swaymsg"`), `wm.nag` (eg `"swaynag"`) and
+`i3status.path`. Raises `ValueError` for any other name.
+
 ### get_wm_msg()
 
 Deprecated, use `get_config("wm.msg")` instead.

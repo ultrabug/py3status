@@ -473,13 +473,20 @@ class Py3:
         """
         Return a supported py3status configuration value. Supported names:
         `module.testing` (`True` when the module runs under module_test),
-        `wm.name`, `wm.msg` (eg `"swaymsg"`) and `wm.nag` (eg `"swaynag"`).
-        Raises `ValueError` for any other name.
+        `module.full_name` (this module's own full name, eg `"disk_info /"`),
+        `wm.name`, `wm.msg` (eg `"swaymsg"`), `wm.nag` (eg `"swaynag"`) and
+        `i3status.path`. Raises `ValueError` for any other name.
         """
         if name == "module.testing":
             return bool(self._py3_wrapper.config.get("testing"))
+        if name == "module.full_name":
+            return self._module_full_name
         if name in ("wm.name", "wm.msg", "wm.nag"):
             return self._py3_wrapper.config["wm"][name.removeprefix("wm.")]
+        if name == "i3status.path":
+            # the deprecated -u/--i3status option
+            value = self._py3_wrapper.config.get("i3status")
+            return str(value) if isinstance(value, Path) else value
         raise ValueError(f"Unsupported config `{name}`")
 
     def get_wm_msg(self):
