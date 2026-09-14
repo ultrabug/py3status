@@ -187,8 +187,7 @@ class Py3status:
 
     def _write_i3status_config(self):
         def _quote(value):
-            escaped = str(value).replace("\\", "\\\\").replace('"', '\\"')
-            return f'"{escaped}"'
+            return json.dumps(str(value), ensure_ascii=False)
 
         def _format(value):
             if isinstance(value, bool):
