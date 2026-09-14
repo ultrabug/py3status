@@ -7,8 +7,11 @@ Configuration parameters:
         booleans control native separators (default ' ')
     general: specify settings for i3status general section (default {})
     modules: specify a list of i3status modules and settings,
-        optionally with `format_module` using `{output}`
-        placeholder and `interval` caching (default [])
+        optionally with `format_module` using `{output}` placeholder,
+        `interval` caching, `on_click <button>` commands (eg 1-19), and
+        the universal `min_length`/`position`/`background`/`border`/
+        `border_top`/`border_right`/`border_bottom`/`border_left`/
+        `markup`/`resources` options (default [])
 
 Format placeholders:
     {format_module} format for i3status modules
@@ -68,6 +71,7 @@ i3status {
             "name": "load",
             "format": "%1min",
             "format_module": "[\?color=darkgrey&show Load] {output}",
+            "on_click 1": "exec notify-send 'load clicked'",
         },
         {
             "name": "memory",
@@ -117,6 +121,13 @@ from tempfile import NamedTemporaryFile
 from threading import Thread
 from time import monotonic
 
+from py3status.i3status.helpers import (
+    apply_module_options,
+    dispatch_click,
+    needs_composite,
+    parse_module_options,
+)
+
 
 class Py3status:
     """ """
@@ -137,6 +148,7 @@ class Py3status:
 
         self.general = dict(self.general)
         interval = self.general.get("interval", 1)
+        module_options = {}
         for index, module in enumerate(self.modules, start=1):
             if not isinstance(module, dict):
                 raise Exception(f"module {index}: expected a dict")
@@ -145,6 +157,10 @@ class Py3status:
 
             module.setdefault("format_module", "{output}")
             module.setdefault("interval", None)
+
+            options = parse_module_options(module, self.py3)
+            if options:
+                module_options[module["name"]] = options
 
             if interval and module["interval"] and module["interval"] < interval:
                 raise Exception(
@@ -160,7 +176,12 @@ class Py3status:
         self.output = []
         self.line = ""
 
-        self.runtime = {"cache": {}, "name": {"disk_info": "disk"}}
+        self.runtime = {
+            "cache": {},
+            "clicks": {},
+            "module_options": module_options,
+            "name": {"disk_info": "disk"},
+        }
         self.t = Thread(target=self._start_loop)
         self.t.daemon = True
         self.t.start()
@@ -321,7 +342,13 @@ class Py3status:
                 item.pop("name")
                 item.pop("instance", None)
 
-                output = self.py3.safe_format(module["format_module"], {"output": item})
+                options = self.runtime["module_options"].get(module["name"])
+                output = self.py3.safe_format(
+                    module["format_module"],
+                    {"output": item},
+                    force_composite=needs_composite(options),
+                )
+                apply_module_options(output, options, module["name"], self.runtime["clicks"])
                 runtime["output"] = output
                 runtime["time"] = now
 
@@ -357,6 +384,9 @@ class Py3status:
 
     def kill(self):
         self._cleanup()
+
+    def on_click(self, event):
+        dispatch_click(self.py3, self.runtime["clicks"], event)
 
 
 if __name__ == "__main__":
