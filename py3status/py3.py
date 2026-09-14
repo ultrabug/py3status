@@ -523,6 +523,9 @@ class Py3:
         """
         self._module.prevent_refresh = True
 
+    def _run_config_click(self, event, command):
+        self._py3_wrapper.events_thread.on_click_dispatcher(self._module_full_name, event, command)
+
     def notify_user(self, msg, level="info", rate_limit=5, title=None, icon=None):
         """
         Send a notification to the user.
