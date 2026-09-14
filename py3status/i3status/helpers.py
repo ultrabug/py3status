@@ -58,6 +58,7 @@ def parse_module_options(module, py3):
     options = {}
 
     clicks = {}
+    # list(module) since we pop matched keys below while iterating
     for key in list(module):
         if not key.startswith("on_click"):
             continue
@@ -96,6 +97,7 @@ def parse_module_options(module, py3):
         if not color:
             raise Exception(f"module '{module['name']}': invalid border color")
         options["border"] = color
+        # default width of 1, matching i3bar-gaps' own default
         for side, value in border_sides.items():
             options[f"border_{side}"] = 1 if value is None else value
     elif any(value is not None for value in border_sides.values()):
@@ -111,6 +113,11 @@ def parse_module_options(module, py3):
 
 
 def needs_composite(options):
+    """
+    True if any parsed option requires per-block output (apply_module_options
+    mutates individual blocks), so safe_format() must be forced to return a
+    Composite instead of a plain string.
+    """
     if not options:
         return False
     return bool(
@@ -150,6 +157,8 @@ def apply_module_options(output, options, index, clicks_registry):
                 block["background"] = options["background"]
             if "border" in options:
                 block["border"] = options["border"]
+                # only draw the outer edge on the first/last block, or
+                # borders would appear between composite parts too
                 for side in BORDER_SIDES:
                     key = f"border_{side}"
                     if side == "left" and block_index != 0:
@@ -164,6 +173,8 @@ def apply_module_options(output, options, index, clicks_registry):
         length = sum(len(block["full_text"]) for block in output)
         if length < min_length:
             padding = min_length // 2 - length // 2
+            # can't always split the remainder evenly; when centering,
+            # randomize which side gets the extra space
             offset = min_length - (padding * 2 + length)
             position = options["position"]
             if position == "center":
