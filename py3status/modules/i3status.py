@@ -177,10 +177,9 @@ class Py3status:
         self.line = ""
 
         self.runtime = {
-            "cache": {},
+            "modules": {},
             "clicks": {},
             "module_options": module_options,
-            "name": {"disk_info": "disk"},
         }
         self.t = Thread(target=self._start_loop)
         self.t.daemon = True
@@ -271,6 +270,17 @@ class Py3status:
                 if not isinstance(items, list):
                     continue
                 self.line = ""
+                if len(items) != len(self.modules):
+                    # matched positionally below - a mismatched count would
+                    # misattribute every item after it, so surface it loudly
+                    # instead of showing plausible-looking wrong data
+                    message = (
+                        f"expected {len(self.modules)} module(s), "
+                        f"but i3status produced {len(items)}"
+                    )
+                    if message != self.error:
+                        self._set_error(message)
+                    continue
                 # refresh when i3status changes
                 changed = self.output != items
                 if changed:
@@ -282,60 +292,23 @@ class Py3status:
         finally:
             self._cleanup()
 
-    def _find_module(self, item):
-        key = (
-            self.runtime["name"].get(item.get("name"), item.get("name")),
-            item.get("instance"),
-        )
-        try:
-            return self.runtime["cache"][key]
-        except KeyError:
-            pass
-
-        matches = []
-        runtime_name, runtime_instance = key
-        runtime = {"key": key, "time": 0, "output": None}
-
-        for module in self.modules:
-            name, _, instance = module["name"].partition(" ")
-            instance = instance or None  # i3status omits 'instance' entirely when unset
-            name = self.runtime["name"].get(name, name)
-            if name != runtime_name:
-                continue
-            if instance == runtime_instance:
-                runtime["module"] = module
-                self.runtime["cache"][key] = runtime
-                return runtime
-            matches.append(module)
-
-        if len(matches) == 1:
-            runtime["module"] = matches[0]
-            self.runtime["cache"][key] = runtime
-            return runtime
-
-        module_name = " ".join(filter(None, key))
-        message = f"unable to match module '{module_name}'"
-        self._set_error(message)
-        return None
-
     def _format_modules(self):
+        # matched positionally, not by name/instance: i3status often
+        # substitutes a runtime value (eg "_first_" -> real interface),
+        # but always emits output in the same order as our order += lines.
         now = monotonic()
         new_modules = []
 
-        for item in self.output:
+        for module, item in zip(self.modules, self.output):
             if not item.get("full_text"):
                 continue
-            runtime = self._find_module(item)
-            if not runtime:
-                continue
 
-            module = runtime["module"]
+            runtime = self.runtime["modules"].setdefault(id(module), {"time": 0, "output": None})
             interval = module["interval"]
 
             if runtime["output"] is None or interval is None or now - runtime["time"] >= interval:
                 if interval and runtime["output"] is not None:
-                    module_name = " ".join(filter(None, runtime["key"]))
-                    message = f"refreshing '{module_name}' (interval={interval})"
+                    message = f"refreshing '{module['name']}' (interval={interval})"
                     self.py3.log(message)
 
                 item = item.copy()
