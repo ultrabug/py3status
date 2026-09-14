@@ -2,7 +2,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from py3status.i3status.helpers import (
+from py3status.i3status.module_options import (
     apply_module_options,
     dispatch_click,
     needs_composite,
@@ -122,6 +122,72 @@ def test_parse_module_options_markup_invalid():
     module = {"name": "load", "markup": "html"}
     with pytest.raises(Exception, match="markup must be one of"):
         parse_module_options(module, make_py3())
+
+
+def test_parse_module_options_color():
+    module = {"name": "load", "color": "#abcdef"}
+    options = parse_module_options(module, make_py3())
+    assert options == {"color": "#abcdef"}
+    assert "color" not in module
+
+
+def test_parse_module_options_color_invalid():
+    py3 = Mock()
+    py3._get_color.return_value = None
+    py3._py3_wrapper.config.get.return_value = None
+    module = {"name": "load", "color": "notacolor"}
+    with pytest.raises(Exception, match="invalid color"):
+        parse_module_options(module, py3)
+
+
+def test_parse_module_options_allow_urgent_false():
+    module = {"name": "load", "allow_urgent": False}
+    options = parse_module_options(module, make_py3())
+    assert options == {"allow_urgent": False}
+
+
+def test_parse_module_options_allow_urgent_true_is_default_noop():
+    module = {"name": "load", "allow_urgent": True}
+    options = parse_module_options(module, make_py3())
+    assert options is None
+
+
+def test_parse_module_options_urgent_border_defaults_sides():
+    module = {"name": "load", "urgent_border": "#ff0000"}
+    options = parse_module_options(module, make_py3())
+    assert options["urgent_border"] == "#ff0000"
+    for side in ("top", "right", "bottom", "left"):
+        assert options[f"urgent_border_{side}"] == 1
+
+
+def test_parse_module_options_urgent_border_side_without_urgent_border_raises():
+    module = {"name": "load", "urgent_border_left": 3}
+    with pytest.raises(Exception, match="urgent_border_<side> set without urgent_border"):
+        parse_module_options(module, make_py3())
+
+
+def test_parse_module_options_urgent_background_and_foreground():
+    module = {"name": "load", "urgent_background": "#f00", "urgent_foreground": "#fff"}
+    options = parse_module_options(module, make_py3())
+    assert options == {"urgent_background": "#f00", "urgent_foreground": "#fff"}
+
+
+def test_parse_module_options_block_level_passthrough():
+    module = {
+        "name": "load",
+        "min_width": 50,
+        "align": "center",
+        "separator": False,
+        "separator_block_width": 5,
+    }
+    options = parse_module_options(module, make_py3())
+    assert options == {
+        "min_width": 50,
+        "align": "center",
+        "separator": False,
+        "separator_block_width": 5,
+    }
+    assert module == {"name": "load"}
 
 
 def test_parse_module_options_resources_resolves_matching_pattern():
@@ -252,6 +318,69 @@ def test_apply_module_options_markup_applies_to_all_blocks():
     apply_module_options(output, {"markup": "pango"}, "load", {})
     assert output[0]["markup"] == "pango"
     assert output[1]["markup"] == "pango"
+
+
+def test_apply_module_options_color_does_not_override_existing():
+    output = [{"full_text": "a", "color": "#already"}, {"full_text": "b"}]
+    apply_module_options(output, {"color": "#abcdef"}, "load", {})
+    assert output[0]["color"] == "#already"
+    assert output[1]["color"] == "#abcdef"
+
+
+def test_apply_module_options_urgent_colors_only_apply_to_urgent_blocks():
+    output = [{"full_text": "a", "urgent": True}, {"full_text": "b"}]
+    apply_module_options(
+        output,
+        {"urgent_background": "#f00", "urgent_foreground": "#fff"},
+        "load",
+        {},
+    )
+    assert output[0]["background"] == "#f00"
+    assert output[0]["color"] == "#fff"
+    assert "urgent" not in output[0]
+    assert "background" not in output[1]
+
+
+def test_apply_module_options_allow_urgent_false_strips_flag():
+    output = [{"full_text": "a", "urgent": True}]
+    apply_module_options(output, {"allow_urgent": False}, "load", {})
+    assert "urgent" not in output[0]
+    assert "background" not in output[0]
+
+
+def test_apply_module_options_urgent_border_suppressed_between_multi_blocks():
+    output = [{"full_text": "a", "urgent": True}, {"full_text": "b", "urgent": True}]
+    apply_module_options(
+        output,
+        {
+            "urgent_border": "#f00",
+            "urgent_border_top": 1,
+            "urgent_border_right": 1,
+            "urgent_border_bottom": 1,
+            "urgent_border_left": 1,
+        },
+        "load",
+        {},
+    )
+    assert output[0]["border_left"] == 1
+    assert output[0]["border_right"] == 0
+    assert output[1]["border_left"] == 0
+    assert output[1]["border_right"] == 1
+
+
+def test_apply_module_options_block_level_passthrough_last_block_only():
+    output = [{"full_text": "a"}, {"full_text": "b"}]
+    apply_module_options(
+        output,
+        {"min_width": 50, "align": "center", "separator": False, "separator_block_width": 5},
+        "load",
+        {},
+    )
+    assert "min_width" not in output[0]
+    assert output[1]["min_width"] == 50
+    assert output[1]["align"] == "center"
+    assert output[1]["separator"] is False
+    assert output[1]["separator_block_width"] == 5
 
 
 def test_apply_module_options_min_length_pads_short_text():

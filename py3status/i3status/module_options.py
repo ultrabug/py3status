@@ -3,7 +3,8 @@ Give entries in the i3status wrapper module's `modules` list
 (py3status/modules/i3status.py) the same universal module options a real
 top-level module gets for free from Module.set_module_options()/
 process_composite() - on_click, min_length/position, background/border*,
-markup, resources.
+markup, resources, color, urgent_*/allow_urgent, min_width, align,
+separator/separator_block_width.
 
 A wrapped entry is just a dict inside another module's `modules` list,
 not a module the core module-loading machinery ever sees directly, so it
@@ -109,6 +110,48 @@ def parse_module_options(module, py3):
             raise Exception(f"module '{module['name']}': markup must be one of {MARKUP_LANGUAGES}")
         options["markup"] = markup
 
+    color = module.pop("color", None)
+    if color is not None:
+        resolved = py3._get_color(color)
+        if not resolved:
+            raise Exception(f"module '{module['name']}': invalid color")
+        options["color"] = resolved
+
+    allow_urgent = module.pop("allow_urgent", True)
+    if not allow_urgent:
+        options["allow_urgent"] = False
+
+    urgent_background = module.pop("urgent_background", None)
+    urgent_border = module.pop("urgent_border", None)
+    urgent_border_sides = {side: module.pop(f"urgent_border_{side}", None) for side in BORDER_SIDES}
+    urgent_foreground = module.pop("urgent_foreground", None)
+    if urgent_background is not None:
+        resolved = py3._get_color(urgent_background)
+        if not resolved:
+            raise Exception(f"module '{module['name']}': invalid urgent_background color")
+        options["urgent_background"] = resolved
+    if urgent_border is not None:
+        resolved = py3._get_color(urgent_border)
+        if not resolved:
+            raise Exception(f"module '{module['name']}': invalid urgent_border color")
+        options["urgent_border"] = resolved
+        for side, value in urgent_border_sides.items():
+            options[f"urgent_border_{side}"] = 1 if value is None else value
+    elif any(value is not None for value in urgent_border_sides.values()):
+        raise Exception(
+            f"module '{module['name']}': urgent_border_<side> set without urgent_border"
+        )
+    if urgent_foreground is not None:
+        resolved = py3._get_color(urgent_foreground)
+        if not resolved:
+            raise Exception(f"module '{module['name']}': invalid urgent_foreground color")
+        options["urgent_foreground"] = resolved
+
+    for name in ("min_width", "align", "separator", "separator_block_width"):
+        value = module.pop(name, None)
+        if value is not None:
+            options[name] = value
+
     return options or None
 
 
@@ -118,15 +161,7 @@ def needs_composite(options):
     mutates individual blocks), so safe_format() must be forced to return a
     Composite instead of a plain string.
     """
-    if not options:
-        return False
-    return bool(
-        options.get("clicks")
-        or "min_length" in options
-        or "border" in options
-        or "background" in options
-        or "markup" in options
-    )
+    return bool(options)
 
 
 def apply_module_options(output, options, index, clicks_registry):
@@ -141,6 +176,42 @@ def apply_module_options(output, options, index, clicks_registry):
     if "markup" in options:
         for block in output:
             block["markup"] = options["markup"]
+
+    if (
+        "color" in options
+        or "allow_urgent" in options
+        or "urgent_background" in options
+        or "urgent_border" in options
+        or "urgent_foreground" in options
+    ):
+        last = len(output) - 1
+        for block_index, block in enumerate(output):
+            if "color" in options:
+                block.setdefault("color", options["color"])
+            if not options.get("allow_urgent", True):
+                block.pop("urgent", None)
+                continue
+            if not block.get("urgent"):
+                continue
+            if "urgent_background" in options:
+                block["background"] = options["urgent_background"]
+            if "urgent_border" in options:
+                block["border"] = options["urgent_border"]
+                for side in BORDER_SIDES:
+                    key = f"urgent_border_{side}"
+                    if side == "left" and block_index != 0:
+                        block[f"border_{side}"] = 0
+                    elif side == "right" and block_index != last:
+                        block[f"border_{side}"] = 0
+                    else:
+                        block[f"border_{side}"] = options[key]
+            if "urgent_foreground" in options:
+                block["color"] = options["urgent_foreground"]
+            block.pop("urgent", None)
+
+    for name in ("min_width", "align", "separator", "separator_block_width"):
+        if name in options:
+            output[-1][name] = options[name]
 
     if options.get("clicks"):
         for block_index, block in enumerate(output):

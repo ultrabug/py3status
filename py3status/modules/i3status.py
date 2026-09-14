@@ -11,7 +11,11 @@ Configuration parameters:
         `interval` caching, `on_click <button>` commands (eg 1-19), and
         the universal `min_length`/`position`/`background`/`border`/
         `border_top`/`border_right`/`border_bottom`/`border_left`/
-        `markup`/`resources` options (default [])
+        `markup`/`resources`/`color`/`allow_urgent`/`urgent_background`/
+        `urgent_border`/`urgent_border_top`/`urgent_border_right`/
+        `urgent_border_bottom`/`urgent_border_left`/`urgent_foreground`/
+        `min_width`/`align`/`separator`/`separator_block_width`
+        options (default [])
 
 Format placeholders:
     {format_module} format for i3status modules
@@ -121,7 +125,7 @@ from tempfile import NamedTemporaryFile
 from threading import Thread
 from time import monotonic
 
-from py3status.i3status.helpers import (
+from py3status.i3status.module_options import (
     apply_module_options,
     dispatch_click,
     needs_composite,
