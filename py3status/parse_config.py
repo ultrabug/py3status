@@ -823,7 +823,18 @@ def process_config(config_path, py3_wrapper=None):
     if "general" in config_info:
         general_defaults.update(config_info["general"])
     general_defaults.update({k: v for k, v in py3status_config.items() if k in GENERAL_DEFAULTS})
+    # In general{} separator is the string between modules for the non-i3bar
+    # output formats (man i3status), unlike the boolean per-module option of
+    # the same name. Take it out of general so it can't be handed down to
+    # modules, and so general only holds settings i3status itself knows (it
+    # is written out as the real i3status's general{} block); a string in
+    # py3status{} wins, the way it does for the rest.
+    general_separator = general_defaults.pop("separator", None)
     config["general"] = general_defaults
+    config[".output_separator"] = next(
+        (s for s in (py3status_config.get("separator"), general_separator) if isinstance(s, str)),
+        None,
+    )
 
     config["py3status"] = py3status_config
     modules = {}

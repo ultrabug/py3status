@@ -535,3 +535,44 @@ memory foo {
 
     assert "cannot have 2 tokens" in capsys.readouterr().out
     assert "group error" in config
+
+
+def _general(tmp_path, text):
+    config_path = tmp_path / "py3status.conf"
+    config_path.write_text(text + 'order += "load"\n')
+    return parse_config.process_config(config_path)
+
+
+def test_general_separator_string_becomes_the_output_separator(tmp_path):
+    config = _general(tmp_path, 'general {\n    separator = " || "\n}\n')
+
+    assert config[".output_separator"] == " || "
+    # kept out of general entirely: no module can inherit it, and general only
+    # holds settings i3status itself knows
+    assert "separator" not in config["general"]
+    assert "output_separator" not in config["general"]
+
+
+def test_py3status_separator_string_overrides_the_general_one(tmp_path):
+    config = _general(
+        tmp_path,
+        'py3status {\n    separator = " :: "\n}\ngeneral {\n    separator = " || "\n}\n',
+    )
+
+    assert config[".output_separator"] == " :: "
+
+
+def test_boolean_separator_is_never_the_output_separator(tmp_path):
+    # a boolean is the per-module option: it stays in py3status{}, and one in
+    # general{} is not a string, so there is no output separator at all
+    config = _general(
+        tmp_path, "py3status {\n    separator = false\n}\ngeneral {\n    separator = false\n}\n"
+    )
+
+    assert config[".output_separator"] is None
+    assert "separator" not in config["general"]
+    assert config["py3status"]["separator"] is False
+
+
+def test_no_separator_configured_leaves_it_to_the_output_format(tmp_path):
+    assert _general(tmp_path, "")[".output_separator"] is None

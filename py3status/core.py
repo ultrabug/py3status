@@ -31,6 +31,7 @@ DBUS_LEVELS = {"error": "critical", "warning": "normal", "info": "low"}
 
 CONFIG_SPECIAL_SECTIONS = [
     ".module_groups",
+    ".output_separator",
     "general",
     "on_click",
     "order",
@@ -598,7 +599,7 @@ class Py3statusWrapper:
         if self.config["py3_config"]["general"]["colors"]:
             color_separator = self.config["py3_config"]["general"]["color_separator"]
         self.output_format.format_separator(
-            self.config["py3_config"]["general"].get("separator", None),
+            self.config["py3_config"][".output_separator"],
             color_separator,
         )
 
