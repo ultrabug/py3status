@@ -2,7 +2,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from py3status.module_options import ModuleOptions
+from py3status.module_options import ModuleOptions, resolve_resources
 
 UNSET = type("Unset", (), {"none_setting": True})()
 
@@ -120,3 +120,14 @@ def test_process_simple():
     result = {"full_text": "x", "urgent": True}
     options(allow_urgent=False, min_width=4).process_simple(result)
     assert result == {"full_text": "x", "min_width": 4}
+
+
+def test_resolve_resources():
+    resources = [("color", "*.color1", "#000"), ("width", "*.width", 3)]
+    assert resolve_resources(resources, {"*.color1": "#abc"}) == {"color": "#abc", "width": 3}
+
+
+@pytest.mark.parametrize("resources", ["x", [("a", "b")], [["a", "b", "c"]]])
+def test_resolve_resources_invalid(resources):
+    with pytest.raises(TypeError):
+        resolve_resources(resources, {})

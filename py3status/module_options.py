@@ -7,6 +7,7 @@ Module uses this for every module; the i3status module uses it to give
 each entry of its `modules` list the very same options.
 """
 
+from fnmatch import fnmatch
 from random import randint
 
 from py3status.constants import MARKUP_LANGUAGES, POSITIONS
@@ -19,6 +20,26 @@ def make_quotes(options):
     if len(x) > 2:
         x = [", ".join(x[:-1]), x[-1]]
     return " or ".join(x)
+
+
+def resolve_resources(resources, xresources):
+    """
+    Resolve a `resources` list of (key, xrdb_pattern, fallback) 3-tuples
+    against the Xresources settings, giving {key: value}.
+    """
+    if not isinstance(resources, list) or not all(
+        isinstance(resource, tuple) and len(resource) == 3 for resource in resources
+    ):
+        raise TypeError("Invalid `resources` attribute, should be a list of 3-tuples. ")
+
+    resolved = {}
+    for key, pattern, value in resources:
+        for setting in xresources:
+            if fnmatch(setting, pattern):
+                value = xresources[setting]
+                break
+        resolved[key] = value
+    return resolved
 
 
 class ModuleOptions:

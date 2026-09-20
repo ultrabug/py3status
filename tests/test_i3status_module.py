@@ -11,9 +11,10 @@ def make_module(monkeypatch):
     # configure the module without starting an i3status process
     monkeypatch.setattr(i3status, "Thread", Mock())
 
-    def make(modules):
+    def make(modules, xresources=None):
         module = i3status.Py3status()
         module.py3 = Mock()
+        module.py3._py3_wrapper.config = {"resources": xresources}
         module.py3._get_color.side_effect = lambda color: color
         module.py3.safe_format.side_effect = lambda fmt, data, force_composite=False: Composite(
             {"full_text": data["output"]["full_text"]}
@@ -46,6 +47,23 @@ def test_options_and_clicks_are_taken_out_of_the_i3status_config(make_module):
         "interval": None,
     }
     assert module.entries[0]["clicks"] == {"1": "exec true"}
+
+
+def test_resources_resolve_into_the_entry(make_module):
+    def make(modules):
+        return make_module(modules, xresources={"*.color1": "#abc"})
+
+    module = make(
+        [
+            {
+                "name": "load",
+                "resources": [("background", "*.color1", "#000"), ("format", "*.nope", "%5min")],
+            }
+        ]
+    )
+    assert module.modules[0]["format"] == "%5min"
+    assert "resources" not in module.modules[0]
+    assert module.entries[0]["options"].gaps["background"] == "#abc"
 
 
 def test_invalid_click_button(make_module):

@@ -11,7 +11,7 @@ from py3status.composite import Composite
 from py3status.constants import ON_ERROR_VALUES
 from py3status.formatter import Formatter
 from py3status.log import module_logger_name
-from py3status.module_options import ModuleOptions, make_quotes
+from py3status.module_options import ModuleOptions, make_quotes, resolve_resources
 from py3status.profiling import profile
 from py3status.py3 import ModuleErrorException, Py3
 
@@ -418,27 +418,9 @@ class Module:
                 module = self.module_full_name
                 resources = fn(module, "resources")
                 if not hasattr(resources, "none_setting"):
-                    exception = True
-                    if isinstance(resources, list):
-                        exception = False
-                        for resource in resources:
-                            if not isinstance(resource, tuple) or len(resource) != 3:
-                                exception = True
-                                break
-                    if exception:
-                        err = "Invalid `resources` attribute, "
-                        err += "should be a list of 3-tuples. "
-                        raise TypeError(err)
-
-                    from fnmatch import fnmatch
-
-                    for resource in resources:
-                        key, resource, value = resource
-                        for setting in self.config["resources"]:
-                            if fnmatch(setting, resource):
-                                value = self.config["resources"][setting]
-                                break
-                        self.config["py3_config"][module][key] = value
+                    self.config["py3_config"][module].update(
+                        resolve_resources(resources, self.config["resources"])
+                    )
 
             # process any deprecated configuration settings
             try:

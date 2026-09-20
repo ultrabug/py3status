@@ -8,7 +8,8 @@ Configuration parameters:
     general: specify settings for i3status general section (default {})
     modules: specify a list of i3status modules and settings,
         optionally with `format_module` using `{output}` placeholder,
-        `interval` caching, `on_click <button>` commands (eg 1-19), `color`
+        `interval` caching, `on_click <button>` commands (eg 1-19), `color`,
+        `resources`
         and the same universal module options as any py3status module
         (default [])
 
@@ -120,7 +121,7 @@ from tempfile import NamedTemporaryFile
 from threading import Thread
 from time import monotonic
 
-from py3status.module_options import ModuleOptions
+from py3status.module_options import ModuleOptions, resolve_resources
 
 # settings that are not set, as far as ModuleOptions can tell
 UNSET = type("Unset", (), {"none_setting": True})()
@@ -154,6 +155,12 @@ class Py3status:
 
             module.setdefault("format_module", "{output}")
             module.setdefault("interval", None)
+
+            # a resource can set any of the module's settings, so do it first
+            resources = module.pop("resources", None)
+            if resources:
+                xresources = self.py3._py3_wrapper.config.get("resources") or {}
+                module.update(resolve_resources(resources, xresources))
 
             # universal options are taken out of the module, so that
             # they are not written to i3status config.
