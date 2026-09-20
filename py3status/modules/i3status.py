@@ -8,14 +8,9 @@ Configuration parameters:
     general: specify settings for i3status general section (default {})
     modules: specify a list of i3status modules and settings,
         optionally with `format_module` using `{output}` placeholder,
-        `interval` caching, `on_click <button>` commands (eg 1-19), and
-        the universal `min_length`/`position`/`background`/`border`/
-        `border_top`/`border_right`/`border_bottom`/`border_left`/
-        `markup`/`resources`/`color`/`allow_urgent`/`urgent_background`/
-        `urgent_border`/`urgent_border_top`/`urgent_border_right`/
-        `urgent_border_bottom`/`urgent_border_left`/`urgent_foreground`/
-        `min_width`/`align`/`separator`/`separator_block_width`
-        options (default [])
+        `interval` caching, `on_click <button>` commands (eg 1-19), `color`
+        and the same universal module options as any py3status module
+        (default [])
 
 Format placeholders:
     {format_module} format for i3status modules
@@ -125,12 +120,10 @@ from tempfile import NamedTemporaryFile
 from threading import Thread
 from time import monotonic
 
-from py3status.i3status.module_options import (
-    apply_module_options,
-    dispatch_click,
-    needs_composite,
-    parse_module_options,
-)
+from py3status.module_options import ModuleOptions
+
+# settings that are not set, as far as ModuleOptions can tell
+UNSET = type("Unset", (), {"none_setting": True})()
 
 
 class Py3status:
@@ -152,7 +145,7 @@ class Py3status:
 
         self.general = dict(self.general)
         interval = self.general.get("interval", 1)
-        module_options = {}
+        self.entries = []
         for index, module in enumerate(self.modules, start=1):
             if not isinstance(module, dict):
                 raise Exception(f"module {index}: expected a dict")
@@ -162,9 +155,27 @@ class Py3status:
             module.setdefault("format_module", "{output}")
             module.setdefault("interval", None)
 
-            options = parse_module_options(module, self.py3)
-            if options:
-                module_options[module["name"]] = options
+            # universal options are taken out of the module, so that
+            # they are not written to i3status config.
+            clicks = {}
+            for key in list(module):
+                if key.startswith("on_click"):
+                    try:
+                        button = key.split()[1]
+                        if int(button) not in range(1, 20):
+                            raise ValueError
+                    except (IndexError, ValueError):
+                        raise Exception(
+                            f"module '{module['name']}': invalid '{key}', button not in range 1-19"
+                        )
+                    clicks[button] = module.pop(key)
+            color = module.pop("color", None)
+            if color is not None and not self.py3._get_color(color):
+                raise Exception(f"module '{module['name']}': invalid color")
+            options = ModuleOptions(lambda name: module.pop(name, UNSET), self.py3)
+            self.entries.append(
+                {"options": options, "clicks": clicks, "color": color, "time": 0, "output": None}
+            )
 
             if interval and module["interval"] and module["interval"] < interval:
                 raise Exception(
@@ -180,11 +191,7 @@ class Py3status:
         self.output = []
         self.line = ""
 
-        self.runtime = {
-            "modules": {},
-            "clicks": {},
-            "module_options": module_options,
-        }
+        self.clicks = {}
         self.t = Thread(target=self._start_loop)
         self.t.daemon = True
         self.t.start()
@@ -302,15 +309,16 @@ class Py3status:
         now = monotonic()
         new_modules = []
 
-        for module, item in zip(self.modules, self.output):
+        for number, (module, entry, item) in enumerate(
+            zip(self.modules, self.entries, self.output)
+        ):
             if not item.get("full_text"):
                 continue
 
-            runtime = self.runtime["modules"].setdefault(id(module), {"time": 0, "output": None})
             interval = module["interval"]
 
-            if runtime["output"] is None or interval is None or now - runtime["time"] >= interval:
-                if interval and runtime["output"] is not None:
+            if entry["output"] is None or interval is None or now - entry["time"] >= interval:
+                if interval and entry["output"] is not None:
                     message = f"refreshing '{module['name']}' (interval={interval})"
                     self.py3.log(message)
 
@@ -318,17 +326,25 @@ class Py3status:
                 item.pop("name")
                 item.pop("instance", None)
 
-                options = self.runtime["module_options"].get(module["name"])
                 output = self.py3.safe_format(
-                    module["format_module"],
-                    {"output": item},
-                    force_composite=needs_composite(options),
+                    module["format_module"], {"output": item}, force_composite=True
                 )
-                apply_module_options(output, options, module["name"], self.runtime["clicks"])
-                runtime["output"] = output
-                runtime["time"] = now
+                blocks = output.simplify().get_content()
+                entry["options"].process_composite(
+                    blocks,
+                    self.py3._get_color(entry["color"]),
+                    any(block.get("urgent") for block in blocks),
+                )
+                # on_click looks the entry up by the index of the clicked block
+                for block_number, block in enumerate(blocks):
+                    block["index"] = f"i3status_{number}"
+                    if len(blocks) > 1:
+                        block["index"] += f"_{block_number}"
+                    self.clicks[block["index"]] = entry["clicks"]
+                entry["output"] = blocks
+                entry["time"] = now
 
-            new_modules.append(runtime["output"])
+            new_modules.append(entry["output"])
 
         return new_modules
 
@@ -362,7 +378,10 @@ class Py3status:
         self._cleanup()
 
     def on_click(self, event):
-        dispatch_click(self.py3, self.runtime["clicks"], event)
+        command = self.clicks.get(event.get("index"), {}).get(str(event["button"]))
+        if command is not None:
+            self.py3._run_config_click(event, command)
+        self.py3.prevent_refresh()
 
 
 if __name__ == "__main__":
