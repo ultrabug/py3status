@@ -44,17 +44,13 @@ def _use_color():
 
 class Parser(argparse.ArgumentParser):
     """py3status's and py3-cmd's parser: on an error, print it (red on a
-    terminal) and the full help, without listing the valid choices."""
+    terminal) and the full help."""
 
     def error(self, message):
         red, reset = ("\x1b[1;31m", "\x1b[0m") if _use_color() else ("", "")
         print(f"{red}error: {reset}{message}")
         self.print_help()
         self.exit(1)
-
-    def _check_value(self, action, value):
-        if action.choices is not None and value not in action.choices:
-            raise argparse.ArgumentError(action, f"invalid choice: '{value}'")
 
 
 def _resolve_path_template(template):
