@@ -81,16 +81,11 @@ def build_parser():
             if action.choices is not None and value not in action.choices:
                 raise argparse.ArgumentError(action, f"invalid choice: '{value}'")
 
-    class HelpFormatter(argparse.ArgumentDefaultsHelpFormatter):
-        def _format_action_invocation(self, action):
-            metavar = self._format_args(action, action.dest.upper())
-            return "{} {}".format(", ".join(action.option_strings), metavar)
-
     # command line options
     parser = Parser(
         prog="py3status",
         description="The agile, python-powered, i3status wrapper",
-        formatter_class=HelpFormatter,
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     parser.add_argument(
         "-b",
