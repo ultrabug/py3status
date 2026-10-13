@@ -99,10 +99,10 @@ REFRESH_EXAMPLES = """\
 py3-cmd refresh wifi
 
 # refresh multiple modules
-py3-cmd refresh coin_market github weather_yahoo
+py3-cmd refresh coin_market github weather_owm
 
 # refresh a module with instance name
-py3-cmd refresh "weather_yahoo chicago"
+py3-cmd refresh "weather_owm chicago"
 
 # refresh all modules
 py3-cmd refresh --all
