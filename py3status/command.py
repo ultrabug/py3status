@@ -8,6 +8,8 @@ import sys
 import threading
 from pathlib import Path
 
+from py3status.argparsers import Parser
+
 logger = logging.getLogger(__name__)
 
 
@@ -291,18 +293,6 @@ def build_command_parser():
     build our command parser without parsing anything
     returns the parser and a dict of its subparsers
     """
-
-    class Parser(argparse.ArgumentParser):
-        # print usages and exit on errors
-        def error(self, message):
-            print(f"\x1b[1;31merror: \x1b[0m{message}")
-            self.print_help()
-            self.exit(1)
-
-        # hide choices on errors
-        def _check_value(self, action, value):
-            if action.choices is not None and value not in action.choices:
-                raise argparse.ArgumentError(action, f"invalid choice: '{value}'")
 
     # make parser
     parser = Parser(prog="py3-cmd", formatter_class=argparse.RawTextHelpFormatter)

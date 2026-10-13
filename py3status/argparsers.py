@@ -1,5 +1,6 @@
 import argparse
 import os
+import sys
 from pathlib import Path
 from platform import python_version
 from shutil import which
@@ -26,6 +27,34 @@ MODULE_SEARCH_PATH_TEMPLATES = [
     "$XDG_CONFIG_HOME/i3/py3status",
     "~/.i3/py3status",
 ]
+
+
+def _use_color():
+    """
+    Whether to color our own output: honors NO_COLOR and FORCE_COLOR, as
+    Python 3.14's argparse does for help, and otherwise only on a terminal
+    - never escape codes in logs when run from an i3 binding or a script.
+    """
+    if os.environ.get("NO_COLOR"):
+        return False
+    if os.environ.get("FORCE_COLOR"):
+        return True
+    return sys.stdout.isatty()
+
+
+class Parser(argparse.ArgumentParser):
+    """py3status's and py3-cmd's parser: on an error, print it (red on a
+    terminal) and the full help, without listing the valid choices."""
+
+    def error(self, message):
+        red, reset = ("\x1b[1;31m", "\x1b[0m") if _use_color() else ("", "")
+        print(f"{red}error: {reset}{message}")
+        self.print_help()
+        self.exit(1)
+
+    def _check_value(self, action, value):
+        if action.choices is not None and value not in action.choices:
+            raise argparse.ArgumentError(action, f"invalid choice: '{value}'")
 
 
 def _resolve_path_template(template):
@@ -68,18 +97,6 @@ def build_parser():
     else:
         # if files does not exists, defaults to ~/.i3/i3status.conf
         i3status_config_file_default = i3status_config_file_candidates[3]
-
-    class Parser(argparse.ArgumentParser):
-        # print usages and exit on errors
-        def error(self, message):
-            print(f"\x1b[1;31merror: \x1b[0m{message}")
-            self.print_help()
-            self.exit(1)
-
-        # hide choices on errors
-        def _check_value(self, action, value):
-            if action.choices is not None and value not in action.choices:
-                raise argparse.ArgumentError(action, f"invalid choice: '{value}'")
 
     # command line options
     parser = Parser(
