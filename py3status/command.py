@@ -55,65 +55,61 @@ def _get_socket_paths():
 
 MAX_SIZE = 1024
 
-CLICK_EPILOG = """
-examples:
-    button:
-        # send a left/middle/right click
-        py3-cmd click --button 1 dpms      # left
-        py3-cmd click --button 2 sysdata   # middle
-        py3-cmd click --button 3 pomodoro  # right
+CLICK_EXAMPLES = """\
+button:
+  # send a left/middle/right click
+  py3-cmd click --button 1 dpms      # left
+  py3-cmd click --button 2 sysdata   # middle
+  py3-cmd click --button 3 pomodoro  # right
 
-        # send a up/down click
-        py3-cmd click --button 4 volume_status  # up
-        py3-cmd click --button 5 volume_status  # down
+  # send a up/down click
+  py3-cmd click --button 4 volume_status  # up
+  py3-cmd click --button 5 volume_status  # down
 
-    index:
-        # toggle button in frame module
-        py3-cmd click --button 1 --index button frame  # left
+index:
+  # toggle button in frame module
+  py3-cmd click --button 1 --index button frame  # left
 
-        # change modules in group module
-        py3-cmd click --button 5 --index button group  # down
+  # change modules in group module
+  py3-cmd click --button 5 --index button group  # down
 
-        # change time units in timer module
-        py3-cmd click --button 4 --index hours timer    # up
-        py3-cmd click --button 4 --index minutes timer  # up
-        py3-cmd click --button 4 --index seconds timer  # up
+  # change time units in timer module
+  py3-cmd click --button 4 --index hours timer    # up
+  py3-cmd click --button 4 --index minutes timer  # up
+  py3-cmd click --button 4 --index seconds timer  # up
 
-    height, modifiers, relative_x, relative_y, width, x, y:
-        # py3-cmd allows users to specify click events with
-        # more options. however, there are no modules that
-        # uses the aforementioned options.
+height, modifiers, relative_x, relative_y, width, x, y:
+  # py3-cmd allows users to specify click events with
+  # more options. however, there are no modules that
+  # uses the aforementioned options.
 """
-LIST_EPILOG = """
-examples:
-    list:
-        # list one or more modules
-        py3-cmd list clock loadavg xrandr  # full
-        py3-cmd list coin* git* window*    # fnmatch
-        py3-cmd list [a-e]*                # abcde
+LIST_EXAMPLES = """\
+# list one or more modules
+py3-cmd list clock loadavg xrandr  # full
+py3-cmd list coin* git* window*    # fnmatch
+py3-cmd list [a-e]*                # abcde
 
-        # list all modules
-        py3-cmd list --all
+# list all modules
+py3-cmd list --all
 """
-REFRESH_EPILOG = """
-examples:
-    refresh:
-        # refresh all instances of the wifi module
-        py3-cmd refresh wifi
+REFRESH_EXAMPLES = """\
+# refresh all instances of the wifi module
+py3-cmd refresh wifi
 
-        # refresh multiple modules
-        py3-cmd refresh coin_market github weather_yahoo
+# refresh multiple modules
+py3-cmd refresh coin_market github weather_yahoo
 
-        # refresh a module with instance name
-        py3-cmd refresh "weather_yahoo chicago"
+# refresh a module with instance name
+py3-cmd refresh "weather_yahoo chicago"
 
-        # refresh all modules
-        py3-cmd refresh --all
+# refresh all modules
+py3-cmd refresh --all
 """
-EPILOGS = {
-    "refresh": REFRESH_EPILOG,
-    "list": LIST_EPILOG,
-    "click": CLICK_EPILOG,
+# shown as each subcommand's "examples:" help section
+EXAMPLES = {
+    "refresh": REFRESH_EXAMPLES,
+    "list": LIST_EXAMPLES,
+    "click": CLICK_EXAMPLES,
 }
 INFORMATION = [
     ("V", "version", "show version number and exit"),
@@ -319,12 +315,15 @@ def build_command_parser():
     subparsers = parser.add_subparsers(dest="command")
     sps = {}
 
-    # subparsers: add click, list, refresh
-    data = {"formatter_class": argparse.RawTextHelpFormatter}
+    # subparsers: add click, list, refresh. The examples are a section of
+    # their own, not an epilog, so "examples:" is a real heading - colored
+    # like "options:" where argparse colors help (Python 3.14+)
     for name, msg, nargs in SUBPARSERS:
-        data.update({"epilog": EPILOGS[name], "help": msg})
-        sps[name] = subparsers.add_parser(name, **data)
+        sps[name] = subparsers.add_parser(
+            name, help=msg, formatter_class=argparse.RawTextHelpFormatter
+        )
         sps[name].add_argument(nargs=nargs, dest="module", help="module name")
+        sps[name].add_argument_group("examples", EXAMPLES[name])
 
     # click subparser: add button, index, width, height, relative_{x,y}, x, y
     sp = sps["click"]
