@@ -34,13 +34,14 @@ def main():
     try:
         py3.run()
     except (BrokenPipeError, KeyboardInterrupt):
+        # a closed pipe or Ctrl+C is a normal stop, not an error
         pass
     except Exception as err:
         py3.report_exception(f"Runtime error ({err})")
         sys.exit(3)
     finally:
         py3.stop()
-        sys.exit(0)
+    sys.exit(0)
 
 
 if __name__ == "__main__":
