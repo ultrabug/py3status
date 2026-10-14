@@ -42,7 +42,7 @@ def main():
         sys.exit(3)
     finally:
         py3.stop()
-        sys.exit(0)
+    sys.exit(0)
 
 
 if __name__ == "__main__":
