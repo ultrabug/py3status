@@ -51,7 +51,7 @@ Examples:
 nvidia_smi {
     format_gpu = '{gpu_name} [\?color=temperature.gpu {temperature.gpu}°C] '
     format_gpu += '[\?color=memory.used_percent {memory.used} {memory.used_unit}'
-    format_gpu += '[\?color=darkgray&show \|]{memory.used_percent:.1f}%]'
+    format_gpu += '[\?color=darkgray \|]{memory.used_percent:.1f}%]'
 }
 ```
 

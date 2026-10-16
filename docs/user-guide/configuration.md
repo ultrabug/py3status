@@ -448,7 +448,7 @@ You can specify `hidden` color to hide a block.
 
 ```
 # hide a block when ``1avg`` (i.e., 12.4) is less than 20 percent
-format = "[\?color=1avg [\?color=darkgray&show 1min] {1min}]"
+format = "[\?color=1avg [\?color=darkgray 1min] {1min}]"
 loadavg {
    thresholds = [
         (0, "hidden"),
@@ -519,12 +519,14 @@ mpd_status {
 ```
 
 -   `\?` can be used to provide extra commands to the format string.
-    Multiple commands can be given using an ampersand `&` as a
-    separator.
+    Multiple commands can be given using an ampersand `&` as a separator.
+    Literal-only blocks are displayed automatically. Inside another block,
+    they show only when that block does, eg `[{vol}[%]]`. The `show` command
+    forces a block to display even when its placeholders are invalid.
 
 ```
 my_module {
-   format = "\?color=#FF00FF&show blue"
+   format = "[\?color=#FF00FF blue]"
 }
 ```
 

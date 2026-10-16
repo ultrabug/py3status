@@ -48,7 +48,7 @@ gitlab {
     auth_token = 'abcdefghijklmnopq-a4'
     project = 'https://gitlab.com/ultrabug/py3status'
 
-    format = '[\?if=name [\?color=orangered&show ] {name} ]'
+    format = '[\?if=name [\?color=orangered ] {name} ]'
     format += '[[{open_issues_count}][\?soft /]'
     format += '[{open_merge_requests_count}][\?soft /]'
     format += '[{pipelines_status}]]'

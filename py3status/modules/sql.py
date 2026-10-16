@@ -63,7 +63,7 @@ sql {
 sql {
     database = 'MySQLdb'
     format_row = '\?color=seconds_behind_master {host} is '
-    format_row += '[{seconds_behind_master}s behind|\?show master]'
+    format_row += '[{seconds_behind_master}s behind|master]'
     parameters = {
         'host': 'localhost',
         'passwd': '********'

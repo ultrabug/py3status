@@ -900,8 +900,8 @@ if __name__ == "__main__":
 
     def colorize(names, color="lightgreen", separator=None):
         if separator is None:
-            separator = r"[\?color={c}&show  / ]".format(c=color)
-        body = r"[\?color={c}&show {n}] [\?color={n} {{{n}}}]"
+            separator = r"[\?color={c}  / ]".format(c=color)
+        body = r"[\?color={c} {n}] [\?color={n} {{{n}}}]"
         return separator.join([body.format(c=color, n=name) for name in names])
 
     # fmt: off
