@@ -5,7 +5,7 @@ Configuration parameters:
     cache_timeout: refresh interval for this module; for xfce4-notifyd
         (default 30)
     format: display format for this module
-        (default '{name} [\?color=state&show DND]')
+        (default '{name} [\?color=state DND]')
     pause: specify whether to pause or kill processes; for dunst
         see `Dunst Miscellaneous` section for more information
         (default True)
@@ -172,7 +172,7 @@ class Py3status:
 
     # available configuration parameters
     cache_timeout = 30
-    format = r"{name} [\?color=state&show DND]"
+    format = r"{name} [\?color=state DND]"
     pause = True
     server = None
     state = "last"

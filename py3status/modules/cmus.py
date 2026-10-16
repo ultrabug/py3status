@@ -15,7 +15,7 @@ Configuration parameters:
     format: display format for this module
         *(default '[\?if=is_started [\?if=is_playing > ][\?if=is_paused \|\| ]'
         '[\?if=is_stopped .. ][[{artist}][\?soft  - ][{title}]'
-        '|\?show cmus: waiting for user input]]')*
+        '|cmus: waiting for user input]]')*
     replacements: specify a list/dict of string placeholders to modify (default None)
     sleep_timeout: sleep interval for this module. when cmus is not running,
         this interval will be used. this allows some flexible timing where one
@@ -99,7 +99,7 @@ class Py3status:
     format = (
         r"[\?if=is_started [\?if=is_playing > ][\?if=is_paused \|\| ]"
         r"[\?if=is_stopped .. ][[{artist}][\?soft  - ][{title}]"
-        r"|\?show cmus: waiting for user input]]"
+        r"|cmus: waiting for user input]]"
     )
     replacements = None
     sleep_timeout = 20

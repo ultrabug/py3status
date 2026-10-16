@@ -816,8 +816,11 @@ class Py3:
         in the output.
 
         ``\?`` is special and is used to provide extra commands to the format
-        string,  example ``\?color=#FF00FF``. Multiple commands can be given
-        using an ampersand ``&`` as a separator, example ``\?color=#FF00FF&show``.
+        string, example ``\?color=#FF00FF``. Literal-only blocks are displayed
+        automatically. Inside another block, they show only when that block
+        does, example ``[{vol}[%]]``. The ``show`` command forces a block to
+        display even when its placeholders are invalid. Multiple commands can
+        be given using an ampersand ``&`` as a separator.
 
         ``\?if=<placeholder>`` can be used to check if a placeholder exists. An
         exclamation mark ``!`` after the equals sign ``=`` can be used to negate
