@@ -97,7 +97,7 @@ class HttpResponse:
             try:
                 self._json = json.loads(self.text)
                 return self._json
-            except:  # noqa e722
+            except Exception:
                 raise RequestInvalidJSON("Invalid JSON received")
 
     @property

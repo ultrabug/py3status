@@ -41,7 +41,7 @@ class I3statusModule:
         # be able to restore the correct ones.
         try:
             name, instance = self.module_name.split()
-        except:  # noqa e722
+        except Exception:
             name = self.module_name
             instance = ""
         self.name = name
@@ -173,7 +173,7 @@ class I3statusModule:
         # set the full_text with the correctly formatted date
         try:
             new_value = date.strftime(self.time_format)
-        except:  # noqa e722
+        except Exception:
             # python 2 unicode
             new_value = date.strftime(self.time_format.encode("utf-8"))
             new_value = new_value.decode("utf-8")
@@ -190,12 +190,7 @@ class I3statusModule:
         need to re check the time zone.  see issue #1375
         """
         # parse i3status date
-        i3s_time = item["full_text"].encode("UTF-8", "replace")
-        try:
-            # python3 compatibility code
-            i3s_time = i3s_time.decode()
-        except:  # noqa e722
-            pass
+        i3s_time = item["full_text"].encode("UTF-8", "replace").decode()
 
         # get datetime and time zone info
         parts = i3s_time.split()
