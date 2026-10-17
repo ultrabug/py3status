@@ -268,7 +268,7 @@ class Formatter:
                 # get value from attr_getter function
                 try:
                     param = attr_getter(key)
-                except:  # noqa e722
+                except Exception:
                     raise Exception()
             else:
                 raise Exception()
@@ -346,7 +346,7 @@ class Placeholder:
                 # numbers like 0 and 0.0 are not.
                 valid = not (value_ in ["", None] or value_ is False)
             enough = False
-        except:  # noqa e722
+        except Exception:
             # Exception raised when we don't have the param
             enough = True
             valid = False
@@ -419,7 +419,7 @@ class Condition:
         """
         try:
             variable = get_params(self.variable)
-        except:  # noqa e722
+        except Exception:
             variable = None
         value = self.value
 
@@ -433,10 +433,10 @@ class Condition:
         elif isinstance(variable, Number):
             try:
                 value = int(self.value)
-            except:  # noqa e722
+            except Exception:
                 try:
                     value = float(self.value)
-                except:  # noqa e722
+                except Exception:
                     # could not parse
                     return not self.default
 
@@ -455,7 +455,8 @@ class Condition:
         try:
             if get_params(self.variable):
                 return self.default
-        except:  # noqa e722
+        except Exception:
+            # a variable we can't read counts as not set
             pass
         return not self.default
 

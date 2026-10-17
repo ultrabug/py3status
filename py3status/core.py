@@ -59,7 +59,7 @@ class Runner(Thread):
     def run(self):
         try:
             self.module.run()
-        except:  # noqa e722
+        except Exception:
             self.py3_wrapper.report_exception("Runner")
         # the module is no longer running so notify the timeout logic
         if self.module_name:
@@ -88,8 +88,7 @@ class Task:
     """
 
     def run(self):
-        # F901 'raise NotImplemented' should be 'raise NotImplementedError'
-        raise NotImplemented()  # noqa f901
+        raise NotImplementedError()
 
 
 class CheckI3StatusThread(Task):
@@ -220,7 +219,7 @@ class Common:
                         break
             # all done!  create our message.
             msg = "{} ({}) {} line {}".format(msg, exc_type.__name__, filename, line_no)
-        except:  # noqa e722
+        except Exception:
             # something went wrong, report msg as-is.
             pass
         finally:
@@ -875,7 +874,8 @@ class Py3statusWrapper:
         # stop the command server
         try:
             self.commands_thread.kill()
-        except:  # noqa e722
+        except Exception:
+            # we're stopping anyway, the command server may never have started
             pass
 
         try:
@@ -884,7 +884,8 @@ class Py3statusWrapper:
             # run kill() method on all py3status modules
             for module in self.modules.values():
                 module.kill()
-        except:  # noqa e722
+        except Exception:
+            # we're stopping anyway, a module failing to die shouldn't stop us
             pass
 
     def refresh_modules(self, module_string=None, exact=True):
