@@ -180,7 +180,7 @@ class Py3status:
                 return "Authentication failed"
             else:
                 return "Request Error"
-        except:  # noqa e722
+        except Exception:
             return "Connection to '" + url + "' failed"
 
     def coin_balance(self):

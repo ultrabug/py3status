@@ -271,7 +271,7 @@ class Events(Thread):
                     self.dispatch_event(event)
                 except Exception:
                     self.py3_wrapper.report_exception("event failed")
-        except:  # noqa e722
+        except Exception:
             err = "events thread died, click events are disabled"
             self.py3_wrapper.report_exception(err, notify_user=False)
             self.py3_wrapper.notify_user(err, level="warning")

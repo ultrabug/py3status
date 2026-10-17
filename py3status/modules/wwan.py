@@ -404,7 +404,8 @@ class Py3status:
             modem_data = self._dbus_proxy.get_dbus_method(
                 "GetStatus", MM_DBUS_INTERFACE_MODEM_SIMPLE
             )(True)
-        except:  # noqa e722
+        except Exception:
+            # no modem or no data from it, return empty
             pass
         return modem_data
 
@@ -412,7 +413,8 @@ class Py3status:
         bearer = {}
         try:
             bearer = self._dbus_props_iface.Get(MM_DBUS_INTERFACE_MODEM, 'Bearers')[0]
-        except:  # noqa e722
+        except Exception:
+            # no modem or no data from it, return empty
             pass
         return bearer
 
@@ -420,7 +422,8 @@ class Py3status:
         message_data = {}
         try:
             message_data = self._dbus_props_iface.Get(MM_DBUS_INTERFACE_MODEM_MESSAGING, 'Messages')
-        except:  # noqa e722
+        except Exception:
+            # no modem or no data from it, return empty
             pass
         return message_data
 
@@ -446,7 +449,7 @@ class Py3status:
                         },
                     )
                 )
-            except:  # noqa e722
+            except Exception:
                 break
 
         format_message = self.py3.safe_join(self.format_message_separator, new_message)

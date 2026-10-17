@@ -200,7 +200,8 @@ class Py3status:
                 if self.connection.state == "SELECTED":
                     self.connection.close()
                 self.connection.logout()
-        except:  # noqa e722
+        except Exception:
+            # the connection may already be gone, we drop it either way
             pass
         finally:
             self.connection = None
