@@ -130,8 +130,7 @@ Requires:
     The first time you run the module, a browser window will open asking you
     to authorize access to your calendar. After authorization is complete,
     an access/refresh token will be saved to the path configured in
-    auth_token, and i3status will be restarted. This restart will
-    occur only once after the first time you successfully authorize.
+    auth_token.
 
 Examples:
 ```
@@ -158,7 +157,10 @@ SAMPLE OUTPUT
 
 import datetime
 import time
+from contextlib import redirect_stdout
 from pathlib import Path
+from threading import Thread
+from types import SimpleNamespace
 
 try:
     from googleapiclient import discovery
@@ -245,12 +247,31 @@ class Py3status:
                 if not self.client_secret.exists():
                     raise Exception("missing client_secret")
                 flow = InstalledAppFlow.from_client_secrets_file(str(self.client_secret), SCOPES)
-                credentials = flow.run_local_server(port=0)
+                # open the browser ourselves: webbrowser would inherit our stdout (the bar)
+                url_handler = SimpleNamespace(write=self._open_auth_url, flush=lambda: None)
+                with redirect_stdout(url_handler):
+                    credentials = flow.run_local_server(
+                        port=0, open_browser=False, authorization_prompt_message="{url}"
+                    )
                 self.auth_token.write_text(credentials.to_json())
-                # restart i3 after first authorization to prevent bad output
-                self.py3.command_run(f"{self.py3.get_wm_msg()} restart")
 
         return credentials
+
+    def _open_auth_url(self, text):
+        url = text.strip()
+        if not url.startswith("http"):
+            return
+        self.py3.log(f"open this url to authorize google_calendar: {url}")
+        # xdg-open may wait for the browser to exit; keep the local server free
+        # to answer the redirect
+        Thread(target=self._xdg_open, args=(url,), daemon=True).start()
+
+    def _xdg_open(self, url):
+        try:
+            self.py3.command_run(["xdg-open", url])
+        except self.py3.CommandError:
+            # url is logged
+            pass
 
     def _authorize_credentials(self):
         """
