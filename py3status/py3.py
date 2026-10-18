@@ -472,13 +472,13 @@ class Py3:
     def get_config(self, name):
         """
         Return a supported py3status configuration value.
-        Supported configs: `testing`, `wm_name`, and from the config file
-        `general.interval`, `general.markup`, `general.output_format`
+        Supported configs: `py3status.testing`, `wm.name`, and from the config
+        file `general.interval`, `general.markup`, `general.output_format`
         """
-        runtime_settings = ["testing", "wm_name"]
+        runtime_settings = {"py3status.testing": "testing", "wm.name": "wm_name"}
         general_settings = ["general.interval", "general.markup", "general.output_format"]
         if name in runtime_settings:
-            return self._py3_wrapper.config.get(name)
+            return self._py3_wrapper.config.get(runtime_settings[name])
         if name in general_settings:
             general = self._py3_wrapper.config["py3_config"]["general"]
             return general.get(name.removeprefix("general."))
