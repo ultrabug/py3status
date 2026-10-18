@@ -2,7 +2,8 @@
 Display system information.
 
 Configuration parameters:
-    format: display format for this module, otherwise random (default None)
+    format: display format for this module
+        (default 'python v{python_version}, py3status v{py3status_version}, wm {wm_name}')
 
 Format placeholders:
     Identify:
@@ -55,10 +56,7 @@ sysinfo whoami {
 @author ultrabug
 
 SAMPLE OUTPUT
-[
-    {'full_text': 'release '},
-    {'full_text': '7.1.5-200.fc44.x86_64', 'color': '#A9A9A9'},
-]
+{'full_text': 'python v3.14.6, py3status v3.64, wm sway'}
 
 uname
 {'full_text': 'Linux 4.8.15-300.fc25.x86_64'}
@@ -73,7 +71,6 @@ from platform import (
     python_version,
     uname,
 )
-from random import choice
 from socket import gethostname
 
 from py3status.version import version as py3status_version
@@ -83,7 +80,7 @@ class Py3status:
     """ """
 
     # available configuration parameters
-    format = None
+    format = "python v{python_version}, py3status v{py3status_version}, wm {wm_name}"
 
     def post_config_hook(self):
         # platform
@@ -102,14 +99,6 @@ class Py3status:
             py3status_version=py3status_version,
             wm_name=self.py3.get_config("wm.name"),
         )
-
-        if not self.format:
-            keys, values = (("version",), (None, ""))
-            key, value = choice(
-                [(k, v) for k, v in self.sys.items() if k not in keys and v not in values]
-            )
-            self.format = r"{key} [\?color=darkgray {value}]"
-            self.sys.update(key=key, value=value)
 
         if self.py3.get_config("module.testing"):
             width = max(map(len, self.sys))
