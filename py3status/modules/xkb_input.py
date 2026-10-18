@@ -410,7 +410,7 @@ class Py3status:
     def post_config_hook(self):
         switchers = ["xkb-switch", "xkblayout-state", "xkbgroup", "swaymsg"]
         if not self.switcher:
-            if self.py3.get_wm_msg() == "swaymsg":
+            if self.py3.get_config("wm.name") == "sway":
                 self.switcher = "swaymsg"
             else:
                 self.switcher = self.py3.check_commands(switchers)

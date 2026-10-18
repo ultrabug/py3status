@@ -33,7 +33,7 @@ class Py3status:
     format = "Inhibit Idle: {inhibit_idle}"
 
     def sway_idle(self):
-        sway_tree = self.py3.command_output(self.py3.get_wm_msg() + " -t get_tree")
+        sway_tree = self.py3.command_output(self.py3.get_config("wm.msg") + " -t get_tree")
         inhibit_idle = '"inhibit_idle": true' in sway_tree
         return {
             "full_text": self.py3.safe_format(
