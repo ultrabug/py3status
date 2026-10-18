@@ -271,6 +271,8 @@ eg ``'{placeholder:.2f}'`` will give ``['{placeholder}']``
 
 ### get_wm_msg()
 
+Deprecated, use `get_config("wm.msg")` instead.
+
 Return the control program of the current window manager.
 
 On i3, will return "i3-msg"

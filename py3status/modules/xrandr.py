@@ -389,10 +389,12 @@ class Py3status:
                     if not workspace:
                         continue
                     # switch to workspace
-                    cmd = f'{self.py3.get_wm_msg()} workspace "{workspace}"'
+                    cmd = f'{self.py3.get_config("wm.msg")} workspace "{workspace}"'
                     self.py3.command_run(cmd)
                     # move it to output
-                    cmd = '{} move workspace to output "{}"'.format(self.py3.get_wm_msg(), output)
+                    cmd = '{} move workspace to output "{}"'.format(
+                        self.py3.get_config("wm.msg"), output
+                    )
                     self.py3.command_run(cmd)
                     # log this
                     self.py3.log(f"moved workspace {workspace} to output {output}")
