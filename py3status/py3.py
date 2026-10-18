@@ -473,13 +473,16 @@ class Py3:
     def get_config(self, name):
         """
         Return a supported py3status configuration value.
-        Supported configs: `py3status.testing`, `wm.name`, and from the config
-        file `general.interval`, `general.markup`, `general.output_format`
+        Supported configs: `py3status.testing`, `wm.name`, `wm.msg` (eg
+        "swaymsg"), `wm.nag` (eg "swaynag"), and from the config file
+        `general.interval`, `general.markup`, `general.output_format`
         """
         runtime_settings = {"py3status.testing": "testing", "wm.name": "wm_name"}
         general_settings = ["general.interval", "general.markup", "general.output_format"]
         if name in runtime_settings:
             return self._py3_wrapper.config.get(runtime_settings[name])
+        if name in ("wm.msg", "wm.nag"):
+            return self._py3_wrapper.config["wm"][name.removeprefix("wm.")]
         if name in general_settings:
             general = self._py3_wrapper.config["py3_config"]["general"]
             return general.get(name.removeprefix("general."))
@@ -487,12 +490,14 @@ class Py3:
 
     def get_wm_msg(self):
         """
+        Deprecated, use get_config("wm.msg") instead.
+
         Return the control program of the current window manager.
 
         On i3, will return "i3-msg"
         On sway, will return "swaymsg"
         """
-        return self._py3_wrapper.config["wm"]["msg"]
+        return self.get_config("wm.msg")
 
     def get_output(self, module_name):
         """

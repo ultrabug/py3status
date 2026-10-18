@@ -165,7 +165,7 @@ class Py3status:
                 if self.ipc:
                     raise  # module not found
 
-        self.ipc = (self.ipc or self.py3.get_wm_msg()).replace("-", "")
+        self.ipc = (self.ipc or self.py3.get_config("wm.msg")).replace("-", "")
         if self.ipc in ["i3ipc"]:
             self.backend = I3ipc(self)
         elif self.ipc in ["i3msg", "swaymsg"]:
