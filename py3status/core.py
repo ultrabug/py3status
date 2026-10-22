@@ -1,4 +1,5 @@
 import importlib.metadata
+import json
 import logging
 import logging.config
 import logging.handlers
@@ -8,7 +9,7 @@ from collections import deque
 from copy import deepcopy
 from pathlib import Path
 from signal import SIGCONT, SIGTERM, SIGTSTP, SIGUSR1, Signals, signal
-from subprocess import Popen
+from subprocess import Popen, SubprocessError, run
 from threading import Event, Thread
 from traceback import extract_tb, format_stack, format_tb
 
@@ -592,14 +593,22 @@ class Py3statusWrapper:
             if isinstance(handler, logging.handlers.SysLogHandler):
                 handler.ident = "py3status: "
 
+    def _set_wm_version(self):
+        wm = self.config["wm"]
+        wm["version"] = None
+        cmd = [wm["msg"], "-t", "get_version"]
+        try:
+            output = run(cmd, capture_output=True, text=True, timeout=2).stdout
+            wm["version"] = json.loads(output)["human_readable"].split()[0]
+        except (OSError, SubprocessError, ValueError, KeyError, IndexError):
+            logger.warning("unable to get %s version", self.config["wm_name"])
+
     def _log_gitversion(self):
-        # A git repo is detected looking for the .git directory
-
+        # running from git?
         git_path = Path(__file__).resolve().parent.parent / ".git"
-        if not git_path.exists():
+        if not git_path.is_dir():
             return
-
-        logger.info("running within git repo")
+        logger.debug("git repo: %s", git_path.parent)
 
         try:
             import git
@@ -621,19 +630,19 @@ class Py3statusWrapper:
                 )
                 return
             branch = "/".join(out.strip().split("/")[2:])
-            logger.info("git branch: %s", branch)
+            logger.debug("git branch: %s", branch)
             # last commit
             log_path = git_path / "logs" / "refs" / "heads" / branch
             with log_path.open() as f:
                 out = f.readlines()[-1]
             sha = out.split(" ")[1][:7]
             msg = ":".join(out.strip().split("\t")[-1].split(":")[1:])
-            logger.info("git commit: %s%s", sha, msg)
+            logger.debug("git commit: %s%s", sha, msg)
         else:
             commit = repo.head.commit
-            logger.info("git branch: %s", repo.active_branch.name)
-            logger.info("git commit: %s %s", commit.hexsha[:7], commit.summary)
-            logger.info("git clean: %s", not repo.is_dirty())
+            logger.debug("git branch: %s", repo.active_branch.name)
+            logger.debug("git commit: %s %s", commit.hexsha[:7], commit.summary)
+            logger.debug("git clean: %s", not repo.is_dirty())
 
     def setup(self):
         """
@@ -648,18 +657,19 @@ class Py3statusWrapper:
         # set up again with custom logging
         self._setup_logging()
 
-        # log py3status and python versions
+        # log versions
         logger.info("=" * 8)
-        msg = "starting py3status version {version} python {python_version}"
+        self._set_wm_version()
+        msg = "py3status {version}, python {python_version}, {wm_name}"
+        if self.config["wm"]["version"]:
+            msg += " {wm[version]}"
         logger.info(msg.format(**self.config))
-
-        # if running from git then log the branch and last commit
-        self._log_gitversion()
-
-        # log config file and window manager
         logger.info("config file: %s", self.config["i3status_config_path"])
-        logger.info("window manager: %s", self.config["wm_name"])
-        logger.debug("py3status started with config %s", self.config)
+
+        # log debug information
+        if logger.isEnabledFor(logging.DEBUG):
+            self._log_gitversion()
+            logger.debug("config: %s", self.config)
 
         # autodetect output_format
         output_format = self.config["py3_config"]["general"]["output_format"]
