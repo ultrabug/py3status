@@ -1162,19 +1162,21 @@ class Py3:
         else:
             # int/float
             try:
+                colors = None
                 if self._get_config_setting("gradients"):
                     cached = self._threshold_gradients.get(name_used)
                     # rebuild when the thresholds changed
                     if cached is None or cached[0] is not thresholds:
-                        cached = (
-                            thresholds,
-                            self._gradients.make_threshold_gradient(self, thresholds),
-                            min(thresholds)[0],
-                            max(thresholds)[0],
-                        )
+                        values = [x[0] for x in thresholds]
+                        minimum, maximum = min(values), max(values)
+                        # a gradient needs two different threshold values
+                        if minimum != maximum:
+                            colors = self._gradients.make_threshold_gradient(self, thresholds)
+                        cached = (thresholds, colors, minimum, maximum)
                         self._threshold_gradients[name_used] = cached
                     _, colors, minimum, maximum = cached
 
+                if colors:
                     if value < minimum:
                         color = colors[0]
                     elif value > maximum:
