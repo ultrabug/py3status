@@ -25,20 +25,11 @@ format_hdd placeholders:
     {temperature} temperature, eg 32
     {unit}        temperature unit, eg C
 
-Temperatures:
-    Less than 25°C: Too cold     (color deepskyblue)
-    25°C to 40°C: Ideal          (color good)
-    41°C to 50°C: Acceptable     (color degraded)
-    46°C to 50°C: Almost too hot (color orange)
-    More than 50°C: Too hot      (color bad)
-
 Color thresholds:
     xxx: print a color based on the value of `xxx` placeholder
 
 Requires:
     hddtemp: utility to monitor hard drive temperatures
-    nc: netcat / ncat is command-line utility for reading data from hddtemp
-         telnet interface
 
 Bible of HDD failures:
     Hard disk temperatures higher than 45°C led to higher failure rates.
@@ -51,19 +42,17 @@ Bible of HDD failures:
     because what they mean is that your hard disk will function at these
     temperatures, but it doesn't tell you anything about how long they are
     going to survive at this range.
-    http://www.buildcomputers.net/hdd-temperature.html
 
 Backblaze:
-    Overall, there is not a correlation between operating temperature and
-    failure rates The one exception is the Seagate Barracuda 1.5TB drives,
-    which fail slightly more when they run warmer. As long as you run drives
-    well within their allowed range of operating temperatures, keeping them
-    cooler doesn’t matter.
+    There is not a correlation between operating temperature and failure rates.
+    The one exception is the Seagate Barracuda 1.5TB drives, which fail slightly
+    more when they run warmer. As long as you run drives well within their
+    allowed range of operating temperatures, keeping them cooler doesn’t matter.
     https://www.backblaze.com/blog/hard-drive-temperature-does-it-matter/
 
 Examples:
 ```
-# compact the format
+# show temperatures only
 hddtemp {
     format = 'HDD {format_hdd}'
     format_hdd = '\?color=temperature {temperature}°C'
@@ -97,7 +86,7 @@ path
     {'full_text': '/dev/sdc '}, {'color': '#FF0000', u'full_text': '51°C'},
 ]
 
-compact
+temperatures
 [
     {'full_text': 'HDD '},
     {'color': '#87CEEB', u'full_text': '19°C '},
@@ -110,9 +99,10 @@ compact
 ]
 """
 
+import socket
 from string import printable
 
-STRING_NOT_INSTALLED = "shell command {} not installed"
+STRING_NOT_INSTALLED = "not installed"
 
 
 class Py3status:
@@ -146,21 +136,26 @@ class Py3status:
 
     def post_config_hook(self):
         if not self.py3.check_commands("hddtemp"):
-            raise Exception(STRING_NOT_INSTALLED.format("hddtemp"))
-        if not self.py3.check_commands("nc"):
-            raise Exception(STRING_NOT_INSTALLED.format("netcat / ncat"))
+            raise Exception(STRING_NOT_INSTALLED)
 
         self.keys = ["path", "name", "temperature", "unit"]
         self.cache_names = {}
         self.thresholds_init = self.py3.get_color_names_list(self.format_hdd)
 
+    def _get_hddtemp_output(self):
+        data = b""
+        with socket.create_connection(("localhost", 7634), timeout=5) as sock:
+            while chunk := sock.recv(4096):
+                data += chunk
+        return data.decode(errors="replace")[1:-1]
+
     def hddtemp(self):
-        line = self.py3.command_output("nc localhost 7634")
+        hddtemp_output = self._get_hddtemp_output()
         new_data = []
 
-        for chunk in line[1:-1].split("||"):
+        for chunk in hddtemp_output.split("||"):
             hdd = dict(zip(self.keys, chunk.split("|")))
-            # workaround for hddtemp byte bug
+            # hddtemp byte bug (remove after 0.4.x)
             try:
                 hdd["name"] = self.cache_names[hdd["name"]]
             except KeyError:
