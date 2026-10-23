@@ -82,7 +82,7 @@ import fcntl
 import os
 import re
 from os import environ
-from subprocess import PIPE, Popen
+from subprocess import PIPE, Popen, run
 from threading import Thread
 
 RESPONSE_FIELDS = [
@@ -226,7 +226,7 @@ class Py3status:
         # run the block/command
         for command in self.commands:
             try:
-                process = Popen(
+                process = run(
                     command,
                     stdout=PIPE,
                     stderr=PIPE,
@@ -238,8 +238,9 @@ class Py3status:
                 msg = "Command '{cmd}' {error}"
                 raise Exception(msg.format(cmd=command, error=e))
 
-            _output, _error = process.communicate()
-            retcode = process.poll()
+            _output = process.stdout
+            _error = process.stderr
+            retcode = process.returncode
 
             # return code of 33 means urgent
             _urgent = retcode == 33

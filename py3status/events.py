@@ -3,7 +3,7 @@ import select
 import sys
 from json import loads
 from shlex import quote as shell_quote
-from subprocess import PIPE, Popen
+from subprocess import PIPE, run
 from threading import Thread
 
 from py3status.profiling import profile
@@ -152,13 +152,13 @@ class Events(Thread):
         Execute the message with i3-msg or swaymsg and log its output.
         """
         wm_msg = self.config["wm"]["msg"]
-        pipe = Popen([wm_msg, command], stdout=PIPE)
+        process = run([wm_msg, command], stdout=PIPE)
         logger.info(
             '%s module="%s" command="%s" stdout=%s',
             wm_msg,
             module_name,
             command,
-            pipe.stdout.read(),
+            process.stdout,
         )
 
     def process_event(self, module_name, event, default_event=False):

@@ -39,9 +39,8 @@ class Py3status:
         self.reg_ex_pkg = re.compile(b"v\\s\\S+", re.M)
 
     def zypper_updates(self):
-        output, error = subprocess.Popen(
-            ["zypper", "lu"], stdout=subprocess.PIPE, stderr=subprocess.PIPE
-        ).communicate()
+        process = subprocess.run(["zypper", "lu"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        output = process.stdout
 
         zypper_data = {
             "update": len(self.reg_ex_pkg.findall(output)),
