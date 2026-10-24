@@ -36,8 +36,6 @@ int
 {'full_text': 'Int'}
 """
 
-import os
-
 
 class Py3status:
     # available configuration parameters
@@ -58,20 +56,17 @@ class Py3status:
     # - display_name: display name as given by display_name_mapping
     # - is_active: boolean, if the device is currently the default output device
     def _get_state(self):
-        # The following two commands are a very dirty way of getting the required information from the pacmd text output.
+        # The following command is a very dirty way of getting the required information from the pacmd text output.
         # I'd love to see pulseaudio / pacmd support in jc, so this can be done more pretty.
-        pacmd_output = (
-            os.popen("pacmd list-sinks | grep -e 'device.description' -e 'index:'")
-            .read()
-            .split("\n")
-        )
+        pacmd_lines = self.py3.command_output(["pacmd", "list-sinks"]).splitlines()
+        sink_lines = [x for x in pacmd_lines if "device.description" in x or "index:" in x]
         state = [
             {
-                "id": int(pacmd_output[i][-1]),
-                "name": pacmd_output[i + 1].split('"')[1],
-                "is_active": ("*" in pacmd_output[i]),
+                "id": int(sink_lines[i].split(":")[1]),
+                "name": sink_lines[i + 1].split('"')[1],
+                "is_active": ("*" in sink_lines[i]),
             }
-            for i in range(0, len(pacmd_output) - 1, 2)
+            for i in range(0, len(sink_lines) - 1, 2)
         ]
         # filter for not ignored (or active) devices
         state = list(
@@ -87,15 +82,12 @@ class Py3status:
     def _to_string(self, state):
         return ", ".join([s["display_name"] for s in state if s["is_active"]])
 
-    def _activate_input(self, input_id):
-        os.popen(f"pacmd set-default-sink {input_id}")
-
     # activates the next devices following the first currently active device
     def _toggle(self, state):
         for i in range(len(state)):
             if state[i]["is_active"]:
-                input_to_activate_index = (i + 1) % len(state)
-                self._activate_input(state[input_to_activate_index]["id"])
+                sink_id = state[(i + 1) % len(state)]["id"]
+                self.py3.command_run(["pacmd", "set-default-sink", str(sink_id)])
                 return
 
     def audiosink(self):
