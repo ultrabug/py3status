@@ -67,7 +67,7 @@ class Py3status:
         )
         state = [
             {
-                "id": int(pacmd_output[i][-1]),
+                "id": int(pacmd_output[i].split(":")[1]),
                 "name": pacmd_output[i + 1].split('"')[1],
                 "is_active": ("*" in pacmd_output[i]),
             }
