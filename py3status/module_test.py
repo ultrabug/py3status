@@ -4,6 +4,7 @@ from ast import literal_eval
 from sys import argv
 from threading import Event
 
+from py3status.constants import GENERAL_DEFAULTS
 from py3status.core import Common, Module
 from py3status.log import ShortnameFilter, log_message, resolve_log_level
 
@@ -119,11 +120,7 @@ def module_test(module_class, config=None):
     setup_logging(log_level)
 
     py3_config = {
-        "general": {
-            "color_bad": "#FF0000",
-            "color_degraded": "#FFFF00",
-            "color_good": "#00FF00",
-        },
+        "general": GENERAL_DEFAULTS.copy(),
         "py3status": {},
         ".module_groups": {},
         "test_module": config,
