@@ -23,6 +23,7 @@ from py3status.module import Module
 from py3status.output import OutputFormat
 from py3status.parse_config import process_config
 from py3status.profiling import profile
+from py3status.py3 import Py3
 from py3status.udev_monitor import UdevMonitor
 
 DBUS_LEVELS = {"error": "critical", "warning": "normal", "info": "low"}
@@ -280,7 +281,6 @@ class Py3statusWrapper:
         self.timeout_missed = {}
         self.timeout_queue = {}
         self.timeout_queue_lookup = {}
-        self.timeout_queue_lookup_previous = {}
         self.timeout_running = set()
         self.timeout_update_due = deque()
 
@@ -296,15 +296,6 @@ class Py3statusWrapper:
         # update request is due then trigger an update now.
         if self.timeout_due is None or cache_time < self.timeout_due:
             self.update_request.set()
-
-    def clear_timeout_due(self, module):
-        old = self.timeout_queue_lookup_previous.get(module, None)
-        if old:
-            if old == self.timeout_due:
-                self._set_new_timeout_due()
-            elif old in self.timeout_keys:
-                self.timeout_keys.remove(old)
-                self._set_new_timeout_due()
 
     def _set_new_timeout_due(self):
         # sort keys so earliest is first
@@ -341,7 +332,10 @@ class Py3statusWrapper:
                 self.timeout_keys.remove(key)
                 self._set_new_timeout_due()
 
-        if cache_time == 0:
+        if cache_time == Py3.CACHE_FOREVER:
+            # the module was removed from the queue above, so it won't run again
+            self.timeout_queue_lookup.pop(module, None)
+        elif cache_time == 0:
             # if cache_time is 0 we can just trigger the module update
             self.timeout_update_due.append(module)
             if module in self.timeout_queue_lookup.keys():
@@ -357,7 +351,6 @@ class Py3statusWrapper:
                 self.timeout_queue[cache_time].add(module)
             # note that the module is in the timeout_queue
             self.timeout_queue_lookup[module] = cache_time
-            self.timeout_queue_lookup_previous[module] = cache_time
 
     def timeout_queue_process(self):
         """
