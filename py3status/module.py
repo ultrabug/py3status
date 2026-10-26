@@ -992,11 +992,7 @@ class Module:
                         else:
                             cache_time = time.monotonic() + e.timeout
                     else:
-                        cache_time = time.monotonic() + getattr(
-                            self.module_class,
-                            "cache_timeout",
-                            self.config["cache_timeout"],
-                        )
+                        cache_time = self._retry_time()
 
                 except Exception as e:
                     if not self.testing:
@@ -1007,9 +1003,7 @@ class Module:
                         )
                     # added error
                     self.runtime_error(str(e) or e.__class__.__name__, meth)
-                    cache_time = time.monotonic() + getattr(
-                        self.module_class, "cache_timeout", self.config["cache_timeout"]
-                    )
+                    cache_time = self._retry_time()
 
             self.cache_time = cache_time
             # modules can signal they want to cache forever
@@ -1022,6 +1016,16 @@ class Module:
                 cache_time = time.monotonic() + self.config["minimum_interval"]
 
             self._py3_wrapper.timeout_queue_add(self, cache_time)
+
+    def _retry_time(self):
+        """
+        When to run a module again after its method failed.
+        """
+        cache_timeout = getattr(self.module_class, "cache_timeout", self.config["cache_timeout"])
+        # modules updated by events set this, monotonic() - 1 would retry at once
+        if cache_timeout == Py3.CACHE_FOREVER:
+            return Py3.CACHE_FOREVER
+        return time.monotonic() + cache_timeout
 
     def kill(self):
         # check and execute the 'kill' method if present
