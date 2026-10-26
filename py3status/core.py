@@ -339,6 +339,7 @@ class Py3statusWrapper:
             if not queue_item:
                 del self.timeout_queue[key]
                 self.timeout_keys.remove(key)
+                self._set_new_timeout_due()
 
         if cache_time == 0:
             # if cache_time is 0 we can just trigger the module update
