@@ -83,8 +83,8 @@ STRING_MISSING = "missing {}"
 
 
 def time_since(s):
-    ts = datetime.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").timestamp()
-    seconds = int(datetime.datetime.utcnow().timestamp() - ts)
+    start = datetime.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ")
+    seconds = int(time.time() - start.replace(tzinfo=datetime.timezone.utc).timestamp())
     if seconds > 3600:
         return "%dh %dm" % (seconds / 3600, (seconds % 3600) / 60), seconds
     if seconds > 60:
