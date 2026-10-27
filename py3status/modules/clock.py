@@ -196,9 +196,6 @@ class Py3status:
         self.active = active % len(self.format)
         # reset the cycle time
         self._cycle_time = self.py3.time_in(self.cycle)
-        # save the active format
-        timezone = self.format[self.active]
-        self.py3.storage_set("timezone", timezone)
 
     def clock(self):
         # cycling
@@ -278,6 +275,8 @@ class Py3status:
         """
         if event["button"] == self.button_reset:
             self._set_active(0)
+            # save the active format, cycling doesn't
+            self.py3.storage_set("timezone", self.format[self.active])
         elif event["button"] == self.button_change_time_format:
             self.active_time_format += 1
             if self.active_time_format >= len(self.format_time):
@@ -287,6 +286,7 @@ class Py3status:
             self.py3.storage_set("time_format", time_format)
         elif event["button"] == self.button_change_format:
             self._set_active(self.active + 1)
+            self.py3.storage_set("timezone", self.format[self.active])
 
 
 if __name__ == "__main__":
