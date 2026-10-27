@@ -323,7 +323,7 @@ class Py3statusWrapper:
             return
 
         # remove if already in the queue
-        key = self.timeout_queue_lookup.get(module, None)
+        key = self.timeout_queue_lookup.pop(module, None)
         if key:
             queue_item = self.timeout_queue[key]
             queue_item.remove(module)
@@ -332,15 +332,10 @@ class Py3statusWrapper:
                 self.timeout_keys.remove(key)
                 self._set_new_timeout_due()
 
-        if cache_time == Py3.CACHE_FOREVER:
-            # the module was removed from the queue above, so it won't run again
-            self.timeout_queue_lookup.pop(module, None)
-        elif cache_time == 0:
+        if cache_time == 0:
             # if cache_time is 0 we can just trigger the module update
             self.timeout_update_due.append(module)
-            if module in self.timeout_queue_lookup.keys():
-                del self.timeout_queue_lookup[module]
-        else:
+        elif cache_time != Py3.CACHE_FOREVER:
             # add the module to the timeout queue
             if cache_time not in self.timeout_keys:
                 self.timeout_queue[cache_time] = {module}
