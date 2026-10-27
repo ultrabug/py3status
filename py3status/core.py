@@ -351,8 +351,10 @@ class Py3statusWrapper:
         Check the timeout_queue and set any due modules to update.
         """
         # process any items that need adding to the queue
-        while self.timeout_add_queue:
-            self.timeout_process_add_queue(*self.timeout_add_queue.popleft())
+        add_queue = self.timeout_add_queue
+        process_add = self.timeout_process_add_queue
+        while add_queue:
+            process_add(*add_queue.popleft())
         now = time.monotonic()
         heap = self.timeout_heap
         # take every time that is due, earliest first
@@ -375,23 +377,26 @@ class Py3statusWrapper:
         # module is due to update the update is not actioned but it needs to be
         # once the events have finished or else the module will no longer
         # continue to update.
-        while self.timeout_finished:
-            module_name = self.timeout_finished.popleft()
-            self.timeout_running.discard(module_name)
-            if module_name in self.timeout_missed:
-                module = self.timeout_missed.pop(module_name)
-                self.timeout_update_due.append(module)
+        finished = self.timeout_finished
+        running = self.timeout_running
+        update_due = self.timeout_update_due
+        while finished:
+            module_name = finished.popleft()
+            running.discard(module_name)
+            module = self.timeout_missed.pop(module_name, None)
+            if module is not None:
+                update_due.append(module)
 
         # run any modules that are due
-        while self.timeout_update_due:
-            module = self.timeout_update_due.popleft()
+        while update_due:
+            module = update_due.popleft()
             module_name = getattr(module, "module_full_name", None)
             # if the module is running then we do not want to trigger it but
             # instead wait till it has finished running and then trigger
-            if module_name and module_name in self.timeout_running:
+            if module_name and module_name in running:
                 self.timeout_missed[module_name] = module
             else:
-                self.timeout_running.add(module_name)
+                running.add(module_name)
                 Runner(module, self, module_name)
 
         # we return how long till we next need to process the timeout_queue
