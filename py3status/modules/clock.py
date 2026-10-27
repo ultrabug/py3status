@@ -201,7 +201,6 @@ class Py3status:
         # cycling
         if self.cycle and time.monotonic() >= self._cycle_time:
             self._set_active(self.active + 1)
-            self._cycle_time = self.py3.time_in(self.cycle)
 
         # update our times
         times = {}
