@@ -1006,15 +1006,11 @@ class Module:
                     cache_time = self._retry_time()
 
             self.cache_time = cache_time
-            # modules can signal they want to cache forever
-            if cache_time == Py3.CACHE_FOREVER:
-                self._py3_wrapper.timeout_queue_add(self, cache_time)
-                return
             # don't be hasty mate
             # set timeout to do update next time one is needed
             if not cache_time:
                 cache_time = time.monotonic() + self.config["minimum_interval"]
-
+            # CACHE_FOREVER (-1) goes in as is, the core takes the module off the queue
             self._py3_wrapper.timeout_queue_add(self, cache_time)
 
     def _retry_time(self):
