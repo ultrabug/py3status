@@ -4,6 +4,7 @@ import time
 from pathlib import Path
 from pickle import dump, load
 from tempfile import NamedTemporaryFile
+from threading import Lock
 
 logger = logging.getLogger(__name__)
 
@@ -12,8 +13,16 @@ class Storage:
     def __init__(self):
         self.data = {}
         self.initialized = False
+        # modules run in their own threads; pickling while another one
+        # changes the data raises "dictionary changed size during iteration"
+        self.lock = Lock()
 
     def init(self, py3_wrapper):
+        with self.lock:
+            if not self.initialized:
+                self._init(py3_wrapper)
+
+    def _init(self, py3_wrapper):
         self.py3_wrapper = py3_wrapper
         self.config = py3_wrapper.config
         py3_config = self.config.get("py3_config", {})
@@ -63,32 +72,34 @@ class Storage:
         if self.data.get(module_name, {}).get(key) == value:
             return
 
-        module_data = self.data.setdefault(module_name, {})
-        previous = dict(module_data)
-        module_data[key] = value
-        ts = time.time()
-        module_data.setdefault("_ctime", ts)
-        module_data["_mtime"] = ts
-        try:
-            self.save()
-        except Exception:
-            # don't keep a value that cannot be saved, or every later save fails
-            if previous:
-                self.data[module_name] = previous
-            else:
-                del self.data[module_name]
-            raise
+        with self.lock:
+            module_data = self.data.setdefault(module_name, {})
+            previous = dict(module_data)
+            module_data[key] = value
+            ts = time.time()
+            module_data.setdefault("_ctime", ts)
+            module_data["_mtime"] = ts
+            try:
+                self.save()
+            except Exception:
+                # don't keep a value that cannot be saved, or every later save fails
+                if previous:
+                    self.data[module_name] = previous
+                else:
+                    del self.data[module_name]
+                raise
 
     def storage_get(self, module_name, key):
         return self.data.get(module_name, {}).get(key, None)
 
     def storage_del(self, module_name, key=None):
-        if key is None:
-            if self.data.pop(module_name, None) is not None:
+        with self.lock:
+            if key is None:
+                if self.data.pop(module_name, None) is not None:
+                    self.save()
+            elif key in self.data.get(module_name, {}):
+                del self.data[module_name][key]
                 self.save()
-        elif key in self.data.get(module_name, {}):
-            del self.data[module_name][key]
-            self.save()
 
     def storage_keys(self, module_name):
         return list(self.data.get(module_name, {}))
