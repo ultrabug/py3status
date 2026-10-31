@@ -180,8 +180,9 @@ if __name__ == "__main__":
         for line in gpu_data.splitlines():
             gpu = dict(zip(new_properties, line.split(", ")))
             gpu = {k: v for k, v in gpu.items() if all(x not in v for x in e)}
-            gpu["= " + msg.format(len(gpu))] = ""
-            gpu["=" * (len(msg) + 2)] = ""
+            header = "= " + msg.format(len(gpu))
+            gpu[header] = ""
+            gpu["=" * len(header)] = ""
             new_gpus.append(gpu)
 
         print(dumps(new_gpus, sort_keys=True, indent=4))
