@@ -78,7 +78,6 @@ type = ["default"]
 [tool.hatch.envs.style]
 detached = true
 dependencies = [
-    "black",
     "isort",
     "ruff",
 ]
@@ -86,23 +85,18 @@ dependencies = [
 [tool.hatch.envs.style.scripts]
 check = [
     "isort --check-only --diff py3status",
-    "black -q --check --diff py3status",
+    "ruff format --check --diff py3status",
     "ruff check py3status",
 ]
 format = [
     "isort -q py3status",
-    "black -q py3status",
+    "ruff format -q py3status",
 ]
 
 [tool.pytest.ini_options]
 filterwarnings = [
     "ignore::SyntaxWarning",
 ]
-
-[tool.black]
-line-length = 100
-skip-string-normalization = true
-target-version = ["py311"]
 
 [tool.isort]
 profile = "black"
