@@ -47,16 +47,16 @@ class Py3status:
     board_size = None
     button_action = 1
     button_reset = 3
-    format = '{variant}{format_board}{result}'
-    format_space = r'\|[\?if=occupied _X_|___]\|'
-    format_space_separator = ''
+    format = "{variant}{format_board}{result}"
+    format_space = r"\|[\?if=occupied _X_|___]\|"
+    format_space_separator = ""
     variant = None
 
     def post_config_hook(self):
         if isinstance(self.variant, str):
             self.variant = self.variant.lower()
-        if self.variant not in (None, 'standard', 'inverse'):
-            raise ValueError('variant must be standard, inverse, or None')
+        if self.variant not in (None, "standard", "inverse"):
+            raise ValueError("variant must be standard, inverse, or None")
         self._random_board_size = self.board_size is None
         self._random_variant = self.variant is None
         if not self._random_board_size:
@@ -67,9 +67,9 @@ class Py3status:
         if self._random_board_size:
             self.board_size = random.randint(3, 11)
         if self._random_variant:
-            self.variant = random.choice(['standard', 'inverse'])
+            self.variant = random.choice(["standard", "inverse"])
         self.cells = [False] * self.board_size
-        self.spaces = {f'space_{index}': index for index in range(self.board_size)}
+        self.spaces = {f"space_{index}": index for index in range(self.board_size)}
         self.index = None
         self.next_play = time.monotonic() + 1 if random.choice([True, False]) else None
         self.result = None
@@ -98,7 +98,7 @@ class Py3status:
         empty_indexes = [index for index, occupied in enumerate(self.cells) if not occupied]
         if not empty_indexes:
             return
-        if self.variant == 'standard':
+        if self.variant == "standard":
             preferred_indexes = [x for x in empty_indexes if self._makes_treblecross(x)]
         else:
             preferred_indexes = [x for x in empty_indexes if not self._makes_treblecross(x)]
@@ -109,9 +109,9 @@ class Py3status:
         cells = []
         for space, occupied in zip(self.spaces, self.cells):
             cell = self.py3.safe_format(
-                self.format_space, {'occupied': occupied}, force_composite=True
+                self.format_space, {"occupied": occupied}, force_composite=True
             )
-            self.py3.composite_update(cell, {'index': space})
+            self.py3.composite_update(cell, {"index": space})
             cells.append(cell)
 
         return self.py3.safe_join(self.format_space_separator, cells)
@@ -120,7 +120,7 @@ class Py3status:
         index = self.index
         if index is not None and 0 <= index < self.board_size and not self.cells[index]:
             self.cells[index] = True
-            result = 'win' if self.variant == 'standard' else 'lose'
+            result = "win" if self.variant == "standard" else "lose"
             if not self._update_result(result):
                 self.next_play = time.monotonic() + 1
 
@@ -130,7 +130,7 @@ class Py3status:
             and time.monotonic() >= self.next_play
         ):
             self._play_computer_turn()
-            result = 'lose' if self.variant == 'standard' else 'win'
+            result = "lose" if self.variant == "standard" else "win"
             if not self._update_result(result):
                 self.next_play = None
 
@@ -140,20 +140,20 @@ class Py3status:
             cache_until = self.py3.time_in(max(self.next_play - time.monotonic(), 0))
 
         game_data = {
-            'variant': self.variant.title(),
-            'format_board': self._get_board(),
-            'result': f"{self.result.upper()}" if self.result else '',
+            "variant": self.variant.title(),
+            "format_board": self._get_board(),
+            "result": f"{self.result.upper()}" if self.result else "",
         }
 
         return {
-            'cached_until': cache_until,
-            'full_text': self.py3.safe_format(self.format, game_data),
+            "cached_until": cache_until,
+            "full_text": self.py3.safe_format(self.format, game_data),
         }
 
     def on_click(self, event):
-        button = event['button']
+        button = event["button"]
         if button == self.button_action:
-            index = self.spaces.get(event['index'])
+            index = self.spaces.get(event["index"])
             if (
                 self.result is None
                 and self.next_play is None

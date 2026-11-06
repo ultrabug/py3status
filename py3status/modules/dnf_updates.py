@@ -74,7 +74,7 @@ class Py3status:
             updates = loads(self.py3.command_output("dnf updateinfo list --json"))
             temporary = (
                 dict.fromkeys(ADVISORIES, 0)
-                | Counter(x['type'] for x in updates)
+                | Counter(x["type"] for x in updates)
                 | {ADVISORIES[0]: len(updates)}
             )
             cached_until = self.cache_timeout

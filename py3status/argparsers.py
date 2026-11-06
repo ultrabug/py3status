@@ -50,7 +50,7 @@ def build_parser():
     triggering the post-parse steps below.
     """
     # get window manager
-    sock = os.environ.get('SWAYSOCK')
+    sock = os.environ.get("SWAYSOCK")
     if sock and Path(sock).is_socket():
         wm = "sway"
     else:
