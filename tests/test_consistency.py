@@ -330,7 +330,9 @@ def test_format_placeholder_headers_name_the_real_parameter():
             name_part = re.sub(r"(?i)\s*placeholders\s*$", "", name_part).strip()
             declared = {v.strip().lower() for v in name_part.split(",")}
             header_words = set(word_re.findall(header.lower()))
-            matched = {p.lower() for p, suffix in suffixes.items() if suffix.lower() in header_words}
+            matched = {
+                p.lower() for p, suffix in suffixes.items() if suffix.lower() in header_words
+            }
             if matched and not matched.issubset(declared):
                 errors.append((name, header_full, sorted(matched)))
             elif "format" in declared and "format" not in {p.lower() for p in real_format_params}:
@@ -410,7 +412,15 @@ def test_no_singular_section_headers():
     # variant, eg "Dynamic format placeholders:") is always plural, never
     # singular ("Example:", "Configuration parameter:", etc), so every
     # module's docstring uses one consistent header spelling.
-    singular_nouns = ("example", "note", "require", "parameter", "placeholder", "option", "threshold")
+    singular_nouns = (
+        "example",
+        "note",
+        "require",
+        "parameter",
+        "placeholder",
+        "option",
+        "threshold",
+    )
     # words that mark a header as a free-form sentence (eg "Color options
     # for `auto.input` threshold:") rather than a structured label like
     # "Configuration parameter:" - those are legitimately singular
@@ -503,9 +513,7 @@ def test_module_method_order():
             continue
 
         if "post_config_hook" in methods and methods[0] != "post_config_hook":
-            errors.append(
-                f"Module `{_file}` should define `post_config_hook()` first when present"
-            )
+            errors.append(f"Module `{_file}` should define `post_config_hook()` first when present")
 
         expected_tail = [module_method]
         if "kill" in methods:
