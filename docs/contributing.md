@@ -61,7 +61,7 @@ for new or existing modules are very welcome.
 - `i3status` <https://i3wm.org/i3status>
 - `hatch` <https://hatch.pypa.io>
 
-`hatch` manages everything else (pytest, ruff, black, isort, the docs
+`hatch` manages everything else (pytest, ruff, isort, the docs
 toolchain) as isolated environments - you don't need to install those
 individually.
 
@@ -101,7 +101,7 @@ Run the test suite:
 $ hatch run test:test
 ```
 
-Run style checks (ruff, black, isort):
+Run style checks (ruff, isort):
 ```bash
 $ hatch run style:check
 ```
