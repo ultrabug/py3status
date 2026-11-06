@@ -83,12 +83,12 @@ dependencies = [
 
 [tool.hatch.envs.style.scripts]
 check = [
-    "ruff format --check --diff py3status",
-    "ruff check py3status",
+    "ruff format --check --diff py3status tests",
+    "ruff check py3status tests",
 ]
 format = [
-    "ruff check -q --select I --fix py3status",
-    "ruff format -q py3status",
+    "ruff check -q --select I --fix py3status tests",
+    "ruff format -q py3status tests",
 ]
 
 [tool.pytest.ini_options]
