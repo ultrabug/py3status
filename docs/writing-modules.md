@@ -29,12 +29,8 @@ This demonstrates how to produce a simple custom module.
 
 
 class Py3status:
-
     def hello_world(self):
-        return {
-            'full_text': 'Hello World!',
-            'cached_until': self.py3.CACHE_FOREVER
-        }
+        return {"full_text": "Hello World!", "cached_until": self.py3.CACHE_FOREVER}
 ```
 
 ### Running the example
@@ -96,14 +92,10 @@ Configuration parameters:
 
 
 class Py3status:
-
-    format = 'Hello World!'
+    format = "Hello World!"
 
     def hello_world(self):
-        return {
-            'full_text': self.format,
-            'cached_until': self.py3.CACHE_FOREVER
-        }
+        return {"full_text": self.format, "cached_until": self.py3.CACHE_FOREVER}
 ```
 
 This module still outputs `'Hello World!'` as before but now you can
@@ -132,25 +124,21 @@ This demonstrates how to use events.
 
 
 class Py3status:
-
     def post_config_hook(self):
-        self.full_text = 'Click me'
+        self.full_text = "Click me"
 
     def click_info(self):
-        return {
-            'full_text': self.full_text,
-            'cached_until': self.py3.CACHE_FOREVER
-        }
+        return {"full_text": self.full_text, "cached_until": self.py3.CACHE_FOREVER}
 
     def on_click(self, event):
         """
         event will be a dict like
         {'y': 13, 'x': 1737, 'button': 1, 'name': 'example', 'instance': 'first'}
         """
-        button = event['button']
+        button = event["button"]
         # update our output (self.full_text)
-        format_string = 'You pressed button {button}'
-        data = {'button': button}
+        format_string = "You pressed button {button}"
+        data = {"button": button}
         self.full_text = self.py3.safe_format(format_string, data)
         # Our module's update method will get called automatically.
 ```
@@ -186,30 +174,27 @@ Format placeholders:
 
 
 class Py3status:
-    format = 'Click me'
-    format_clicked = 'You pressed button {button}'
+    format = "Click me"
+    format_clicked = "You pressed button {button}"
 
     def post_config_hook(self):
         self.button = None
 
     def click_info(self):
         if self.button:
-            data = {'button': self.button}
+            data = {"button": self.button}
             full_text = self.py3.safe_format(self.format_clicked, data)
         else:
             full_text = self.format
 
-        return {
-            'full_text': full_text,
-            'cached_until': self.py3.CACHE_FOREVER
-        }
+        return {"full_text": full_text, "cached_until": self.py3.CACHE_FOREVER}
 
     def on_click(self, event):
         """
         event will be a dict like
         {'y': 13, 'x': 1737, 'button': 1, 'name': 'example', 'instance': 'first'}
         """
-        self.button = event['button']
+        self.button = event["button"]
         # Our module's update method will get called automatically.
 ```
 
@@ -253,22 +238,18 @@ from random import randint
 
 
 class Py3status:
-    format = 'Number {number}'
+    format = "Number {number}"
 
     def random(self):
         number = randint(0, 9)
-        full_text = self.py3.safe_format(self.format, {'number': number})
+        full_text = self.py3.safe_format(self.format, {"number": number})
 
         if number < 5:
             color = self.py3.COLOR_LOW
         else:
             color = self.py3.COLOR_HIGH
 
-        return {
-            'full_text': full_text,
-            'color': color,
-            'cached_until': self.py3.CACHE_FOREVER
-        }
+        return {"full_text": full_text, "color": color, "cached_until": self.py3.CACHE_FOREVER}
 
     def on_click(self, event):
         # by defining on_click pressing any mouse button will refresh the
@@ -301,8 +282,8 @@ The update method should return a response dict:
 
 ```python
 {
-    'full_text': "This text will be displayed",
-    'cached_until': self.py3.time_in(60),  # update again in 60 seconds
+    "full_text": "This text will be displayed",
+    "cached_until": self.py3.time_in(60),  # update again in 60 seconds
 }
 ```
 
@@ -341,20 +322,15 @@ should use this layout:
 
 ```python
 class Py3status:
-    def post_config_hook(self):
-        ...
+    def post_config_hook(self): ...
 
-    def _get_data(self):
-        ...
+    def _get_data(self): ...
 
-    def my_module(self):
-        ...
+    def my_module(self): ...
 
-    def kill(self):
-        ...
+    def kill(self): ...
 
-    def on_click(self, event):
-        ...
+    def on_click(self, event): ...
 ```
 
 ## Composites
@@ -417,9 +393,9 @@ Example:
 ```python
 def module_function(self):
     # set some storage
-    self.py3.storage_set('my_key', value)
+    self.py3.storage_set("my_key", value)
     # get the value or None if key not present
-    value = self.py3.storage_get('my_key')
+    value = self.py3.storage_get("my_key")
 ```
 
 ## Module documentation
@@ -504,15 +480,13 @@ the new name.
 
 ```python
 class Py3status:
-
     class Meta:
-
         deprecated = {
-            'rename': [
+            "rename": [
                 {
-                    'param': 'format_available',  # parameter name to be renamed
-                    'new': 'icon_available',   # the parameter that will get the value
-                    'msg': 'obsolete parameter use `icon_available`',  # message
+                    "param": "format_available",  # parameter name to be renamed
+                    "new": "icon_available",  # the parameter that will get the value
+                    "msg": "obsolete parameter use `icon_available`",  # message
                 },
             ],
         }
@@ -525,15 +499,13 @@ named placeholder eg `{value}`.
 
 ```python
 class Py3status:
-
     class Meta:
-
         deprecated = {
-            'format_fix_unnamed_param': [
+            "format_fix_unnamed_param": [
                 {
-                    'param': 'format',  # parameter to be changed
-                    'placeholder': 'percent',  # the place holder to use
-                    'msg': '{} should not be used in format use `{percent}`',  # message
+                    "param": "format",  # parameter to be changed
+                    "placeholder": "percent",  # the place holder to use
+                    "msg": "{} should not be used in format use `{percent}`",  # message
                 },
             ],
         }
@@ -545,15 +517,13 @@ We can use this to rename placeholders in format strings
 
 ```python
 class Py3status:
-
     class Meta:
-
         deprecated = {
-            'rename_placeholder': [
+            "rename_placeholder": [
                 {
-                    'placeholder': 'cpu',  # old placeholder name
-                    'new': 'cpu_usage',  # new placeholder name
-                    'format_strings': ['format'],  # config settings to update
+                    "placeholder": "cpu",  # old placeholder name
+                    "new": "cpu_usage",  # new placeholder name
+                    "format_strings": ["format"],  # config settings to update
                 },
             ],
         }
@@ -570,17 +540,15 @@ the dict supplied by the function.
 
 ```python
 class Py3status:
-
     class Meta:
-
         deprecated = {
-            'update_placeholder_format': [
+            "update_placeholder_format": [
                 {
-                    'function': update_placeholder_format,  # function returning dict
-                    'placeholder_formats': {   # dict of placeholder:format
-                        'cpu_usage': ':.2f',
+                    "function": update_placeholder_format,  # function returning dict
+                    "placeholder_formats": {  # dict of placeholder:format
+                        "cpu_usage": ":.2f",
                     },
-                    'format_strings': ['format'],  # config settings to update
+                    "format_strings": ["format"],  # config settings to update
                 }
             ],
         }
@@ -592,19 +560,17 @@ This allows one configuration parameter to set the value of another.
 
 ```python
 class Py3status:
-
     class Meta:
-
         deprecated = {
-            'substitute_by_value': [
+            "substitute_by_value": [
                 {
-                    'param': 'mode',  # parameter to be checked for substitution
-                    'value': 'ascii_bar',  # value that will trigger the substitution
-                    'substitute': {
-                        'param': 'format',  # parameter to be updated
-                        'value': '{ascii_bar}',  # the value that will be set
+                    "param": "mode",  # parameter to be checked for substitution
+                    "value": "ascii_bar",  # value that will trigger the substitution
+                    "substitute": {
+                        "param": "format",  # parameter to be updated
+                        "value": "{ascii_bar}",  # the value that will be set
                     },
-                    'msg': 'obsolete parameter use `format = "{ascii_bar}"`',  #message
+                    "msg": 'obsolete parameter use `format = "{ascii_bar}"`',  # message
                 },
             ],
         }
@@ -618,23 +584,22 @@ of key value pairs of parameters to update
 
 ```python
 class Py3status:
-
     class Meta:
-
         # Create a function to be called
         def deprecate_function(config):
             # This function must return a dict
-            return {'thresholds': [
-                        (0, 'bad'),
-                        (config.get('threshold_bad', 20), 'degraded'),
-                        (config.get('threshold_degraded', 50), 'good'),
-                    ],
+            return {
+                "thresholds": [
+                    (0, "bad"),
+                    (config.get("threshold_bad", 20), "degraded"),
+                    (config.get("threshold_degraded", 50), "good"),
+                ],
             }
 
         deprecated = {
-            'function': [
+            "function": [
                 {
-                    'function': deprecate_function,  # function to be called
+                    "function": deprecate_function,  # function to be called
                 },
             ],
         }
@@ -646,14 +611,12 @@ The parameters will be removed.
 
 ```python
 class Py3status:
-
     class Meta:
-
         deprecated = {
-            'remove': [
+            "remove": [
                 {
-                    'param': 'threshold_bad',  # name of parameter to remove
-                    'msg': 'obsolete set using thresholds parameter',  #message
+                    "param": "threshold_bad",  # name of parameter to remove
+                    "msg": "obsolete set using thresholds parameter",  # message
                 },
             ],
         }
@@ -694,16 +657,14 @@ So using this allows sensible defaults formatting and allows simple
 placeholders for user configurations.
 ```python
 class Py3status:
-
     class Meta:
-
         update_config = {
-            'update_placeholder_format': [
+            "update_placeholder_format": [
                 {
-                    'placeholder_formats': {   # dict of placeholder:format
-                        'cpu_usage': ':.2f',
+                    "placeholder_formats": {  # dict of placeholder:format
+                        "cpu_usage": ":.2f",
                     },
-                    'format_strings': ['format'],  # config settings to update
+                    "format_strings": ["format"],  # config settings to update
                 }
             ],
         }
@@ -720,6 +681,7 @@ if __name__ == "__main__":
     Run module in test mode.
     """
     from py3status.module_test import module_test
+
     module_test(Py3status)
 ```
 
@@ -731,9 +693,10 @@ if __name__ == "__main__":
     Run module in test mode.
     """
     config = {
-        'always_show': True,
+        "always_show": True,
     }
     from py3status.module_test import module_test
+
     module_test(Py3status, config=config)
 ```
 
