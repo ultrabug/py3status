@@ -193,7 +193,7 @@ class Py3status:
         self.sensor_placeholders = [x for x in placeholders if x != "name"]
         self.format_sensor = self.py3.update_placeholder_formats(self.format_sensor, format_sensor)
 
-        self.lm_sensors_pattern = re.compile(r'(?<=})\n(?={)', re.MULTILINE)
+        self.lm_sensors_pattern = re.compile(r"(?<=})\n(?={)", re.MULTILINE)
         self.first_run = True
 
         if self.chips:

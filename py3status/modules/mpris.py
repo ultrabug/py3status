@@ -112,10 +112,9 @@ from threading import Thread
 from dbus import DBusException, SessionBus
 from dbus.mainloop.glib import DBusGMainLoop
 from gi.repository import GLib
-from mpris2 import Interfaces
+from mpris2 import Interfaces, get_players_uri
 from mpris2 import MediaPlayer2 as dMediaPlayer2
 from mpris2 import Player as dPlayer
-from mpris2 import get_players_uri
 from mpris2.types import Metadata_Map
 
 
@@ -396,10 +395,10 @@ class Py3status:
 
     class Meta:
         deprecated = {
-            'remove': [
+            "remove": [
                 {
-                    'param': 'player_hide_non_canplay',
-                    'msg': 'obsolete because we now hide all non canplay players',
+                    "param": "player_hide_non_canplay",
+                    "msg": "obsolete because we now hide all non canplay players",
                 },
             ],
         }
