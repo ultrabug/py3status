@@ -78,18 +78,16 @@ type = ["default"]
 [tool.hatch.envs.style]
 detached = true
 dependencies = [
-    "isort",
     "ruff",
 ]
 
 [tool.hatch.envs.style.scripts]
 check = [
-    "isort --check-only --diff py3status",
     "ruff format --check --diff py3status",
     "ruff check py3status",
 ]
 format = [
-    "isort -q py3status",
+    "ruff check -q --select I --fix py3status",
     "ruff format -q py3status",
 ]
 
@@ -98,15 +96,11 @@ filterwarnings = [
     "ignore::SyntaxWarning",
 ]
 
-[tool.isort]
-profile = "black"
-line_length = 100
-
 [tool.ruff]
 line-length = 100
 lint.select = ["E4", "E7", "E9", "F"]
 lint.ignore = ["E501"]
-lint.extend-select = ["G004"]
+lint.extend-select = ["G004", "I"]
 
 [tool.hatch.envs.docs]
 dependencies = [
