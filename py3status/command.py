@@ -569,3 +569,7 @@ def send_command():
             sock.close()
     if not sent:
         sys.exit("py3-cmd: no running py3status found")
+
+
+if __name__ == "__main__":
+    send_command()
