@@ -617,17 +617,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#aws_bill" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        aws_bill
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#backlight" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2348,59 +2337,6 @@ as such (set force_nocolor to disable). The script may have parameters.</p>
 </code></pre>
 <p><strong>author</strong> Jens Brandt &lt;py3status@brandt-george.de&gt;</p>
 <p><strong>license</strong> BSD</p>
-<h2 id="aws_bill">aws_bill</h2>
-<p><img alt="aws_bill example 0" src="../screenshots/aws_bill-0.png" /></p>
-<p>Display bill for Amazon Web Services.</p>
-<p><strong>WARNING: This module generate some costs on the AWS bill.
-Take care about the cache_timeout to limit these fees!</strong></p>
-<p>Configuration parameters:</p>
-<ul>
-<li>
-<p><code>aws_access_key_id</code> Your AWS access key <em>(default '')</em></p>
-</li>
-<li>
-<p><code>aws_account_id</code> The root ID of the AWS account
-    Can be found here` https://console.aws.amazon.com/billing/home#/account
-    <em>(default '')</em></p>
-</li>
-<li>
-<p><code>aws_secret_access_key</code> Your AWS secret key <em>(default '')</em></p>
-</li>
-<li>
-<p><code>billing_file</code> Csv file location <em>(default '/tmp/.aws_billing.csv')</em></p>
-</li>
-<li>
-<p><code>cache_timeout</code> How often we refresh this module in seconds <em>(default 3600)</em></p>
-</li>
-<li>
-<p><code>format</code> string that formats the output. See placeholders below.
-    <em>(default '{bill_amount}$')</em></p>
-</li>
-<li>
-<p><code>s3_bucket_name</code> The bucket where billing files are sent by AWS.
-    Follow this article to activate this feature:
-    https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-reports.html
-    <em>(default '')</em></p>
-</li>
-</ul>
-<p>Format placeholders:</p>
-<ul>
-<li><code>{bill_amount}</code> AWS bill amount</li>
-</ul>
-<p>Color options:</p>
-<ul>
-<li>
-<p><code>color_good</code> Balance available</p>
-</li>
-<li>
-<p><code>color_bad</code> An error has occurred</p>
-</li>
-</ul>
-<p>Requires:</p>
-<ul>
-<li><code>boto</code> a python interface to amazon web services (aws)</li>
-</ul>
-<p><strong>author</strong> nawadanp</p>
 <h2 id="backlight">backlight</h2>
 <p><img alt="backlight example 0" src="../screenshots/backlight-0.png" /></p>
 <p>Adjust screen backlight brightness.</p>
