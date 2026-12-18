@@ -1222,17 +1222,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pingdom" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        pingdom
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#playerctl" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7422,58 +7411,6 @@ nvidia_smi {
 </li>
 </ul>
 <p><strong>author</strong> obb</p>
-<h2 id="pingdom">pingdom</h2>
-<p><img alt="pingdom example 0" src="../screenshots/pingdom-0.png" /></p>
-<p><img alt="pingdom example 1" src="../screenshots/pingdom-1-degraded.png" /></p>
-<p><img alt="pingdom example 2" src="../screenshots/pingdom-2-down.png" /></p>
-<p>Display response times of the configured Pingdom checks.</p>
-<p>We also verify the status of the checks and colorize if needed.
-Pingdom API doc : https://www.pingdom.com/features/api/documentation/</p>
-<p>Configuration parameters:</p>
-<ul>
-<li>
-<p><code>app_key</code> create an APP KEY on pingdom first <em>(default '')</em></p>
-</li>
-<li>
-<p><code>cache_timeout</code> how often to refresh the check from pingdom <em>(default 600)</em></p>
-</li>
-<li>
-<p><code>checks</code> comma separated pindgom check names to display <em>(default '')</em></p>
-</li>
-<li>
-<p><code>format</code> display format for this module <em>(default '{pingdom}')</em></p>
-</li>
-<li>
-<p><code>login</code> pingdom login <em>(default '')</em></p>
-</li>
-<li>
-<p><code>max_latency</code> maximal latency before coloring the output <em>(default 500)</em></p>
-</li>
-<li>
-<p><code>password</code> pingdom password <em>(default '')</em></p>
-</li>
-<li>
-<p><code>request_timeout</code> pindgom API request timeout <em>(default 10)</em></p>
-</li>
-</ul>
-<p>Format placeholders:</p>
-<ul>
-<li><code>{pingdom}</code> pingdom response times</li>
-</ul>
-<p>Color options:</p>
-<ul>
-<li>
-<p><code>color_bad</code> Site is down</p>
-</li>
-<li>
-<p><code>color_degraded</code> Latency exceeded max_latency</p>
-</li>
-</ul>
-<p>Requires:</p>
-<ul>
-<li><code>requests</code> https://pypi.python.org/pypi/requests</li>
-</ul>
-<p><strong>author</strong> ultrabug</p>
 <h2 id="playerctl">playerctl</h2>
 <p><img alt="playerctl example 0" src="../screenshots/playerctl-0.png" /></p>
 <p><img alt="playerctl example 1" src="../screenshots/playerctl-1-Paused.png" /></p>
