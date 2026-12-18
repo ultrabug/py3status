@@ -1154,9 +1154,9 @@ py3status.</p>
 should now show up in the status bar.</p>
 <h3 id="how-does-it-work">How does it work?</h3>
 <p>The <code>Py3status</code> class tells py3status that this is a module. The module
-gets loaded. py3status then calls any public methods that the class
-contains to get a response. In our example there is a single method
-<code>hello_world()</code>. Read more here: <a href="#module_methods">module methods</a>.</p>
+gets loaded. py3status then calls the public method that the class
+contains to get a response. In our example it is <code>hello_world()</code>.
+Read more here: <a href="#module_methods">module methods</a>.</p>
 <h3 id="the-response">The response</h3>
 <p>The response that a method returns must be a python <code>dict</code>. It should
 contain at least two key / values.</p>
@@ -1236,7 +1236,7 @@ class Py3status:
         format_string = 'You pressed button {button}'
         data = {'button': button}
         self.full_text = self.py3.safe_format(format_string, data)
-        # Our modules update methods will get called automatically.
+        # Our module's update method will get called automatically.
 </code></pre>
 <p>The <code>on_click</code> method of a module is special and will get called when
 the module is clicked on. The event parameter will be a dict that gives
@@ -1294,7 +1294,7 @@ class Py3status:
         {'y': 13, 'x': 1737, 'button': 1, 'name': 'example', 'instance': 'first'}
         &quot;&quot;&quot;
         self.button = event['button']
-        # Our modules update methods will get called automatically.
+        # Our module's update method will get called automatically.
 </code></pre>
 <p>This works just like the previous example but we can now be customised.
 The following example assumes that our module has been saved as
@@ -1364,9 +1364,10 @@ are defined in the config in lower case.</p>
 <h2 id="module-methods">Module methods</h2>
 <p>Py3status will call a method in a module to provide output to the i3bar.
 Methods that have names starting with an underscore will not be used in
-this way. Any methods defined as static methods will also not be used.</p>
+this way. Any methods defined as static methods will also not be used.
+A module must have only one such update method.</p>
 <h3 id="outputs">Outputs</h3>
-<p>Output methods should provide a response dict.</p>
+<p>The update method should provide a response dict.</p>
 <p>Example response:</p>
 <pre><code class="language-python">{
     'full_text': &quot;This text will be displayed&quot;,
@@ -1385,7 +1386,7 @@ To never expire the <code>self.py3.CACHE_FOREVER</code> constant should be used.
 <p><strong>color</strong></p>
 <p>The color that the module output will be displayed in.</p>
 <p><strong>composite</strong></p>
-<p>Used to output more than one item to i3bar from a single output method.
+<p>Used to output more than one item to i3bar from the update method.
 If this is provided then <code>full_text</code> should not be.</p>
 <p><strong>full_text</strong></p>
 <p>This is the text output that will be sent to i3bar.</p>
@@ -1406,7 +1407,7 @@ i3bar 4.12).</p>
 <p><strong>post_config_hook()</strong></p>
 <p>Called once an instance of a module has been created and the
 configuration parameters have been set. This is useful for any work a
-module must do before its output methods are run for the first time.
+module must do before its update method is run for the first time.
 <code>post_config_hook()</code> introduced in version 3.1</p>
 <h3 id="method-order">Method order</h3>
 <p>Modules submitted to py3status should define methods in this order: optional
