@@ -3,7 +3,6 @@ import os
 import sys
 from pathlib import Path
 from platform import python_version
-from shutil import which
 
 from py3status.constants import CACHE_TIMEOUT_DEFAULT
 from py3status.version import version
@@ -142,13 +141,6 @@ def build_parser():
         type=Path,
     )
     parser.add_argument(
-        "-s",
-        "--standalone",
-        action="store_true",
-        dest="standalone",
-        help="run py3status without i3status",
-    )
-    parser.add_argument(
         "-t",
         "--timeout",
         action="store",
@@ -166,16 +158,6 @@ def build_parser():
         help="disable all click events",
     )
     parser.add_argument(
-        "-u",
-        "--i3status",
-        action="store",
-        default=which("i3status") or "i3status",
-        dest="i3status_path",
-        help="specify i3status path",
-        metavar="PATH",
-        type=Path,
-    )
-    parser.add_argument(
         "-v",
         "--version",
         action="store_true",
@@ -191,6 +173,10 @@ def build_parser():
         choices=["i3", "sway"],
         help="specify window manager i3 or sway",
     )
+    # -s/-u picked the i3status binary; hidden and ignored so existing bar
+    # configs that pass them keep starting
+    parser.add_argument("-s", "--standalone", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("-u", "--i3status", metavar="PATH", help=argparse.SUPPRESS)
 
     return parser
 
@@ -203,6 +189,8 @@ def parse_cli_args():
 
     # parse options, command, etc
     options = parser.parse_args()
+    # -s/-u exist only for old bar configs: drop them
+    del options.standalone, options.i3status
 
     # make versions
     options.python_version = python_version()

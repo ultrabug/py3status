@@ -30,8 +30,8 @@ DBUS_LEVELS = {"error": "critical", "warning": "normal", "info": "low"}
 CONFIG_SPECIAL_SECTIONS = [
     ".group_extras",
     ".module_groups",
+    ".output_separator",
     "general",
-    "i3s_modules",
     "on_click",
     "order",
     "py3_modules",
@@ -412,15 +412,36 @@ class Py3statusWrapper:
     def get_discoverable_modules(self):
         """Mapping from module name to relevant objects.
 
-        There are two ways of discovery and storage:
+        There are three ways of discovery and storage:
+        `i3status_python` (bundled): include_path, f_name
         `include_paths` (no installation): include_path, f_name
         `entry_point` (from installed package): "entry_point", <Py3Status class>
 
-        Modules of the same name from entry-point packages shadow all other modules.
+        Modules of the same name from entry-point packages shadow all other modules;
+        path-included modules shadow the bundled i3status-python ones.
         """
-        discoverable_modules = self._get_path_included_modules()
+        discoverable_modules = self._get_i3status_python_modules()
+        discoverable_modules.update(self._get_path_included_modules())
         discoverable_modules.update(self._get_entry_point_based_modules())
         return discoverable_modules
+
+    def _get_i3status_python_modules(self):
+        """
+        Native reimplementations of i3status's own modules, bundled under
+        py3status/i3status/modules/ so they can be organized separately
+        from regular py3status modules while still being addressable by
+        their plain, i3status-compatible names (eg. `battery`, not
+        `battery_level`) with no configuration required.
+        """
+        i3status_python_modules = {}
+        i3status_python_path = Path(__file__).resolve().parent / "i3status" / "modules"
+        if not i3status_python_path.is_dir():
+            return i3status_python_modules
+        for f_name in i3status_python_path.iterdir():
+            if f_name.suffix != ".py" or f_name.stem.startswith("_"):
+                continue
+            i3status_python_modules[f_name.stem] = (i3status_python_path, f_name)
+        return dict(sorted(i3status_python_modules.items()))
 
     def _get_path_included_modules(self):
         """
@@ -725,7 +746,7 @@ class Py3statusWrapper:
         if self.config["py3_config"]["general"]["colors"]:
             color_separator = self.config["py3_config"]["general"]["color_separator"]
         self.output_format.format_separator(
-            self.config["py3_config"]["general"].get("separator", None),
+            self.config["py3_config"][".output_separator"],
             color_separator,
         )
 
@@ -993,8 +1014,8 @@ class Py3statusWrapper:
         Main py3status loop, continuously read from i3status and modules
         and output it to i3bar for displaying.
         """
-        # SIGUSR1 forces a refresh of the bar both for py3status and i3status,
-        # this mimics the USR1 signal handling of i3status (see man i3status)
+        # SIGUSR1 forces a refresh of the bar, this mimics the USR1 signal
+        # handling of i3status (see man i3status)
         signal(SIGUSR1, self.sig_handler)
         signal(SIGTERM, self.terminate)
 

@@ -12,12 +12,25 @@ def modules_directory():
     return Path(__file__).resolve().parent / "modules"
 
 
+def bundled_module_files():
+    """
+    Every module file py3status ships (the core modules and the bundled
+    i3status ones), sorted together by name.
+    """
+    directories = [modules_directory(), Path(__file__).resolve().parent / "i3status" / "modules"]
+    return sorted(
+        (f for d in directories for f in d.iterdir() if f.suffix == ".py" and f.stem != "__init__"),
+        key=lambda f: f.name,
+    )
+
+
 def core_module_docstrings(include_core=True, include_user=False, config=None, name_filter=None):
     """
-    Get docstrings for all core modules and user ones if requested
+    Get docstrings for all core modules (including the bundled i3status ones)
+    and user ones if requested
     returns a dict of {<module_name>: <docstring>}
 
-    `name_filter`, if given, is a list of fnmatch patterns - a module whose
+    `name_filter`, if given, is a list of fnmatch patterns: a module whose
     name matches none of them is skipped entirely (not even parsed), so a
     caller like show_modules() asking for one or two specific modules
     doesn't pay to parse and convert every module's docstring.
@@ -25,10 +38,8 @@ def core_module_docstrings(include_core=True, include_user=False, config=None, n
     paths = {}
     docstrings = {}
     if include_core:
-        for file in modules_directory().iterdir():
-            if file.suffix == ".py":
-                if file.stem != "__init__":
-                    paths[file.stem] = (file, "core")
+        for file in bundled_module_files():
+            paths[file.stem] = (file, "core")
 
     if include_user:
         # include user modules

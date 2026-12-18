@@ -97,3 +97,217 @@ def test_process_config_file_detection(tmp_path, payload):
     config = parse_config.process_config(config_path)
 
     assert config["static_string"]["format"] == "café"
+
+
+I3S_ORDER_CONFIG = '''\
+order += "battery"
+order += "disk /"
+order += "load"
+'''
+
+
+def test_i3status_names_are_ordinary_py3status_modules(tmp_path):
+    config_path = tmp_path / "py3status.conf"
+    config_path.write_text(I3S_ORDER_CONFIG)
+
+    config = parse_config.process_config(config_path)
+
+    assert config["py3_modules"] == ["battery", "disk /", "load"]
+    assert "i3s_modules" not in config
+    assert "i3s_py_modules" not in config
+
+
+def test_instance_is_translated_into_config_without_any_section(tmp_path):
+    # a bare order entry works: the config key its title implies is filled in
+    config_path = tmp_path / "py3status.conf"
+    config_path.write_text('''\
+order += "disk /home"
+order += "battery 0"
+order += "ethernet eth0"
+order += "cpu_temperature 1"
+''')
+
+    config = parse_config.process_config(config_path)
+
+    assert config["disk /home"] == {"path": "/home"}
+    assert config["battery 0"] == {"number": "0"}
+    assert config["ethernet eth0"] == {"interface": "eth0"}
+    assert config["cpu_temperature 1"] == {"zone": 1}
+
+
+def test_instance_is_translated_alongside_an_explicit_section(tmp_path):
+    config_path = tmp_path / "py3status.conf"
+    config_path.write_text('''\
+order += "disk /home"
+disk "/home" {
+    format = "CUSTOM"
+}
+''')
+
+    config = parse_config.process_config(config_path)
+
+    assert config["disk /home"] == {"format": "CUSTOM", "path": "/home"}
+
+
+def test_translated_instance_does_not_override_explicit_config(tmp_path):
+    config_path = tmp_path / "py3status.conf"
+    config_path.write_text('''\
+order += "disk /home"
+battery 0 {
+    number = 1
+}
+disk "/home" {
+    path = "/custom"
+}
+order += "battery 0"
+''')
+
+    config = parse_config.process_config(config_path)
+
+    assert config["disk /home"] == {"path": "/custom"}
+    assert config["battery 0"] == {"number": 1}
+
+
+def test_instance_only_keys_and_cache_timeout_are_kept(tmp_path):
+    # the native modules take title/path/cache_timeout as ordinary config
+    config_path = tmp_path / "py3status.conf"
+    config_path.write_text('''\
+order += "run_watch VPN"
+order += "load"
+run_watch VPN {
+    title = "VPN"
+    pidfile = "/nonexistent"
+}
+load {
+    cache_timeout = 5
+}
+''')
+
+    config = parse_config.process_config(config_path)
+
+    assert config["run_watch VPN"] == {"title": "VPN", "pidfile": "/nonexistent"}
+    assert config["load"] == {"cache_timeout": 5}
+
+
+def test_other_modules_are_left_alone_entirely(tmp_path):
+    # no instance translation is attempted for a non-i3status module, and
+    # a `python` key of its own is just an ordinary option
+    config_path = tmp_path / "py3status.conf"
+    config_path.write_text('''\
+order += "some_custom_module"
+some_custom_module {
+    python = True
+    format = "hi"
+}
+''')
+
+    config = parse_config.process_config(config_path)
+
+    assert config["py3_modules"] == ["some_custom_module"]
+    assert config["some_custom_module"] == {"python": True, "format": "hi"}
+
+
+def test_i3status_modules_inside_a_group_are_grouped_like_any_other(tmp_path):
+    config_path = tmp_path / "py3status.conf"
+    config_path.write_text('''\
+order += "group_stuff"
+group_stuff {
+    load {
+        format = "L"
+    }
+}
+''')
+
+    config = parse_config.process_config(config_path)
+
+    assert config["load"][".group"] == "group_stuff"
+
+
+def test_py3status_section_wins_over_general_for_general_settings(tmp_path):
+    config_path = tmp_path / "py3status.conf"
+    config_path.write_text("""\
+py3status {
+    colors = false
+    color_good = "#00AA00"
+    color_separator = "#ff00ff"
+    interval = 2
+}
+general {
+    colors = true
+    color_good = "#123456"
+    color_bad = "#654321"
+    interval = 9
+}
+order += "load"
+""")
+
+    general = parse_config.process_config(config_path)["general"]
+
+    assert general["colors"] is False
+    assert general["color_good"] == "#00AA00"
+    assert general["color_separator"] == "#ff00ff"
+    assert general["interval"] == 2
+    # not set in py3status{}: general{} still applies
+    assert general["color_bad"] == "#654321"
+
+
+def test_general_defaults_apply_when_neither_section_sets_them(tmp_path):
+    config_path = tmp_path / "py3status.conf"
+    config_path.write_text('order += "load"\n')
+
+    general = parse_config.process_config(config_path)["general"]
+
+    assert general["interval"] == 5  # py3status' default (i3status: 1)
+    assert general["colors"] is True
+    assert general["color_good"] == "#00FF00"
+
+
+def test_memory_takes_no_instance_like_real_i3status(tmp_path, capsys):
+    # real i3status: `memory foo { }` -> "missing opening brace for section 'memory'"
+    config_path = tmp_path / "py3status.conf"
+    config_path.write_text('order += "memory foo"\nmemory foo {\n}\n')
+
+    parse_config.process_config(config_path)
+
+    assert "cannot have 2 tokens" in capsys.readouterr().out
+
+
+def _general(tmp_path, text):
+    config_path = tmp_path / "py3status.conf"
+    config_path.write_text(text + 'order += "load"\n')
+    return parse_config.process_config(config_path)
+
+
+def test_general_separator_string_becomes_the_output_separator(tmp_path):
+    config = _general(tmp_path, 'general {\n    separator = " || "\n}\n')
+
+    assert config[".output_separator"] == " || "
+    # kept out of general entirely: no module can inherit it, and general only
+    # holds settings i3status itself knows
+    assert "separator" not in config["general"]
+    assert "output_separator" not in config["general"]
+
+
+def test_py3status_separator_string_overrides_the_general_one(tmp_path):
+    config = _general(
+        tmp_path,
+        'py3status {\n    separator = " :: "\n}\ngeneral {\n    separator = " || "\n}\n',
+    )
+
+    assert config[".output_separator"] == " :: "
+
+
+def test_boolean_separator_is_never_the_output_separator(tmp_path):
+    # a boolean is the per-module option: it stays in py3status{}, and one in
+    # general{} is not a string, so there is no output separator at all
+    config = _general(
+        tmp_path, "py3status {\n    separator = false\n}\ngeneral {\n    separator = false\n}\n"
+    )
+
+    assert config[".output_separator"] is None
+    assert "separator" not in config["general"]
+    assert config["py3status"]["separator"] is False
+
+
+def test_no_separator_configured_leaves_it_to_the_output_format(tmp_path):
+    assert _general(tmp_path, "")[".output_separator"] is None

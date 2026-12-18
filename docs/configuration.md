@@ -1,8 +1,9 @@
 # Configuration
 
 py3status comes with a wide range of built-in modules and provides 100% compatibility
-with i3status modules. py3status modules use the same configuration format as i3status,
-so you can use your existing `i3status.conf` or a dedicated `py3status.conf`.
+with i3status modules (see [i3status compatibility](#i3status-compatibility) below).
+py3status modules use the same configuration format as i3status, so you can use your
+existing `i3status.conf` or a dedicated `py3status.conf`.
 
 py3status will try to find its configuration file in the following
 locations:
@@ -13,6 +14,36 @@ locations:
 
 Or you can specify your config file with
 `py3status -c <path to config file>`.
+
+## i3status compatibility
+
+py3status ships a native Python reimplementation of every module
+i3status provides: `battery`, `cpu_temperature`, `cpu_usage`, `ddate`,
+`disk`, `ethernet`, `ipv6`, `load`, `memory`, `path_exists`, `read_file`,
+`run_watch`, `time`, `tztime`, `volume` and `wireless`.
+
+List one with `order +=` in your config, as you would in
+`i3status.conf`. The i3status binary isn't needed.
+
+### Why
+
+py3status used to get these 16 modules by running the i3status
+binary as a subprocess. `-u`/`--i3status PATH` picked which
+binary, `-s`/`--standalone` ran without one. The Python
+reimplementation is now the only one, so both flags are accepted and
+ignored.
+
+### Behavior
+
+Each module is written against i3status's own C source, for the same
+output format, defaults, formatting quirks and edge cases (truncation,
+locale handling, parsing of malformed input). It differs in a few
+places where copying C would reproduce an overflow or undefined
+behavior: `memory` shows a negative used value where i3status wraps
+around to a huge one, and a `%d` given inf or NaN prints 0.
+
+If you relied on `-u`/`--i3status` or `-s`/`--standalone`, drop them:
+they no longer do anything.
 
 ## Loading and ordering modules
 
@@ -767,8 +798,8 @@ weather_owm {
 
 Two `on_click` commands are handled by py3status itself:
 
-- `refresh`: refresh the clicked module. This also works for i3status
-  modules (it sends `SIGUSR1` to i3status for you).
+- `refresh`: refresh the clicked module. This also works for the
+  i3status modules.
 - `refresh_all`: refresh every module on the bar, like sending
   `SIGUSR1` to py3status.
 

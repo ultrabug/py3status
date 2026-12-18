@@ -9,13 +9,14 @@ from py3status.constants import (
     CONFIG_FILE_SPECIAL_SECTIONS,
     ERROR_CONFIG,
     GENERAL_DEFAULTS,
-    I3S_MODULE_NAMES,
-    I3S_SINGLE_NAMES,
     MAX_NESTING_LEVELS,
     RETIRED_MODULES,
-    TIME_FORMAT,
-    TIME_MODULES,
-    TZTIME_FORMAT,
+)
+from py3status.helpers import get_module_name
+from py3status.i3status.helpers import (
+    is_i3status_module_name,
+    is_i3status_single_name,
+    translate_instance,
 )
 from py3status.private import PrivateBase64, PrivateHide
 
@@ -213,7 +214,7 @@ class ConfigParser:
         if name in ["general"]:
             return
         split_name = name.split()
-        if len(split_name) > 1 and split_name[0] in I3S_SINGLE_NAMES:
+        if len(split_name) > 1 and is_i3status_single_name(name):
             self.current_token -= len(split_name) - 1 - offset
             self.error("Invalid name cannot have 2 tokens")
         if len(split_name) > 2:
@@ -426,7 +427,7 @@ class ConfigParser:
             return None
 
         module = self.current_module[-1].split()[0]
-        if module in CONFIG_FILE_SPECIAL_SECTIONS + I3S_MODULE_NAMES:
+        if module in CONFIG_FILE_SPECIAL_SECTIONS or is_i3status_module_name(module):
             self.notify_user(
                 f"{function}(..) cannot be used outside of py3status module configuration"
             )
@@ -587,7 +588,7 @@ class ConfigParser:
         # if we have a colon in the name of a setting then it
         # indicates that it has been encoded.
         if ":" in name:
-            if module_name.split(" ")[0] in I3S_MODULE_NAMES + ["general"]:
+            if is_i3status_module_name(module_name) or get_module_name(module_name) == "general":
                 self.error("Only py3status modules can use obfuscated")
 
             if not isinstance(value, str):
@@ -660,7 +661,7 @@ class ConfigParser:
                     # no instance name then give it an anon one.  This allows
                     # us to have multiple non-instance named modules defined
                     # without them clashing.
-                    if self.level > 1 and " " not in name and name not in I3S_MODULE_NAMES:
+                    if self.level > 1 and " " not in name and not is_i3status_module_name(name):
                         name = f"{name} _anon_module_{self.anon_count}"
                         self.anon_count += 1
                     dictionary[name] = value
@@ -756,12 +757,22 @@ def process_config(config_path, py3_wrapper=None):
     general_defaults = GENERAL_DEFAULTS.copy()
     if "general" in config_info:
         general_defaults.update(config_info["general"])
+    # py3status{} wins over general{} for these, in the same order the other
+    # config attributes resolve (module, group, py3status{}, general{})
+    py3status_config = config_info.get("py3status", {})
+    general_defaults.update({k: v for k, v in py3status_config.items() if k in GENERAL_DEFAULTS})
+    # general{}'s separator is i3status's text between modules, not the per-module
+    # bool: keep it out of general so modules can't inherit it. py3status{} wins.
+    general_separator = general_defaults.pop("separator", None)
     config["general"] = general_defaults
+    config[".output_separator"] = next(
+        (s for s in (py3status_config.get("separator"), general_separator) if isinstance(s, str)),
+        None,
+    )
 
-    config["py3status"] = config_info.get("py3status", {})
+    config["py3status"] = py3status_config
     modules = {}
     on_click = {}
-    i3s_modules = []
     py3_modules = []
     module_groups = {}
 
@@ -786,21 +797,12 @@ def process_config(config_path, py3_wrapper=None):
         clicks[button] = value
         return True
 
-    def get_module_type(name):
-        """
-        i3status or py3status?
-        """
-        if name.split()[0] in I3S_MODULE_NAMES:
-            return "i3status"
-        return "py3status"
-
     def process_module(name, module, parent):
         if parent:
             modules[parent]["items"].append(name)
             mg = module_groups.setdefault(name, [])
             mg.append(parent)
-            if get_module_type(name) == "py3status":
-                module[".group"] = parent
+            module[".group"] = parent
 
         # check module content
         for k, v in list(module.items()):
@@ -825,25 +827,32 @@ def process_config(config_path, py3_wrapper=None):
 
     config["order"] = []
 
-    def remove_any_contained_modules(module):
+    def remove_any_contained_modules(name, module):
         """
-        takes a module definition and returns a dict without any modules that
-        may be defined with it.
+        takes a module definition and returns a dict without any modules
+        that may be defined with it.
+
+        For the 16 i3status module names, the config key the section's
+        own instance/title implies (eg 'disk /home' -> path='/home') is
+        filled in, as i3status derives it from the section title, only
+        for keys the user hasn't set. This
+        runs whether or not the section has any explicit config block at
+        all, so a bare `order += "battery 0"` works.
+
+        Every other module is left alone entirely.
         """
         fixed = {}
         for k, v in module.items():
             if not isinstance(v, ModuleDefinition):
                 fixed[k] = v
+        if is_i3status_module_name(name):
+            for key, value in translate_instance(name).items():
+                fixed.setdefault(key, value)
         return fixed
 
     def append_modules(item):
-        module_type = get_module_type(item)
-        if module_type == "i3status":
-            if item not in i3s_modules:
-                i3s_modules.append(item)
-        else:
-            if item not in py3_modules:
-                py3_modules.append(item)
+        if item not in py3_modules:
+            py3_modules.append(item)
 
     def add_container_items(module_name):
         module = modules.get(module_name, {})
@@ -854,7 +863,7 @@ def process_config(config_path, py3_wrapper=None):
 
             append_modules(item)
             module = modules.get(item, {})
-            config[item] = remove_any_contained_modules(module)
+            config[item] = remove_any_contained_modules(item, module)
             # add any children
             add_container_items(item)
 
@@ -877,20 +886,11 @@ def process_config(config_path, py3_wrapper=None):
         add_container_items(name)
         append_modules(name)
 
-        config[name] = remove_any_contained_modules(module)
+        config[name] = remove_any_contained_modules(name, module)
 
     config["on_click"] = on_click
-    config["i3s_modules"] = i3s_modules
     config["py3_modules"] = py3_modules
     config[".module_groups"] = module_groups
-
-    # time and tztime modules need a format for correct processing
-    for name in config:
-        if name.split()[0] in TIME_MODULES and "format" not in config[name]:
-            if name.split()[0] == "time":
-                config[name]["format"] = TIME_FORMAT
-            else:
-                config[name]["format"] = TZTIME_FORMAT
 
     if not config["order"]:
         notify_user(

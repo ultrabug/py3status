@@ -3,12 +3,12 @@ import re
 import warnings
 from pathlib import Path
 
-MODULE_PATH = Path(__file__).resolve().parent.parent / "py3status" / "modules"
+from py3status.docstrings import bundled_module_files
 
 
 def get_module_files(skip_files):
-    for _file in sorted(MODULE_PATH.iterdir()):
-        if _file.suffix == ".py" and _file.name not in skip_files:
+    for _file in bundled_module_files():
+        if _file.name not in skip_files:
             yield _file
 
 
