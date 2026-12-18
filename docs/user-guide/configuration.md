@@ -97,7 +97,7 @@ py3status {
 }
 ```
 
-- `storage`: Set storage name or path.
+- `storage`: Set storage name or path. Names and relative paths go under `$XDG_CACHE_HOME` or `~/.cache`.
 
 Store cache in `$XDG_CACHE_HOME` or `~/.cache`:
 
