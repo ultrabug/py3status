@@ -471,9 +471,9 @@ class Py3:
 
     def get_config(self, name):
         """
-        Return a supported py3status configuration value.
-        Supported configs: `py3status.testing`, `wm.name`, `wm.msg` (eg
-        "swaymsg"), `wm.nag` (eg "swaynag")
+        Return a supported py3status configuration value. Supported names:
+        `py3status.testing`, `wm.name`, `wm.msg` (eg `"swaymsg"`) and
+        `wm.nag` (eg `"swaynag"`). Raises `ValueError` for any other name.
         """
         runtime_settings = {"py3status.testing": "testing", "wm.name": "wm_name"}
         if name in runtime_settings:
