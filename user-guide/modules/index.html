@@ -1321,17 +1321,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#screenshot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        screenshot
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#scroll" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -8059,52 +8048,6 @@ scratchpad {
 </code></pre>
 <p><strong>author</strong> shadowprince (counter), cornerman (async)</p>
 <p><strong>license</strong> Eclipse Public License (counter), BSD (async)</p>
-<h2 id="screenshot">screenshot</h2>
-<p><img alt="screenshot example 0" src="../screenshots/screenshot-0.png" /></p>
-<p><img alt="screenshot example 1" src="../screenshots/screenshot-1-basename.png" /></p>
-<p>Take screenshots and upload them to a given server.</p>
-<p>Configuration parameters:</p>
-<ul>
-<li>
-<p><code>file_length</code> generated file_name length <em>(default 4)</em></p>
-</li>
-<li>
-<p><code>format</code> display format for this module
-    <em>(default '\?color=good [{basename}|\?show SHOT]')</em></p>
-</li>
-<li>
-<p><code>save_path</code> Directory where to store your screenshots <em>(default '~/Pictures')</em></p>
-</li>
-<li>
-<p><code>screenshot_command</code> the command used to generate the screenshot
-    <em>(default 'gnome-screenshot -f')</em></p>
-</li>
-<li>
-<p><code>upload_path</code> the remote path where to push the screenshot <em>(default None)</em></p>
-</li>
-<li>
-<p><code>upload_server</code> your server address <em>(default None)</em></p>
-</li>
-<li>
-<p><code>upload_user</code> your ssh user <em>(default None)</em></p>
-</li>
-</ul>
-<p>Format placeholders:</p>
-<ul>
-<li><code>{basename}</code> generated basename, eg qs60.jpg</li>
-</ul>
-<p>Examples:</p>
-<pre><code># push screenshots to a server
-screenshot {
-    save_path = &quot;~/Pictures/&quot;
-    upload_user = &quot;erol&quot;
-    upload_server = &quot;puzzledge.org&quot;
-    upload_path = &quot;/files&quot;
-
-    # scp $HOME/Pictures/$UUID.jpg erol@puzzledge.org:/files
-}
-</code></pre>
-<p><strong>author</strong> Amaury Brisou &lt;py3status AT puzzledge.org&gt;</p>
 <h2 id="scroll">scroll</h2>
 <p><img alt="scroll example 0" src="../screenshots/scroll-0.png" /></p>
 <p>Scroll modules.</p>
