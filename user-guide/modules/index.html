@@ -1662,17 +1662,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#wwan_status" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        wwan_status
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#xkb_input" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10859,87 +10848,6 @@ wwan {
 }
 </code></pre>
 <p><strong>author</strong> Cyril Levis (@cyrinux), girst (https://gir.st/)</p>
-<h2 id="wwan_status">wwan_status</h2>
-<p><img alt="wwan_status example 0" src="../screenshots/wwan_status-0.png" /></p>
-<p><img alt="wwan_status example 1" src="../screenshots/wwan_status-1-off.png" /></p>
-<p>Display network and IP address for newer Huwei modems.</p>
-<p>It is tested for Huawei E3276 (usb-id 12d1:1506) aka Telekom Speed
-Stick LTE III but may work on other devices too.</p>
-<p>Configuration parameters:</p>
-<ul>
-<li>
-<p><code>baudrate</code> There should be no need to configure this, but
-    feel free to experiment.
-    <em>(default 115200)</em></p>
-</li>
-<li>
-<p><code>cache_timeout</code> How often we refresh this module in seconds.
-    <em>(default 5)</em></p>
-</li>
-<li>
-<p><code>consider_3G_degraded</code> If set to True, only 4G-networks will be
-    considered 'good'; 3G connections are shown
-    as 'degraded', which is yellow by default. Mostly
-    useful if you want to keep track of where there
-    is a 4G connection.
-    <em>(default False)</em></p>
-</li>
-<li>
-<p><code>format_down</code> What to display when the modem is not plugged in
-    <em>(default 'WWAN: down')</em></p>
-</li>
-<li>
-<p><code>format_error</code> What to display when modem can't be accessed.
-    <em>(default 'WWAN: {error}')</em></p>
-</li>
-<li>
-<p><code>format_no_service</code> What to display when the modem does not have a
-    network connection. This allows to omit the (then
-    meaningless) network generation.
-    <em>(default 'WWAN: {status} {ip}')</em></p>
-</li>
-<li>
-<p><code>format_up</code> What to display upon regular connection
-    <em>(default 'WWAN: {status} ({netgen}) {ip}')</em></p>
-</li>
-<li>
-<p><code>interface</code> The default interface to obtain the IP address
-    from. For wvdial this is most likely ppp0.
-    For netctl it can be different.
-    <em>(default 'ppp0')</em></p>
-</li>
-<li>
-<p><code>modem</code> The device to send commands to. <em>(default '/dev/ttyUSB1')</em></p>
-</li>
-<li>
-<p><code>modem_timeout</code> The timespan between querying the modem and
-    collecting the response.
-    <em>(default 0.4)</em></p>
-</li>
-</ul>
-<p>Color options:</p>
-<ul>
-<li>
-<p><code>color_bad</code> Error or no connection</p>
-</li>
-<li>
-<p><code>color_degraded</code> Low generation connection eg 2G</p>
-</li>
-<li>
-<p><code>color_good</code> Good connection</p>
-</li>
-</ul>
-<p>Requires:</p>
-<ul>
-<li>
-<p><code>netifaces</code> portable module to access network interface information</p>
-</li>
-<li>
-<p><code>pyserial</code> multiplatform serial port module for python</p>
-</li>
-</ul>
-<p><strong>author</strong> Timo Kohorst timo@kohorst-online.com</p>
-<p>PGP: B383 6AE6 6B46 5C45 E594 96AB 89D2 209D DBF3 2BB5</p>
 <h2 id="xkb_input">xkb_input</h2>
 <p><img alt="xkb_input example 0" src="../screenshots/xkb_input-0.png" /></p>
 <p><img alt="xkb_input example 1" src="../screenshots/xkb_input-1-fr.png" /></p>
