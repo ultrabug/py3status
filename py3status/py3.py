@@ -473,24 +473,13 @@ class Py3:
         """
         Return a supported py3status configuration value.
         Supported configs: `py3status.testing`, `wm.name`, `wm.msg` (eg
-        "swaymsg"), `wm.nag` (eg "swaynag"), and from the config file
-        `general.colors`, `general.interval`, `general.markup`,
-        `general.output_format`
+        "swaymsg"), `wm.nag` (eg "swaynag")
         """
         runtime_settings = {"py3status.testing": "testing", "wm.name": "wm_name"}
-        general_settings = [
-            "general.colors",
-            "general.interval",
-            "general.markup",
-            "general.output_format",
-        ]
         if name in runtime_settings:
             return self._py3_wrapper.config.get(runtime_settings[name])
         if name in ("wm.msg", "wm.nag"):
             return self._py3_wrapper.config["wm"][name.removeprefix("wm.")]
-        if name in general_settings:
-            general = self._py3_wrapper.config["py3_config"]["general"]
-            return general.get(name.removeprefix("general."))
         raise ValueError(f"Unsupported config `{name}`")
 
     def get_wm_msg(self):
