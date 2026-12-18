@@ -88,8 +88,7 @@ class Task:
     """
 
     def run(self):
-        # F901 'raise NotImplemented' should be 'raise NotImplementedError'
-        raise NotImplemented()  # noqa f901
+        raise NotImplementedError
 
 
 class CheckI3StatusThread(Task):
