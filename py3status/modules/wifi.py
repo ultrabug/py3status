@@ -129,6 +129,7 @@ class Py3status:
         self.signal_dbm_bad = self._percent_to_dbm(self.signal_bad)
         self.signal_dbm_degraded = self._percent_to_dbm(self.signal_degraded)
         self.thresholds_init = self.py3.get_color_names_list(self.format)
+        self.init = {"ip": self.py3.format_contains(self.format, "ip")}
 
         # DEPRECATION WARNING
         format_down = getattr(self, "format_down", None)
@@ -211,7 +212,7 @@ class Py3status:
             freq_ghz = freq_mhz / 1000
 
         # ip
-        if self.py3.format_contains(self.format, "ip"):
+        if self.init["ip"]:
             ip_info = self._get_wifi_data(self.ip_addr_list_id)
             ip_match = re.search(r"inet\s+([0-9.]+)", ip_info)
             if ip_match:
