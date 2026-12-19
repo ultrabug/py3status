@@ -1162,7 +1162,11 @@ class Py3:
         else:
             # int/float
             try:
-                if self._get_config_setting("gradients"):
+                # a gradient needs two different threshold values
+                if (
+                    self._get_config_setting("gradients")
+                    and min(thresholds)[0] != max(thresholds)[0]
+                ):
                     cached = self._threshold_gradients.get(name_used)
                     # rebuild when the thresholds changed
                     if cached is None or cached[0] is not thresholds:
