@@ -636,7 +636,7 @@ class Py3statusWrapper:
 
         # log config file and window manager
         logger.info("config file: %s", self.config["config"])
-        logger.info("window manager: %s", self.config["wm_name"])
+        logger.info("window manager: %s", self.config["wm"]["name"])
         logger.debug("py3status started with config %s", self.config)
 
         # autodetect output_format
