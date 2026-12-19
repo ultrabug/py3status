@@ -135,8 +135,8 @@ class Py3status:
             self.format_time = [self.format_time]
 
         # workout how often in seconds we will need to do an update to keep the
-        # display fresh
-        self.time_deltas = []
+        # display fresh, and whether each format_time shows an icon
+        self.init = {"format_time": []}
         for format in self.format_time:
             format_time = re.sub(r"{([^}]*)}", "", format)
             format_time = format_time.replace("%%", "")
@@ -160,7 +160,9 @@ class Py3status:
                 time_delta = 1
             else:
                 time_delta = 60
-            self.time_deltas.append(time_delta)
+            self.init["format_time"].append(
+                {"icon": self.py3.format_contains(format, "icon"), "delta": time_delta}
+            )
 
         # If we have saved details we use them.
         saved_format = self.py3.storage_get("time_format")
@@ -216,7 +218,7 @@ class Py3status:
                 t = datetime.now(zone)
                 format_time = self.format_time[self.active_time_format]
                 icon = None
-                if self.py3.format_contains(format_time, "icon"):
+                if self.init["format_time"][self.active_time_format]["icon"]:
                     # calculate the decimal hour
                     h = t.hour + t.minute / 60
                     if self.round_to_nearest_block:
@@ -260,7 +262,9 @@ class Py3status:
                 times[name] = format_time
 
         # work out when we need to update
-        timeout = self.py3.time_in(sync_to=self.time_deltas[self.active_time_format])
+        timeout = self.py3.time_in(
+            sync_to=self.init["format_time"][self.active_time_format]["delta"]
+        )
 
         # if cycling we need to make sure we update when they are needed
         if self.cycle:
