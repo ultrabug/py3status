@@ -63,6 +63,7 @@ SAMPLE OUTPUT
 """
 
 import imaplib
+import os
 from pathlib import Path
 from socket import error as socket_error
 from socket import setdefaulttimeout
@@ -162,8 +163,11 @@ class Py3status:
                         self.client_secret, [self.auth_scope]
                     )
                     self.creds = flow.run_local_server(port=0)
-                # Save the credentials for the next run
-                with self.auth_token.open("wb") as token:
+                # Save the credentials for the next run, readable by this
+                # user only, also when an older one was saved with 0644
+                fd = os.open(self.auth_token, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+                os.fchmod(fd, 0o600)
+                with os.fdopen(fd, "wb") as token:
                     pickle.dump(self.creds, token)
             except TransportError as e:
                 # Treat the same as a socket_error

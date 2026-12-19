@@ -156,6 +156,7 @@ SAMPLE OUTPUT
 """
 
 import datetime
+import os
 import time
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -242,7 +243,7 @@ class Py3status:
         if not credentials or not credentials.valid:
             if credentials and credentials.expired and credentials.refresh_token:
                 credentials.refresh(Request())
-                self.auth_token.write_text(credentials.to_json())
+                self._save_credentials(credentials)
             else:
                 if not self.client_secret.exists():
                     raise Exception("missing client_secret")
@@ -253,9 +254,19 @@ class Py3status:
                     credentials = flow.run_local_server(
                         port=0, open_browser=False, authorization_prompt_message="{url}"
                     )
-                self.auth_token.write_text(credentials.to_json())
+                self._save_credentials(credentials)
 
         return credentials
+
+    def _save_credentials(self, credentials):
+        """
+        Save the credentials, readable by this user only, also when an older
+        file was saved with 0644.
+        """
+        fd = os.open(self.auth_token, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w") as f:
+            f.write(credentials.to_json())
 
     def _open_auth_url(self, text):
         url = text.strip()
