@@ -10,7 +10,8 @@ Configuration parameters:
     format_gpu: display format for NVIDIA GPUs
         *(default '{gpu_name} [\?color=temperature.gpu {temperature.gpu}°C] '
         '[\?color=memory.used_percent {memory.used_percent}%]')*
-    format_gpu_separator: show separator if more than one (default ' ')
+    format_gpu_separator: show separator if more than one;
+        booleans control native separators (default ' ')
     memory_unit: specify memory unit, eg 'KiB', 'MiB', 'GiB', otherwise auto
         (default None)
     thresholds: specify color thresholds to use
@@ -142,8 +143,7 @@ class Py3status:
 
             new_gpu.append(self.py3.safe_format(self.format_gpu, gpu))
 
-        format_gpu_separator = self.py3.safe_format(self.format_gpu_separator)
-        format_gpu = self.py3.composite_join(format_gpu_separator, new_gpu)
+        format_gpu = self.py3.safe_join(self.format_gpu_separator, new_gpu)
 
         return {
             "cached_until": self.py3.time_in(self.cache_timeout),

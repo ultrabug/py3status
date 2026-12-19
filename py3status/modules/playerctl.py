@@ -23,7 +23,8 @@ Configuration parameters:
     format_player: display format for players
         *(default '[\?color=status [\?if=status=Playing > ][\?if=status=Paused \|\| ]'
         '[\?if=status=Stopped .. ][[{artist}][\?soft  - ][{title}|{player}]]]')*
-    format_player_separator: show separator if more than one player (default ' ')
+    format_player_separator: show separator if more than one;
+        booleans control native separators (default ' ')
     players: list of players to track. An empty list tracks all players (default [])
     replacements: specify a list/dict of string placeholders to modify (default None)
     seek_delta: time (in seconds) to change the playback's position by (default 5)
@@ -349,8 +350,7 @@ class Py3status:
 
             players.append(format_player)
 
-        format_player_separator = self.py3.safe_format(self.format_player_separator)
-        format_players = self.py3.composite_join(format_player_separator, players)
+        format_players = self.py3.safe_join(self.format_player_separator, players)
 
         return {
             "cached_until": self.py3.time_in(cached_until),
