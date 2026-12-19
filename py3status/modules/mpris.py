@@ -193,18 +193,18 @@ class Player:
     def _set_response_buttons(self):
         buttons = {}
 
-        for button, control_state in self.parent._states.items():
-            if self.parent.py3.format_contains(self.parent.format, button):
-                if self.get_button_state(control_state):
-                    color = self.parent._color_active
-                else:
-                    color = self.parent._color_inactive
+        for button in self.parent.init["buttons"]:
+            control_state = self.parent._states[button]
+            if self.get_button_state(control_state):
+                color = self.parent._color_active
+            else:
+                color = self.parent._color_inactive
 
-                buttons[button] = {
-                    "color": color,
-                    "full_text": control_state["icon"],
-                    "index": button,
-                }
+            buttons[button] = {
+                "color": color,
+                "full_text": control_state["icon"],
+                "index": button,
+            }
 
         if buttons.get("toggle"):
             buttons["toggle"]["full_text"] = self.parent._state_icon_color_map[self.state][
@@ -227,7 +227,7 @@ class Player:
                 call_set_player = True
 
             elif key == "Metadata":
-                if self.parent._format_contains_metadata:
+                if self.parent.init["metadata"]:
                     self.metadata = new_value
                     call_update = True
 
@@ -255,7 +255,7 @@ class Player:
 
     @metadata.setter
     def metadata(self, metadata=None):
-        if not self.parent._format_contains_metadata:
+        if not self.parent.init["metadata"]:
             return
 
         if metadata is None:
@@ -319,7 +319,7 @@ class Player:
             )
 
     def prepare_output(self):
-        if self.parent._format_contains_control_buttons:
+        if self.parent.init["buttons"]:
             self._set_response_buttons()
 
     def get_button_state(self, control_state):
@@ -342,7 +342,7 @@ class Player:
         """
         Output player specific data
         """
-        if self.parent._format_contains_time:
+        if self.parent.init["time"]:
             try:
                 ptime = self._get_time_str(self._dPlayer.Position)
             except DBusException:
@@ -489,24 +489,17 @@ class Py3status:
         self._color_active = self.py3.COLOR_CONTROL_ACTIVE or self.py3.COLOR_GOOD
         self._color_inactive = self.py3.COLOR_CONTROL_INACTIVE or self.py3.COLOR_BAD
 
-        self._format_contains_metadata = False
-        self._metadata_keys = ["album", "artist", "title", "nowplaying", "length", "tracknumber"]
-        for key in self._metadata_keys:
-            if self.py3.format_contains(self.format, key):
-                self._format_contains_metadata = True
-                break
+        metadata = ["album", "artist", "title", "nowplaying", "length", "tracknumber"]
+        self.init = {
+            "metadata": self.py3.format_contains(self.format, metadata),
+            "buttons": [x for x in self._states if self.py3.format_contains(self.format, x)],
+            "time": self.py3.format_contains(self.format, "time"),
+        }
 
-        self._format_contains_control_buttons = False
-        self._used_can_properties = []
-        for key, value in self._states.items():
-            if self.py3.format_contains(self.format, key):
-                self._format_contains_control_buttons = True
-                self._used_can_properties.append(value["clickable"])
-
+        self._used_can_properties = [self._states[x]["clickable"] for x in self.init["buttons"]]
         if "CanPlay" not in self._used_can_properties:
             self._used_can_properties.append("CanPlay")
 
-        self._format_contains_time = self.py3.format_contains(self.format, "time")
         self._button_cache_flush = None
         if 2 not in [
             self.button_next,
@@ -695,7 +688,7 @@ class Py3status:
             data = current_player.data
 
             if current_player_id == self._player.id:
-                if self._format_contains_time:
+                if self.init["time"]:
                     cached_until = self.py3.time_in(
                         seconds=current_state_map.get("cached_until"), sync_to=0
                     )
