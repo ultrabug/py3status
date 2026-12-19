@@ -257,10 +257,10 @@ class Py3status:
             for word in self.init["datetimes"]:
                 if word in time:
                     time[word] = self.py3.safe_format(
-                        dt.datetime.strftime(
-                            dt.datetime.strptime(time[word], DATETIME),
-                            self.format_datetime[word],
-                        )
+                        dt.datetime.strptime(time[word], DATETIME)
+                        .replace(tzinfo=dt.timezone.utc)
+                        .astimezone()
+                        .strftime(self.format_datetime[word])
                     )
 
             # time
