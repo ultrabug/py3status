@@ -517,7 +517,7 @@ class Py3status:
             try:
                 self.backend = globals()[self.command.capitalize()](self)
                 return
-            except Exception:  # noqa e722
+            except Exception:
                 # try again later (exponential backoff)
                 sleep(0.5 * 2**i)
 

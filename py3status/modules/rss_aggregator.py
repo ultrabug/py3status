@@ -89,7 +89,7 @@ class Py3status:
 
             return rss_count
 
-        except:  # noqa e722
+        except Exception:
             return None
 
     def _get_count_ttrss(self):
@@ -131,7 +131,7 @@ class Py3status:
 
             return rss_count
 
-        except:  # noqa e722
+        except Exception:
             return None
 
     def rss_aggregator(self):
