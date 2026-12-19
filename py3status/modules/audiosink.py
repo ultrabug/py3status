@@ -88,7 +88,8 @@ class Py3status:
         return ", ".join([s["display_name"] for s in state if s["is_active"]])
 
     def _activate_input(self, input_id):
-        os.popen(f"pacmd set-default-sink {input_id}")
+        # wait for the switch, so the refresh after the click shows the new sink
+        self.py3.command_run(["pacmd", "set-default-sink", str(input_id)])
 
     # activates the next devices following the first currently active device
     def _toggle(self, state):
