@@ -410,7 +410,7 @@ class Py3status:
     def post_config_hook(self):
         switchers = ["xkb-switch", "xkblayout-state", "xkbgroup", "swaymsg"]
         if not self.switcher:
-            if self.py3.get_wm_msg() == "swaymsg":
+            if self.py3.get_config("wm.name") == "sway":
                 self.switcher = "swaymsg"
             else:
                 self.switcher = self.py3.check_commands(switchers)
@@ -447,8 +447,7 @@ class Py3status:
                     self.py3.threshold_get_color(_input[x], x)
             new_input.append(self.py3.safe_format(self.format_input, _input))
 
-        format_input_separator = self.py3.safe_format(self.format_input_separator)
-        format_input = self.py3.composite_join(format_input_separator, new_input)
+        format_input = self.py3.safe_join(self.format_input_separator, new_input)
 
         input_data = {
             "format_input": format_input,

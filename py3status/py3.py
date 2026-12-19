@@ -213,7 +213,6 @@ class Py3:
 
         'module': the instance of the module,
         'position': list of places in i3bar, usually only one item
-        'type': module type py3status/i3status
         """
         return self._output_modules.get(module_name)
 
@@ -470,14 +469,36 @@ class Py3:
             if module_info:
                 module_info["module"].force_update()
 
+    def get_config(self, name):
+        """
+        Return a supported py3status configuration value. Supported names:
+        `module.testing` (`True` when the module runs under module_test),
+        `module.full_name` (this module's own full name, eg `"disk_info /"`),
+        `wm.name`, `wm.msg` (eg `"swaymsg"`), `wm.nag` (eg `"swaynag"`) and
+        `i3status.path`. Raises `ValueError` for any other name.
+        """
+        if name == "module.testing":
+            return bool(self._py3_wrapper.config.get("testing"))
+        if name == "module.full_name":
+            return self._module_full_name
+        if name in ("wm.name", "wm.msg", "wm.nag"):
+            return self._py3_wrapper.config["wm"][name.removeprefix("wm.")]
+        if name == "i3status.path":
+            # the deprecated -u/--i3status option
+            value = self._py3_wrapper.config.get("i3status")
+            return str(value) if isinstance(value, Path) else value
+        raise ValueError(f"Unsupported config `{name}`")
+
     def get_wm_msg(self):
         """
+        Deprecated, use get_config("wm.msg") instead.
+
         Return the control program of the current window manager.
 
         On i3, will return "i3-msg"
         On sway, will return "swaymsg"
         """
-        return self._py3_wrapper.config["wm"]["msg"]
+        return self.get_config("wm.msg")
 
     def get_output(self, module_name):
         """
@@ -901,6 +922,23 @@ class Py3:
 
         A Composite object will be returned.
         """
+        return Composite.composite_join(separator, items)
+
+    def safe_join(self, separator, items):
+        """
+        Join items using a format string, Composite, or native separators.
+
+        String separators are processed by the formatter. Boolean separators
+        control whether native separators are used between visible items.
+
+        A Composite object will be returned.
+        """
+        if isinstance(separator, str):
+            try:
+                separator = self._formatter.format(separator, self._py3status_module)
+            except Exception as err:
+                self._report_exception(f"Invalid format `{separator}` ({err})")
+                return f"invalid format ({err})"
         return Composite.composite_join(separator, items)
 
     def composite_create(self, item):
