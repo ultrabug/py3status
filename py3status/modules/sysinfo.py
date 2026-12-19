@@ -100,7 +100,7 @@ class Py3status:
             hostname=gethostname(),
             python_version=python_version(),
             py3status_version=py3status_version,
-            wm_name=self.py3.get_wm_msg().removesuffix("msg").removesuffix("-"),
+            wm_name=self.py3.get_config("wm.name"),
         )
 
         if not self.format:
@@ -111,7 +111,7 @@ class Py3status:
             self.format = r"{key} [\?color=darkgray {value}]"
             self.sys.update(key=key, value=value)
 
-        if self.py3._py3_wrapper.config.get("testing"):
+        if self.py3.get_config("module.testing"):
             width = max(map(len, self.sys))
             for name, value in sorted(self.sys.items()):
                 self.py3.log(f"{name:<{width}}  {value}", level="debug")
