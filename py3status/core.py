@@ -1,3 +1,4 @@
+import heapq
 import importlib.metadata
 import logging
 import logging.config
@@ -23,6 +24,7 @@ from py3status.module import Module
 from py3status.output import OutputFormat
 from py3status.parse_config import process_config
 from py3status.profiling import profile
+from py3status.py3 import Py3
 from py3status.udev_monitor import UdevMonitor
 
 DBUS_LEVELS = {"error": "critical", "warning": "normal", "info": "low"}
@@ -276,11 +278,10 @@ class Py3statusWrapper:
         self.timeout_add_queue = deque()
         self.timeout_due = None
         self.timeout_finished = deque()
-        self.timeout_keys = []
+        self.timeout_heap = []
         self.timeout_missed = {}
         self.timeout_queue = {}
         self.timeout_queue_lookup = {}
-        self.timeout_queue_lookup_previous = {}
         self.timeout_running = set()
         self.timeout_update_due = deque()
 
@@ -297,24 +298,12 @@ class Py3statusWrapper:
         if self.timeout_due is None or cache_time < self.timeout_due:
             self.update_request.set()
 
-    def clear_timeout_due(self, module):
-        old = self.timeout_queue_lookup_previous.get(module, None)
-        if old:
-            if old == self.timeout_due:
-                self._set_new_timeout_due()
-            elif old in self.timeout_keys:
-                self.timeout_keys.remove(old)
-                self._set_new_timeout_due()
-
     def _set_new_timeout_due(self):
-        # sort keys so earliest is first
-        self.timeout_keys.sort()
-
-        # when is next timeout due?
-        try:
-            self.timeout_due = self.timeout_keys[0]
-        except IndexError:
-            self.timeout_due = None
+        # drop times nobody is due at any more, they are left in the heap
+        heap = self.timeout_heap
+        while heap and heap[0] not in self.timeout_queue:
+            heapq.heappop(heap)
+        self.timeout_due = heap[0] if heap else None
 
     def timeout_process_add_queue(self, module, cache_time):
         """
@@ -322,76 +311,62 @@ class Py3statusWrapper:
         if it is due for an update immediately just trigger that.
 
         the timeout_queue is a dict with the scheduled time as the key and the
-        value is a list of module instance names due to be updated at that
-        point. An ordered list of keys is kept to allow easy checking of when
-        updates are due.  A list is also kept of which modules are in the
-        update_queue to save having to search for modules in it unless needed.
+        value is a set of modules due to be updated at that point.
+        timeout_queue_lookup holds the time each queued module is due at, and
+        timeout_heap the times of timeout_queue, earliest first.
+        timeout_queue_process() sets timeout_due once the add queue is done.
         """
         # If already set to update do nothing
         if module in self.timeout_update_due:
             return
 
         # remove if already in the queue
-        key = self.timeout_queue_lookup.get(module, None)
+        key = self.timeout_queue_lookup.pop(module, None)
         if key:
             queue_item = self.timeout_queue[key]
             queue_item.remove(module)
             if not queue_item:
                 del self.timeout_queue[key]
-                self.timeout_keys.remove(key)
 
         if cache_time == 0:
             # if cache_time is 0 we can just trigger the module update
             self.timeout_update_due.append(module)
-            if module in self.timeout_queue_lookup.keys():
-                del self.timeout_queue_lookup[module]
-        else:
-            # add the module to the timeout queue
-            if cache_time not in self.timeout_keys:
+        elif cache_time != Py3.CACHE_FOREVER:
+            # add the module to the timeout queue, CACHE_FOREVER stays off it
+            queue_item = self.timeout_queue.get(cache_time)
+            if queue_item is None:
                 self.timeout_queue[cache_time] = {module}
-                self.timeout_keys.append(cache_time)
-
-                self._set_new_timeout_due()
+                heapq.heappush(self.timeout_heap, cache_time)
+                # rebuild once times nobody is due at outnumber the live ones, the
+                # slack keeps a queue with few times from rebuilding every few adds
+                if len(self.timeout_heap) > 2 * len(self.timeout_queue) + 16:
+                    self.timeout_heap = list(self.timeout_queue)
+                    heapq.heapify(self.timeout_heap)
             else:
-                self.timeout_queue[cache_time].add(module)
-            # note that the module is in the timeout_queue
+                queue_item.add(module)
             self.timeout_queue_lookup[module] = cache_time
-            self.timeout_queue_lookup_previous[module] = cache_time
 
     def timeout_queue_process(self):
         """
         Check the timeout_queue and set any due modules to update.
         """
         # process any items that need adding to the queue
-        while self.timeout_add_queue:
-            self.timeout_process_add_queue(*self.timeout_add_queue.popleft())
+        add_queue = self.timeout_add_queue
+        process_add = self.timeout_process_add_queue
+        while add_queue:
+            process_add(*add_queue.popleft())
         now = time.monotonic()
-        due_timeouts = []
-        # find any due timeouts
-        for timeout in self.timeout_keys:
-            if timeout > now:
-                break
-            due_timeouts.append(timeout)
-
-        if due_timeouts:
-            # process them
-            for timeout in due_timeouts:
-                modules = self.timeout_queue[timeout]
-                # remove from the queue
-                del self.timeout_queue[timeout]
-                self.timeout_keys.remove(timeout)
-
-                for module in modules:
-                    # module no longer in queue
-                    del self.timeout_queue_lookup[module]
-                    # tell module to update
-                    self.timeout_update_due.append(module)
-
-            # when is next timeout due?
-            try:
-                self.timeout_due = self.timeout_keys[0]
-            except IndexError:
-                self.timeout_due = None
+        heap = self.timeout_heap
+        # take every time that is due, earliest first
+        while heap and heap[0] <= now:
+            # a time can be in the heap twice, or nobody due at it any more
+            modules = self.timeout_queue.pop(heapq.heappop(heap), ())
+            for module in modules:
+                # module no longer in queue
+                del self.timeout_queue_lookup[module]
+            # tell modules to update
+            self.timeout_update_due.extend(modules)
+        self._set_new_timeout_due()
 
         # process any finished modules.
         # Now that the module has finished running it may have been marked to
@@ -402,23 +377,26 @@ class Py3statusWrapper:
         # module is due to update the update is not actioned but it needs to be
         # once the events have finished or else the module will no longer
         # continue to update.
-        while self.timeout_finished:
-            module_name = self.timeout_finished.popleft()
-            self.timeout_running.discard(module_name)
-            if module_name in self.timeout_missed:
-                module = self.timeout_missed.pop(module_name)
-                self.timeout_update_due.append(module)
+        finished = self.timeout_finished
+        running = self.timeout_running
+        update_due = self.timeout_update_due
+        while finished:
+            module_name = finished.popleft()
+            running.discard(module_name)
+            module = self.timeout_missed.pop(module_name, None)
+            if module is not None:
+                update_due.append(module)
 
         # run any modules that are due
-        while self.timeout_update_due:
-            module = self.timeout_update_due.popleft()
+        while update_due:
+            module = update_due.popleft()
             module_name = getattr(module, "module_full_name", None)
             # if the module is running then we do not want to trigger it but
             # instead wait till it has finished running and then trigger
-            if module_name and module_name in self.timeout_running:
+            if module_name and module_name in running:
                 self.timeout_missed[module_name] = module
             else:
-                self.timeout_running.add(module_name)
+                running.add(module_name)
                 Runner(module, self, module_name)
 
         # we return how long till we next need to process the timeout_queue

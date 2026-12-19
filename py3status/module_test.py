@@ -77,9 +77,6 @@ class MockPy3statusWrapper:
     def timeout_queue_add(self, *arg, **kw):
         pass
 
-    def clear_timeout_due(self, *arg, **kw):
-        pass
-
     def log(self, message, level="info"):
         log_message(self.logger, message=message, level=level)
 
