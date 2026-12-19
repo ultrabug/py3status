@@ -114,6 +114,7 @@ class Py3status:
         self._cycle_message = None
         if self.display_bar is True:
             self.format = "{bar}"
+        self.init = {name: self.py3.format_contains(self.format, name) for name in ["mmss", "bar"]}
         self._initialized = True
 
     def _time_up(self):
@@ -202,7 +203,7 @@ class Py3status:
 
         vals = {"ss": int(time_left), "mm": ceil(time_left / 60), "cycleno": self._cycle_count + 1}
 
-        if self.py3.format_contains(self.format, "mmss"):
+        if self.init["mmss"]:
             hours, rest = divmod(time_left, 3600)
             mins, seconds = divmod(rest, 60)
 
@@ -214,7 +215,7 @@ class Py3status:
             else:
                 vals["mmss"] = f"{mins}{self.format_separator}{seconds:02d}"
 
-        if self.py3.format_contains(self.format, "bar"):
+        if self.init["bar"]:
             vals["bar"] = self._setup_bar()
 
         formatted = self.format.format(**vals)
