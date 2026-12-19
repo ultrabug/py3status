@@ -472,12 +472,12 @@ class Py3:
     def get_config(self, name):
         """
         Return a supported py3status configuration value. Supported names:
-        `py3status.testing`, `wm.name`, `wm.msg` (eg `"swaymsg"`) and
-        `wm.nag` (eg `"swaynag"`). Raises `ValueError` for any other name.
+        `module.testing` (`True` when the module runs under module_test),
+        `wm.name`, `wm.msg` (eg `"swaymsg"`) and `wm.nag` (eg `"swaynag"`).
+        Raises `ValueError` for any other name.
         """
-        runtime_settings = {"py3status.testing": "testing"}
-        if name in runtime_settings:
-            return self._py3_wrapper.config.get(runtime_settings[name])
+        if name == "module.testing":
+            return bool(self._py3_wrapper.config.get("testing"))
         if name in ("wm.name", "wm.msg", "wm.nag"):
             return self._py3_wrapper.config["wm"][name.removeprefix("wm.")]
         raise ValueError(f"Unsupported config `{name}`")
