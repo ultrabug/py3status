@@ -1407,6 +1407,27 @@ def test_get_color_names_4():
     )
 
 
+# the caches are shared by all Formatter instances, so each test uses its own string
+def test_plain_text_is_not_cached():
+    s = "plain 14:03:22"
+    assert f.format(s).get_content() == [{"full_text": s}]
+    assert s not in f.block_cache
+    assert s not in f.format_string_cache
+
+
+def test_tokens_dropped_after_parsing():
+    s = "tokens {a}"
+    assert f.format(s, None, {"a": 1}).get_content() == [{"full_text": "tokens 1"}]
+    assert s in f.block_cache
+    assert s not in f.format_string_cache
+
+
+def test_get_placeholders_does_not_cache_plain_text():
+    s = "placeholders 14:03:22"
+    assert f.get_placeholders(s) == set()
+    assert s not in f.format_string_cache
+
+
 if __name__ == "__main__":
     # run tests
     import sys
