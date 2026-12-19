@@ -213,7 +213,6 @@ class Py3:
 
         'module': the instance of the module,
         'position': list of places in i3bar, usually only one item
-        'type': module type py3status/i3status
         """
         return self._output_modules.get(module_name)
 
@@ -470,14 +469,32 @@ class Py3:
             if module_info:
                 module_info["module"].force_update()
 
+    def get_config(self, name):
+        """
+        Return a supported py3status configuration value. Supported names:
+        `module.testing` (`True` when the module runs under module_test),
+        `module.markup` (this module's own markup setting), `wm.name`,
+        `wm.msg` (eg `"swaymsg"`) and `wm.nag` (eg `"swaynag"`).
+        Raises `ValueError` for any other name.
+        """
+        if name == "module.testing":
+            return bool(self._py3_wrapper.config.get("testing"))
+        if name == "module.markup":
+            return self._get_config_setting("markup")
+        if name in ("wm.name", "wm.msg", "wm.nag"):
+            return self._py3_wrapper.config["wm"][name.removeprefix("wm.")]
+        raise ValueError(f"Unsupported config `{name}`")
+
     def get_wm_msg(self):
         """
+        Deprecated, use get_config("wm.msg") instead.
+
         Return the control program of the current window manager.
 
         On i3, will return "i3-msg"
         On sway, will return "swaymsg"
         """
-        return self._py3_wrapper.config["wm"]["msg"]
+        return self.get_config("wm.msg")
 
     def get_output(self, module_name):
         """
@@ -1101,7 +1118,7 @@ class Py3:
         Obtain color for a value using thresholds.
 
         The value will be checked against any defined thresholds.  These should
-        have been set in the i3status configuration.  If more than one
+        have been set in the configuration.  If more than one
         threshold is needed for a module then the name can also be supplied.
         If the user has not supplied a named threshold but has defined a
         general one that will be used.
