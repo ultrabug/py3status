@@ -47,6 +47,8 @@ class Formatter:
     ]
 
     reg_ex = re.compile(TOKENS[0], re.M | re.I)
+    # characters with a meaning in format strings, see TOKENS
+    SYNTAX_CHARS = "{}[]\\|"
 
     block_cache = {}
     format_string_cache = {}
@@ -57,12 +59,22 @@ class Formatter:
     def tokens(self, format_string):
         """
         Get the tokenized format_string.
-        Tokenizing is resource intensive so we only do it once and cache it
+        Tokenizing is resource intensive so we only do it once and cache it.
+        Plain text is not cached, like in format().
         """
-        if format_string not in self.format_string_cache:
-            tokens = list(re.finditer(self.reg_ex, format_string))
-            self.format_string_cache[format_string] = tokens
-        return self.format_string_cache[format_string]
+        if format_string in self.format_string_cache:
+            return self.format_string_cache[format_string]
+        tokens = list(re.finditer(self.reg_ex, format_string))
+        if self.is_plain_text(format_string):
+            return tokens
+        self.format_string_cache[format_string] = tokens
+        return tokens
+
+    def is_plain_text(self, format_string):
+        """
+        Return True if format_string has no format syntax to parse.
+        """
+        return not any(c in format_string for c in self.SYNTAX_CHARS)
 
     def get_color_names(self, format_string):
         """
@@ -227,8 +239,9 @@ class Formatter:
 
         if block.parent:
             raise Exception("Block not closed")
-        # add to the cache
+        # add to the cache, drop tokens after parsing
         self.block_cache[format_string] = first_block
+        self.format_string_cache.pop(format_string, None)
 
     def format(
         self,
@@ -248,6 +261,9 @@ class Formatter:
 
         # if the processed format string is not in the cache then create it.
         if format_string not in self.block_cache:
+            # plain text has nothing to parse, so skip the cache
+            if format_string and self.is_plain_text(format_string):
+                return Composite([{"full_text": format_string}])
             self.build_block(format_string)
 
         first_block = self.block_cache[format_string]
