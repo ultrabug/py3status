@@ -119,6 +119,11 @@ class Py3status:
             else:
                 self.format = "{repo} {issues}/{pull_requests}"
 
+        self.init = {
+            name: self.py3.format_contains(self.format, name)
+            for name in ["issues", "pull_requests", "notifications*"]
+        }
+
     def _github_count(self, url):
         """
         Get counts for requests that return 'total_count' in the json response.
@@ -193,17 +198,17 @@ class Py3status:
         status = {}
         urgent = False
         # issues
-        if self.repo and self.py3.format_contains(self.format, "issues"):
+        if self.init["issues"] and self.repo:
             url = "/search/issues?q=state:open+type:issue+repo:" + self.repo
             self._issues = self._github_count(url) or self._issues
         status["issues"] = self._issues
         # pull requests
-        if self.repo and self.py3.format_contains(self.format, "pull_requests"):
+        if self.init["pull_requests"] and self.repo:
             url = "/search/issues?q=state:open+type:pr+repo:" + self.repo
             self._pulls = self._github_count(url) or self._pulls
         status["pull_requests"] = self._pulls
         # notifications
-        if self.py3.format_contains(self.format, "notifications*"):
+        if self.init["notifications*"]:
             count = self._notifications()
             # if we don't have a notification count, then use the last value
             # that we did have.
