@@ -601,7 +601,7 @@ class Py3statusWrapper:
             output = run(cmd, capture_output=True, text=True, timeout=2).stdout
             wm["version"] = json.loads(output)["human_readable"].split()[0]
         except (OSError, SubprocessError, ValueError, KeyError, IndexError):
-            logger.warning("unable to get %s version", self.config["wm_name"])
+            logger.warning("unable to get %s version", wm["name"])
 
     def _log_git_version(self):
         # running from git?
@@ -646,7 +646,7 @@ class Py3statusWrapper:
         # log versions
         logger.info("=" * 8)
         self._set_wm_version()
-        msg = "py3status {version}, python {python_version}, {wm_name}"
+        msg = "py3status {version}, python {python_version}, {wm[name]}"
         if self.config["wm"]["version"]:
             msg += " {wm[version]}"
         logger.info(msg.format(**self.config))
