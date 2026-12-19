@@ -103,7 +103,8 @@ class Py3status:
 
     def post_config_hook(self):
         self.urgent = False
-        if not self.py3.format_contains(self.format, "button"):
+        self.init = {"button": self.py3.format_contains(self.format, "button")}
+        if not self.init["button"]:
             self.open = True
         self.py3.register_function("urgent_function", self._urgent_function)
 
@@ -142,7 +143,7 @@ class Py3status:
         else:
             urgent = self.urgent
 
-        if self.py3.format_contains(self.format, "button"):
+        if self.init["button"]:
             if self.open:
                 format_control = self.format_button_open
             else:

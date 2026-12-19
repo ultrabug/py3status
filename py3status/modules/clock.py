@@ -137,7 +137,10 @@ class Py3status:
         # workout how often in seconds we will need to do an update to keep the
         # display fresh
         self.time_deltas = []
+        # and whether each format_time shows an icon
+        self.time_icons = []
         for format in self.format_time:
+            self.time_icons.append(self.py3.format_contains(format, "icon"))
             format_time = re.sub(r"{([^}]*)}", "", format)
             format_time = format_time.replace("%%", "")
             if "%f" in format_time:
@@ -216,7 +219,7 @@ class Py3status:
                 t = datetime.now(zone)
                 format_time = self.format_time[self.active_time_format]
                 icon = None
-                if self.py3.format_contains(format_time, "icon"):
+                if self.time_icons[self.active_time_format]:
                     # calculate the decimal hour
                     h = t.hour + t.minute / 60
                     if self.round_to_nearest_block:
