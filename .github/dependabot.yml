@@ -11,3 +11,8 @@ updates:
       interval: monthly
     cooldown:
       default-days: 14
+    groups:
+      # init, autobuild and analyze must stay on the same version
+      codeql-action:
+        patterns:
+          - "github/codeql-action/*"
