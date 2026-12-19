@@ -277,6 +277,10 @@ RETIRED_MODULES = {
         "new": ["playerctl"],
         "msg": "Module {old} has been replaced with a module {new}.",
     },
+    "coin_balance": {
+        "new": [],
+        "msg": "Module {old} has been deprecated.",
+    },
     "fedora_updates": {
         "new": ["dnf_updates"],
         "msg": "Module {old} has been replaced with a module {new}.",
