@@ -369,9 +369,9 @@ If a module does not specify colors but it is in a container, then the
 colors of the container will be used if they are set, before using ones
 defined in the general section.
 
-Generally colors can specified using hex values eg `#FF00FF` or `#F0F`.
+Generally colors can be specified using hex values eg `#FF00FF` or `#F0F`.
 It is also possible to use css3 color names eg `red` `hotpink`.
-[Check here for al ist of available color names](https://drafts.csswg.org/css-color/#named-colors).
+[Check here for a list of available color names](https://drafts.csswg.org/css-color/#named-colors).
 
 ```
 general {
@@ -383,7 +383,7 @@ general {
 }
 
 time {
-    color = 'FF00FF'
+    color = '#FF00FF'
     format = "%H:%M"
 }
 

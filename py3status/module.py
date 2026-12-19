@@ -10,7 +10,7 @@ from types import FunctionType
 
 from py3status.composite import Composite
 from py3status.constants import MARKUP_LANGUAGES, ON_ERROR_VALUES, POSITIONS
-from py3status.formatter import Formatter
+from py3status.formatter import Formatter, expand_color, is_color_option
 from py3status.log import module_logger_name
 from py3status.profiling import profile
 from py3status.py3 import ModuleErrorException, Py3
@@ -176,6 +176,16 @@ class Module:
                     "post_config_hook failed", notify_user=False, name=self.module_logger_name
                 )
                 self._logger.error("terminating module")
+        # expand color options to hex once, eg color_bad = "firebrick"; bad hex
+        # is dropped, other strings are kept. Instance values (config, hook)
+        # win over class defaults, and properties are not called
+        instance, klass = vars(self.module_class), vars(type(self.module_class))
+        for name in klass.keys() | instance.keys():
+            if is_color_option(name):
+                value = instance.get(name, klass.get(name))
+                if isinstance(value, str):
+                    color = expand_color(value.lower(), default=value)
+                    setattr(self.module_class, name, color)
         self.enabled = True
 
     def runtime_error(self, msg, method):
