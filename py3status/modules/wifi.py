@@ -128,16 +128,12 @@ class Py3status:
         self.iw_dev_id_link = [iw, "dev", self.device, "link"]
         self.signal_dbm_bad = self._percent_to_dbm(self.signal_bad)
         self.signal_dbm_degraded = self._percent_to_dbm(self.signal_degraded)
-        self.thresholds_init = self.py3.get_color_names_list(self.format)
 
         # DEPRECATION WARNING
         format_down = getattr(self, "format_down", None)
         format_up = getattr(self, "format_up", None)
 
-        if self.format != DEFAULT_FORMAT:
-            return
-
-        if format_up or format_down:
+        if self.format == DEFAULT_FORMAT and (format_up or format_down):
             self.format = "{}|{}".format(
                 format_up or "W: {bitrate} {bitrate_unit} {signal_percent}% {ssid}",
                 format_down or "W: down",
@@ -145,6 +141,8 @@ class Py3status:
             msg = "DEPRECATION WARNING: you are using old style configuration "
             msg += "parameters you should update to use the new format."
             self.py3.log(msg)
+
+        self.thresholds_init = self.py3.get_color_names_list(self.format)
 
     def _dbm_to_percent(self, dbm):
         return 2 * (dbm + 100)
