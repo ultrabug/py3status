@@ -293,7 +293,7 @@ class Py3status:
             current_format = self.format_offline
 
         twitch_data = self.py3.flatten_dict(twitch_data, delimiter="_")
-        twitch_data["tags"] = self.py3.composite_join(
+        twitch_data["tags"] = self.py3.safe_join(
             self.tag_delimiter, self._get_tags(self.user["id"])
         )
 
