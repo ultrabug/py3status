@@ -61,8 +61,7 @@ Configuration parameters:
         for future weather. Notably, this does not include information about
         sunrise or sunset times.
         (default '{icon}')
-    format_forecast_separator: Separator between entries in the forecast
-        (default ' ')
+    format_forecast_separator: show separator if more than one (default ' ')
     format_humidity: Formatting for humidity (percentage)
         Available placeholders:
             icon, humidity
