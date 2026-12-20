@@ -985,7 +985,8 @@ class Module:
 
                 except ModuleErrorException as e:
                     # module has indicated that it has an error
-                    self.runtime_error(e.msg, meth)
+                    msg = str(e.msg) if e.msg else f"py3.error({e.msg!r})"
+                    self.runtime_error(msg, meth)
                     if e.timeout:
                         if e.timeout is Py3.CACHE_FOREVER:
                             cache_time = Py3.CACHE_FOREVER
