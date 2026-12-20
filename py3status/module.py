@@ -901,6 +901,14 @@ class Module:
             else:
                 # nothing has happened so no need for refresh
                 self.prevent_refresh = True
+        except ModuleErrorException as e:
+            # module has indicated that it has an error
+            msg = str(e.msg) if e.msg else f"py3.error({e.msg!r})"
+            self.runtime_error(msg, "on_click")
+            # a refresh would just overwrite the error
+            self.prevent_refresh = True
+            if e.timeout is Py3.CACHE_FOREVER:
+                self._py3_wrapper.clear_timeout_due(self)
         except Exception:
             self._py3_wrapper.report_exception(
                 "on_click event failed",
