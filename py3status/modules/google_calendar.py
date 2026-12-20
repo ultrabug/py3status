@@ -386,7 +386,7 @@ class Py3status:
             "total_minutes": total_minutes,
         }
 
-    def _format_timedelta(self, index, time_delta, event_active):
+    def _format_timedelta(self, time_delta, event_active):
         """
         Formats the dict time_to containing days/hours/minutes until an
         event starts into a composite according to time_to_formatted.
@@ -419,10 +419,10 @@ class Py3status:
         responses = []
         self.event_urls = {}
 
-        for index, event in enumerate(self.events):
+        for index, event in enumerate(self.events, start=1):
             event_id = f"id/{event['id']}"
-            self.py3.threshold_get_color(index + 1, "event")
-            self.py3.threshold_get_color(index + 1, "time")
+            self.py3.threshold_get_color(index, "event")
+            self.py3.threshold_get_color(index, "time")
 
             event_dict = {}
 
@@ -454,7 +454,7 @@ class Py3status:
             else:
                 event_active = False
 
-            event_dict["format_timer"] = self._format_timedelta(index, time_delta, event_active)
+            event_dict["format_timer"] = self._format_timedelta(time_delta, event_active)
 
             if self.warn_threshold > 0:
                 self._check_warn_threshold(time_delta, event_dict)
@@ -480,14 +480,9 @@ class Py3status:
 
             self.no_update = False
 
-        # drop toggles of events that are gone
         self.button_states = {k: v for k, v in self.button_states.items() if k in self.event_urls}
 
-        format_separator = self.py3.safe_format(self.format_separator)
-        self.py3.composite_update(format_separator, {"index": "sep"})
-        responses = self.py3.composite_join(format_separator, responses)
-
-        return {"events": responses}
+        return {"events": self.py3.safe_join(self.format_separator, responses)}
 
     def google_calendar(self):
         """
@@ -529,18 +524,20 @@ class Py3status:
             """
             self.no_update = True
             button = event["button"]
-            button_index = event["index"]
+            index = event["index"]
 
-            if button_index == "sep":
+            # real events are tagged "id/<event id>" (a string); an int
+            # here is the separator's own positional fallback, never real
+            if isinstance(index, int):
                 self.py3.prevent_refresh()
             elif button == self.button_refresh:
                 # wait before the next refresh
                 if time.monotonic() - self.last_update > 1:
                     self.no_update = False
             elif button == self.button_toggle:
-                self.button_states[button_index] = not self.button_states.get(button_index, False)
+                self.button_states[index] = not self.button_states.get(index, False)
             elif button == self.button_open:
-                url = self.event_urls.get(button_index)
+                url = self.event_urls.get(index)
                 if url:
                     self.py3.command_run(self.browser_invocation.format(url))
                 self.py3.prevent_refresh()
