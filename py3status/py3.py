@@ -28,8 +28,9 @@ class ModuleErrorException(Exception):
     This exception is used to indicate that a module has returned an error
     """
 
-    def __init__(self, msg, timeout):
-        self.msg = msg if msg else "unknown error"
+    def __init__(self, msg, timeout=None):
+        super().__init__(msg)
+        self.msg = msg
         self.timeout = timeout
 
 
