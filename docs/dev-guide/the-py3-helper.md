@@ -97,6 +97,8 @@ The item may be a string, dict, list of dicts or a Composite.
 
 ### composite_join(separator, items)
 
+Deprecated, use `safe_join()` instead.
+
 Join a list of items with a separator.
 This is used in joining strings, responses and Composites.
 

@@ -896,6 +896,8 @@ class Py3:
 
     def composite_join(self, separator, items):
         """
+        Deprecated, use safe_join() instead.
+
         Join a list of items with a separator.
         This is used in joining strings, responses and Composites.
 
