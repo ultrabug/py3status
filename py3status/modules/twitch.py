@@ -251,7 +251,7 @@ class Py3status:
                     tags.append(self.py3.safe_format(self.format_tag, tag_data))
 
         if next_cursor:
-            tags.append(*self._get_tags(user_id, next_cursor))
+            tags.extend(self._get_tags(user_id, next_cursor))
 
         return tags
 
