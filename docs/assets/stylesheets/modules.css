@@ -1,0 +1,34 @@
+/* Each module's whole detail block (see autodoc.py's create_module_docs())
+   gets one continuous indent rail, not just its definition list. */
+.md-typeset .module-details {
+  padding-left: 1.5em;
+  border-left: 2px solid var(--md-default-fg-color--lightest);
+}
+
+/* Screenshots sit in one paragraph (autodoc.py's screenshots()) - no gap. */
+.md-typeset .module-details .module-screenshots img {
+  display: block;
+  margin: 0;
+}
+
+/* Manpage-style option reference (def_list) in the code font. */
+.md-typeset .module-details dl {
+  font-family: var(--md-code-font-family);
+}
+
+.md-typeset .module-details dd {
+  margin: 0 0 0.45em 1.5em;
+}
+
+.md-typeset .module-details dd p {
+  margin: 0.1em 0;
+}
+
+.md-typeset .module-details dd em {
+  font-style: normal;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .module-details dd em code {
+  background-color: var(--md-default-fg-color--lightest);
+}
