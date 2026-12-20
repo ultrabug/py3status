@@ -1,0 +1,30 @@
+/* Blue page tint (Zensical has no theme option for this). Sets the
+   theme's own --md-default-bg-color, on the same selectors the theme
+   uses, so everything painted with it follows: the page, footer, search
+   box, tooltips and the sticky "On this page" heading. */
+[data-md-color-scheme="default"] {
+  --md-default-bg-color: hsl(210, 58%, 87%);
+}
+
+[data-md-color-scheme="slate"] {
+  /* the mirror of light's hsl(210, 58%, 87%): same hue/saturation,
+     lightness flipped around the midpoint */
+  --md-default-bg-color: hsl(210, 58%, 13%);
+
+  /* code blocks in the page's blue, a bit lighter so they stand out */
+  --md-code-bg-color: hsla(210, 45%, 19%, 1);
+  --md-code-bg-color--light: hsla(210, 45%, 19%, 0.9);
+  --md-code-bg-color--lighter: hsla(210, 45%, 19%, 0.54);
+}
+
+/* Opaque warning cards: the theme's see-through orange looks muddy on
+   the blue page. Peach in light mode, a dark warm brown in dark mode. */
+[data-md-color-scheme="default"] .md-typeset .admonition.warning,
+[data-md-color-scheme="default"] .md-typeset details.warning {
+  background-color: #fff3e0;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .admonition.warning,
+[data-md-color-scheme="slate"] .md-typeset details.warning {
+  background-color: hsl(37, 55%, 21%);
+}

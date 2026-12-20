@@ -48,7 +48,7 @@ Requires:
     amdsmi: python library to query AMD devices
 
 Examples:
-```
+```py3status
 # display used/total VRAM on dedicated GPUs
 amd_smi {
     format_gpu = '{market_name} [\?color=temperature_edge '

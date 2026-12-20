@@ -48,7 +48,7 @@ Color thresholds:
         (eg `session_windows`, `session_name`)
 
 Examples:
-```
+```py3status
 # hide when tmux isn't running
 tmux {
     format = '[\?if=session [\?color=session {session}s] {window}w {pane}p]'
