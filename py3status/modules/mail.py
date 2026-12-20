@@ -101,7 +101,7 @@ mail {                                       #
 
 # add colors, disable urgent
 mail {
-    format = '[\?color=mail&show Mail] {mail}'
+    format = '[\?color=mail Mail] {mail}'
     thresholds = [(1, 'good'), (5, 'degraded'), (15, 'bad')]
     allow_urgent = False
 }

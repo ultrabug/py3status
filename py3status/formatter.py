@@ -201,6 +201,7 @@ class Formatter:
                 # treat empty soft block as a soft space block
                 if block.commands.soft and not block.content:
                     block.add(Literal(" "))
+                block.close()
                 block = block.parent
             elif token.group("switch"):
                 # a new option has been created
@@ -227,6 +228,7 @@ class Formatter:
 
         if block.parent:
             raise Exception("Block not closed")
+        block.close()
         # add to the cache
         self.block_cache[format_string] = first_block
 
@@ -522,6 +524,7 @@ class Block:
         self.base_block = base_block
         self.commands = BlockConfig(parent)
         self.content = []
+        self.literal_only = False
         self.next_block = None
         self.parent = parent
         self.py3_wrapper = py3_wrapper
@@ -549,6 +552,7 @@ class Block:
         block has been split via | so we need to start a new block for that
         option and return it to the user.
         """
+        self.close()
         base_block = self.base_block or self
         self.next_block = Block(self.parent, base_block=base_block, py3_wrapper=self.py3_wrapper)
         return self.next_block
@@ -561,6 +565,21 @@ class Block:
         if self.next_block:
             my_repr.extend(["|"] + self.next_block.repr())
         return my_repr
+
+    def close(self):
+        """
+        the block has been parsed: work out if it holds only text
+        """
+        # only text and text-only blocks inside, no placeholders or \?if=.
+        # inner blocks are closed first, so their literal_only is set.
+        self.literal_only = (
+            not self.commands._if
+            and bool(self.content)
+            and all(
+                isinstance(item, Literal) or (isinstance(item, Block) and item.literal_only)
+                for item in self.content
+            )
+        )
 
     def check_valid(self, get_params):
         """
@@ -576,8 +595,7 @@ class Block:
         enough = False
         output = []
         valid = None
-
-        if self.commands.show:
+        if self.commands.show or self.literal_only:
             valid = True
         if self.parent and self.commands.soft and _if is None:
             return None, self
@@ -600,6 +618,10 @@ class Block:
                         output.append(sub_output)
                     else:
                         output.extend(sub_output)
+                    # eg. [{vol}[%]]: the % shows after {vol}, but must not
+                    # make this block show when {vol} is missing.
+                    if item.literal_only and not item.commands.show:
+                        sub_valid = None
                 valid = valid or sub_valid
         if not valid:
             if self.next_block:

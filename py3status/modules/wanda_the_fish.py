@@ -90,10 +90,10 @@ class Py3status:
 
     def post_config_hook(self):
         body = (
-            r"[\?color=orange&show <"
-            r"[\?color=lightblue&show º]"
-            r"[\?color=darkorange&show ,]))"
-            r"[\?color=darkorange&show ))>{}]]"
+            r"[\?color=orange <"
+            r"[\?color=lightblue º]"
+            r"[\?color=darkorange ,]))"
+            r"[\?color=darkorange ))>{}]]"
         )
         wanda = [body.format(fin) for fin in ("<", ">", "<", "3")]
         self.wanda = [self.py3.safe_format(x) for x in wanda]

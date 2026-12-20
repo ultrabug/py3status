@@ -168,10 +168,6 @@ def test_1():
     run_formatter({"format": "hello ☂", "expected": "hello ☂"})
 
 
-def test_3():
-    run_formatter({"format": "[hello]", "expected": ""})
-
-
 def test_4():
     run_formatter({"format": r"\\ \[ \] \{ \}", "expected": r"\ [ ] { }"})
 
@@ -213,18 +209,6 @@ def test_11():
     run_formatter({"format": "{missing}|empty", "expected": "empty"})
 
 
-def test_12():
-    run_formatter({"format": "[{missing}|empty]", "expected": ""})
-
-
-def test_13():
-    run_formatter({"format": "pre [{missing}|empty] post", "expected": "pre  post"})
-
-
-def test_14():
-    run_formatter({"format": "pre [{missing}|empty] post|After", "expected": "After"})
-
-
 def test_15():
     run_formatter({"format": "{module_param}", "expected": "something"})
 
@@ -251,16 +235,6 @@ def test_18():
 
 def test_19():
     run_formatter({"format": "[Hello {name}!]", "expected": "Hello Björk!"})
-
-
-def test_20():
-    run_formatter({"format": "[Hello {missing}|Anon!]", "expected": ""})
-
-
-def test_21():
-    run_formatter(
-        {"format": "zero [one [two [three [no]]]]|Numbers", "expected": "Numbers"}
-    )
 
 
 def test_22():
@@ -407,17 +381,7 @@ def test_55():
     run_formatter({"format": "{pi:05.2f}", "expected": "03.14"})
 
 
-def test_56():
-    run_formatter(
-        # commands
-        {"format": r"{missing}|\?show Anon", "expected": "Anon"}
-    )
-
-
-def test_57():
-    run_formatter(
-        {"format": r"Hello [{missing}|[\?show Anon]]!", "expected": "Hello Anon!"}
-    )
+# commands
 
 
 def test_58():
@@ -1127,8 +1091,71 @@ def test_inherit_not_zero_3():
     run_formatter({"format": r"[\?not_zero [[[{zero}]]]]", "expected": ""})
 
 
+def test_literal_block_shows():
+    run_formatter({"format": "[hello]", "expected": "hello"})
+
+
+def test_literal_fallback_shows():
+    run_formatter({"format": "[{missing}|empty]", "expected": "empty"})
+
+
+def test_literal_fallback_between_text():
+    run_formatter({"format": "pre [{missing}|empty] post", "expected": "pre empty post"})
+
+
+def test_literal_fallback_counts_as_content():
+    run_formatter({"format": "pre [{missing}|empty] post|After", "expected": "pre empty post"})
+    run_formatter({"format": "pre [{missing}] post|After", "expected": "After"})
+
+
+def test_literal_fallback_replaces_block():
+    run_formatter({"format": "[Hello {missing}|Anon!]", "expected": "Anon!"})
+
+
+def test_literal_nested_blocks_show():
+    run_formatter(
+        {"format": "zero [one [two [three [no]]]]|Numbers", "expected": "zero one two three no"}
+    )
+
+
+def test_literal_top_level_fallback():
+    run_formatter({"format": r"{missing}|Anon", "expected": "Anon"})
+
+
+def test_literal_nested_fallback():
+    run_formatter({"format": r"Hello [{missing}|[Anon]]!", "expected": "Hello Anon!"})
+
+
+def test_literal_child_does_not_show_parent():
+    run_formatter({"format": "[{missing}[%]]", "expected": ""})
+
+
+def test_literal_child_shows_with_parent():
+    run_formatter({"format": "[{number}[%]]", "expected": "42%"})
+
+
+def test_literal_child_respects_not_zero():
+    run_formatter({"format": r"[\?not_zero {zero}[ items]]", "expected": ""})
+
+
+def test_literal_excludes_if_block():
+    run_formatter({"format": r"[\?if=no cool]|fallback", "expected": "fallback"})
+
+
+def test_literal_child_with_show_shows_parent():
+    run_formatter({"format": r"[{number}[\?show %]]", "expected": "42%"})
+    run_formatter({"format": r"[{empty}[\?show %]]", "expected": "%"})
+    run_formatter({"format": r"[{missing}[\?show %]]", "expected": "{missing}%"})
+
+
+def test_literal_block_with_show():
+    run_formatter({"format": r"[\?show hello]", "expected": "hello"})
+    run_formatter({"format": r"{missing}|\?show Anon", "expected": "Anon"})
+    run_formatter({"format": r"Hello [{missing}|[\?show Anon]]!", "expected": "Hello Anon!"})
+
+
 def test_inherit_show_1():
-    run_formatter({"format": r"\?show [[[hello]]]", "expected": "hello"})
+    run_formatter({"format": r"\?show [[[value={missing}]]]", "expected": "value={missing}"})
 
 
 def test_inherit_color_1():
