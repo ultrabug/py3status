@@ -43,10 +43,9 @@ Configuration parameters:
         with 'button_toggle' based on the value of 'is_toggled'.
         *(default '[\\?color=event {summary}][\\?if=is_toggled  ({start_time}'
         ' - {end_time}, {start_date})|[ ({location})][ {format_timer}]]')*
+    format_event_separator: show separator if more than one (default ' \\| ')
     format_notification: The format for event warning notifications.
         (default '{summary} {start_time} - {end_time}')
-    format_separator: The string used to separate individual events.
-        (default ' \\| ')
     format_time: The format for time-related placeholders except `{format_timer}`.
         May use any Python strftime directives for times.
         (default '%I:%M %p')
@@ -196,8 +195,8 @@ class Py3status:
         r"[\?color=event {summary}][\?if=is_toggled  ({start_time}"
         " - {end_time}, {start_date})|[ ({location})][ {format_timer}]]"
     )
+    format_event_separator = r" \| "
     format_notification = "{summary} {start_time} - {end_time}"
-    format_separator = r" \| "
     format_time = "%I:%M %p"
     format_timer = (
         r"\?color=time ([\?if=days {days}d ][\?if=hours {hours}h ]"
@@ -211,6 +210,17 @@ class Py3status:
     time_to_max = 180
     warn_threshold = 0
     warn_timeout = 300
+
+    class Meta:
+        deprecated = {
+            "rename": [
+                {
+                    "param": "format_separator",
+                    "new": "format_event_separator",
+                    "msg": "obsolete parameter, use format_event_separator",
+                }
+            ],
+        }
 
     def post_config_hook(self):
         self.button_states = {}
@@ -482,7 +492,7 @@ class Py3status:
 
         self.button_states = {k: v for k, v in self.button_states.items() if k in self.event_urls}
 
-        return {"events": self.py3.safe_join(self.format_separator, responses)}
+        return {"events": self.py3.safe_join(self.format_event_separator, responses)}
 
     def google_calendar(self):
         """
