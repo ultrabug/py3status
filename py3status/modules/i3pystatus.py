@@ -12,7 +12,7 @@ Requires:
     i3pystatus: i3status replacement written in python
 
 Examples:
-```
+```py3status
 # the modules parameters are provided as such
 i3pystatus clock {
     module = 'clock'
@@ -254,7 +254,7 @@ class Py3status:
                 except i3pystatus.core.exceptions.ConfigMissingError as e:
                     msg = e.message
                     msg = (
-                        "i3pystatus module `{}` backend `{}`" "missing configuration options {}"
+                        "i3pystatus module `{}` backend `{}`missing configuration options {}"
                     ).format(self.module, key, msg[msg.index("{") :])
                     self.py3.notify_user(msg)
                     raise Exception("Missing configuration options")

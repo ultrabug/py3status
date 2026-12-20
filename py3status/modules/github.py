@@ -49,7 +49,7 @@ Format placeholders:
     {repo_full} full name of the repository being checked. eg ultrabug/py3status
 
 Examples:
-```
+```py3status
 # default formats
 github {
     # with username and auth_token, this will be used
@@ -149,7 +149,7 @@ class Py3status:
         if not self.username or not self.auth_token:
             if not self.notification_warning:
                 self.py3.notify_user(
-                    "Github module needs username and " "auth_token to check notifications."
+                    "Github module needs username and auth_token to check notifications."
                 )
                 self.notification_warning = True
             return "?"

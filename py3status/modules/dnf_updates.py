@@ -20,7 +20,7 @@ Color thresholds:
         `xxx`: print a color based on the value of `xxx` placeholder
 
 Examples:
-```
+```py3status
 # i3status theme
 dnf_updates {
     format = "[\?if=security&color=bad DNF: {available}"
@@ -74,7 +74,7 @@ class Py3status:
             updates = loads(self.py3.command_output("dnf updateinfo list --json"))
             temporary = (
                 dict.fromkeys(ADVISORIES, 0)
-                | Counter(x['type'] for x in updates)
+                | Counter(x["type"] for x in updates)
                 | {ADVISORIES[0]: len(updates)}
             )
             cached_until = self.cache_timeout

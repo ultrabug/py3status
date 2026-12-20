@@ -77,7 +77,7 @@ Requires:
     dbus-python: Python bindings for dbus
 
 Examples:
-```
+```py3status
 # show state names, eg initializing, searching, registered, connecting.
 wwan {
     format = '\?color=state WWAN: {state_name}'
@@ -168,16 +168,16 @@ from dbus import Interface, SystemBus
 STRING_MODEM_ERROR = "MM_MODEM_STATE_FAILED"
 STRING_NOT_INSTALLED = "not installed"
 
-DBUS_INTERFACE_PROPERTIES = 'org.freedesktop.DBus.Properties'
-MM_DBUS_PATH = '/org/freedesktop/ModemManager1'
+DBUS_INTERFACE_PROPERTIES = "org.freedesktop.DBus.Properties"
+MM_DBUS_PATH = "/org/freedesktop/ModemManager1"
 
 MM_DBUS_INTERFACE = "org.freedesktop.ModemManager1"
-MM_DBUS_INTERFACE_SMS = MM_DBUS_INTERFACE + '.Sms'
-MM_DBUS_INTERFACE_BEARER = MM_DBUS_INTERFACE + '.Bearer'
-MM_DBUS_INTERFACE_MODEM = MM_DBUS_INTERFACE + '.Modem'
+MM_DBUS_INTERFACE_SMS = MM_DBUS_INTERFACE + ".Sms"
+MM_DBUS_INTERFACE_BEARER = MM_DBUS_INTERFACE + ".Bearer"
+MM_DBUS_INTERFACE_MODEM = MM_DBUS_INTERFACE + ".Modem"
 
-MM_DBUS_INTERFACE_MODEM_SIMPLE = MM_DBUS_INTERFACE_MODEM + '.Simple'
-MM_DBUS_INTERFACE_MODEM_MESSAGING = MM_DBUS_INTERFACE_MODEM + '.Messaging'
+MM_DBUS_INTERFACE_MODEM_SIMPLE = MM_DBUS_INTERFACE_MODEM + ".Simple"
+MM_DBUS_INTERFACE_MODEM_MESSAGING = MM_DBUS_INTERFACE_MODEM + ".Messaging"
 
 
 class Py3status:
@@ -387,7 +387,7 @@ class Py3status:
         for m in modems:
             _dbus_proxy = self._dbus.get_object(MM_DBUS_INTERFACE, m)
             _dbus_props_iface = Interface(_dbus_proxy, dbus_interface=DBUS_INTERFACE_PROPERTIES)
-            eqid = _dbus_props_iface.Get(MM_DBUS_INTERFACE_MODEM, 'EquipmentIdentifier')
+            eqid = _dbus_props_iface.Get(MM_DBUS_INTERFACE_MODEM, "EquipmentIdentifier")
 
             if self.modem is None or self.modem == eqid:
                 self._dbus_proxy = _dbus_proxy
@@ -410,7 +410,7 @@ class Py3status:
     def _get_bearer(self):
         bearer = {}
         try:
-            bearer = self._dbus_props_iface.Get(MM_DBUS_INTERFACE_MODEM, 'Bearers')[0]
+            bearer = self._dbus_props_iface.Get(MM_DBUS_INTERFACE_MODEM, "Bearers")[0]
         except:  # noqa e722
             pass
         return bearer
@@ -418,7 +418,7 @@ class Py3status:
     def _get_message_data(self):
         message_data = {}
         try:
-            message_data = self._dbus_props_iface.Get(MM_DBUS_INTERFACE_MODEM_MESSAGING, 'Messages')
+            message_data = self._dbus_props_iface.Get(MM_DBUS_INTERFACE_MODEM_MESSAGING, "Messages")
         except:  # noqa e722
             pass
         return message_data
@@ -440,8 +440,8 @@ class Py3status:
                         self.format_message,
                         {
                             "index": index,
-                            "number": sms_props_iface.Get(MM_DBUS_INTERFACE_SMS, 'Number'),
-                            "text": sms_props_iface.Get(MM_DBUS_INTERFACE_SMS, 'Text'),
+                            "number": sms_props_iface.Get(MM_DBUS_INTERFACE_SMS, "Number"),
+                            "text": sms_props_iface.Get(MM_DBUS_INTERFACE_SMS, "Text"),
                         },
                     )
                 )

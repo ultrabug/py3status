@@ -42,7 +42,7 @@ Color options:
     color_good: Pomodoro active
 
 Examples:
-```
+```py3status
 pomodoro {
     format = "{mmss} {bar}"
 }
@@ -208,8 +208,7 @@ class Py3status:
 
             if hours:
                 vals["mmss"] = (
-                    f"{hours}{self.format_separator}"
-                    f"{mins:02d}{self.format_separator}{seconds:02d}"
+                    f"{hours}{self.format_separator}{mins:02d}{self.format_separator}{seconds:02d}"
                 )
             else:
                 vals["mmss"] = f"{mins}{self.format_separator}{seconds:02d}"

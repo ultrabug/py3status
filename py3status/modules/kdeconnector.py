@@ -40,7 +40,7 @@ Requires:
     PyGObject: Python bindings for GObject Introspectiom
 
 Examples:
-```
+```py3status
 kdeconnector {
     device_id = "aa0844d33ac6ca03"
     format = "{name} {charge} {bat_status}"
@@ -164,18 +164,18 @@ class Py3status:
             dbus_interface=INTERFACE,
             signal_name="reachableChanged",
             handler_function=self._reachable_on_change,
-            path_keyword='path',
-            interface_keyword='iface',
-            member_keyword='member',
+            path_keyword="path",
+            interface_keyword="iface",
+            member_keyword="member",
         )
 
         self._signal_battery = self._dbus.add_signal_receiver(
             dbus_interface=INTERFACE_BATTERY,
             signal_name=None,
             handler_function=self._battery_on_change,
-            path_keyword='path',
-            interface_keyword='iface',
-            member_keyword='member',
+            path_keyword="path",
+            interface_keyword="iface",
+            member_keyword="member",
         )
 
         if self._format_contains_notifications:
@@ -183,9 +183,9 @@ class Py3status:
                 dbus_interface=INTERFACE_NOTIFICATIONS,
                 signal_name=None,
                 handler_function=self._notifications_on_change,
-                path_keyword='path',
-                interface_keyword='iface',
-                member_keyword='member',
+                path_keyword="path",
+                interface_keyword="iface",
+                member_keyword="member",
             )
 
         if self._format_contains_connection_status:
@@ -193,9 +193,9 @@ class Py3status:
                 dbus_interface=INTERFACE_CONN_REPORT,
                 signal_name=None,
                 handler_function=self._conn_report_on_change,
-                path_keyword='path',
-                interface_keyword='iface',
-                member_keyword='member',
+                path_keyword="path",
+                interface_keyword="iface",
+                member_keyword="member",
             )
 
         t = Thread(target=self._start_loop)
@@ -203,12 +203,12 @@ class Py3status:
         t.start()
 
     def _notifications_on_change(self, *args, **kwargs):
-        if self._is_current_device(kwargs['path']):
+        if self._is_current_device(kwargs["path"]):
             self._update_notif_info()
             self.py3.update()
 
     def _reachable_on_change(self, *args, **kwargs):
-        if self._is_current_device(kwargs['path']):
+        if self._is_current_device(kwargs["path"]):
             # Update only when device is connected
             if args[0]:
                 self._update_battery_info()
@@ -218,7 +218,7 @@ class Py3status:
 
     def _battery_on_change(self, *args, **kwargs):
         event = kwargs.get("member")
-        if self._is_current_device(kwargs['path']):
+        if self._is_current_device(kwargs["path"]):
             if event == "refreshed":
                 if args[1] != -1:
                     self._set_battery_status(isCharging=args[0], charge=args[1])
@@ -231,7 +231,7 @@ class Py3status:
             self.py3.update()
 
     def _conn_report_on_change(self, *args, **kwargs):
-        if self._is_current_device(kwargs['path']):
+        if self._is_current_device(kwargs["path"]):
             event = kwargs.get("member")
             if event == "refreshed":
                 if (
@@ -249,8 +249,8 @@ class Py3status:
         path = DEVICE_PATH + f"/{self.device_id}"
         iface = INTERFACE
         if mod:
-            path = path + '/' + mod
-            iface = iface + '.' + mod
+            path = path + "/" + mod
+            iface = iface + "." + mod
         elif method in ["charge", "isCharging"]:
             iface += "." + MOD_BATTERY
         elif method == "activeNotifications":
@@ -270,10 +270,10 @@ class Py3status:
         path = DEVICE_PATH + f"/{device_id}"
         iface = INTERFACE
         if mod:
-            path = path + '/' + mod
-            iface = iface + '.' + mod
+            path = path + "/" + mod
+            iface = iface + "." + mod
         dbus_object = self._dbus.get_object(SERVICE_BUS, path)
-        dbus_interface = Interface(dbus_object, 'org.freedesktop.DBus.Properties')
+        dbus_interface = Interface(dbus_object, "org.freedesktop.DBus.Properties")
         propertie = dbus_interface.Get(iface, prop)
         return propertie
 
@@ -352,7 +352,7 @@ class Py3status:
 
         try:
             # New method which replaced 'isTrusted' in version 1.0
-            return self._dbus_method('isPaired')
+            return self._dbus_method("isPaired")
         except Exception:
             try:
                 # Deprecated since version 1.0
@@ -366,8 +366,8 @@ class Py3status:
         """
         try:
             device = {
-                "name": self._dbus_property('name'),
-                "isReachable": self._dbus_property('isReachable'),
+                "name": self._dbus_property("name"),
+                "isReachable": self._dbus_property("isReachable"),
                 "isTrusted": self._get_isTrusted(),
             }
         except Exception:
