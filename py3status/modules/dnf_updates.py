@@ -20,7 +20,7 @@ Color thresholds:
         `xxx`: print a color based on the value of `xxx` placeholder
 
 Examples:
-```
+```py3status
 # i3status theme
 dnf_updates {
     format = "[\?if=security&color=bad DNF: {available}"

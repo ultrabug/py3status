@@ -2,46 +2,55 @@
 
 Using py3status, you can take control of your i3bar easily by:
 
-- using one of the available modules shipped with py3status
-- grouping multiple modules and automatically or manually cycle their display
-- writing your own modules and have their output displayed on your bar
-- handling click events on your i3bar and play with them in no time
+- using one of the [available modules](modules.md) shipped with py3status
+- [grouping multiple modules](configuration.md#grouping-modules) and
+  cycling their display automatically or manually
+- [writing your own modules](writing-modules.md) and having their output
+  displayed on your bar
+- [handling click events](configuration.md#click-events) on your i3bar
 - seeing your clock tick every second whatever your i3status interval
 
 No extra configuration file needed, just install & enjoy!
 
-## About
+## Why py3status
 
-You will love py3status if you're using [i3wm](https://i3wm.org) (or
-[sway](https://swaywm.org)) and are frustrated by the i3status
+You will love py3status if you're using [i3wm](https://i3wm.org) or
+[sway](https://swaywm.org) and are frustrated by the i3status
 limitations on your i3bar such as:
 
 - you cannot hack into it easily
 - you want more than the built-in modules and their limited configuration
-- you cannot pipe the result of one of more scripts or commands in your bar easily
+- you cannot pipe the result of one or more scripts or commands in your
+  bar easily
 
 ## Philosophy
 
-- no added configuration file, use the standard i3status.conf
-- rely on i3status' strengths and its existing configuration as much as possible
-- be extensible, it must be easy for users to add their own
-  stuff/output by writing a simple python class which will be loaded
-  and executed dynamically - easily allow interactivity with the i3bar
-- add some built-in enhancement/transformation of basic i3status modules output
-- support Python 3
+- use the standard `i3status.conf`
+- rely on i3status' strengths and its existing configuration as much as
+  possible
+- be extensible: adding your own output must be as easy as writing a
+  simple Python class, which is loaded and run dynamically
+- make it easy to interact with the i3bar
+- add some built-in enhancement/transformation of basic i3status modules
+  output
 
-We apply the zen to improve this project and encourage everyone to read it!
+We apply the [Zen of py3status](contributing.md#zen-of-py3status) to improve this project and encourage everyone to read it!
 
 ## Need help?
 
-Get help, share ideas or feedback, join community, report bugs, or
-others, see:
+Ask for help, report bugs, or share ideas and feedback:
 
 ### GitHub
 
-- [Issues](https://github.com/ultrabug/py3status/issues) /
+- [Issues](https://github.com/ultrabug/py3status/issues)
 - [Pull requests](https://github.com/ultrabug/py3status/pulls)
 
-### Live IRC Chat
+### Live IRC chat
 
-Join us on \#py3status at [oftc.net](https://www.oftc.net)
+Join us in `#py3status` on [OFTC](https://www.oftc.net), in your
+browser with [OFTC webchat](https://webchat.oftc.net/?channels=py3status),
+or with an IRC client:
+```text
+/connect irc.oftc.net
+/join #py3status
+```

@@ -15,7 +15,7 @@ Format placeholders:
     {matrix} falling characters
 
 Examples:
-```
+```py3status
 # show a wider matrix in amber
 cmatrix {
     color = "orange"
