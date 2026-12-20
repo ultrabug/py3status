@@ -14,12 +14,11 @@ Configuration parameters:
         (default "{display_name} is offline.")
     format_tag: Tag formatting
         (default "{name}")
+    format_tag_separator: show separator if more than one (default " ")
     locales: List of locales to try for tag translations, eg. ["cs-cz", "en-uk", "en-us"]. If none is specified, auto-detect from environment, with a fallback to "en-us".
         (default [])
     stream_name: name of streamer(twitch.tv/<stream_name>)
         (default None)
-    tag_delimiter: string to write between tags
-        (default " ")
     trace: enable trace level debugging
         (default False)
 
@@ -102,14 +101,21 @@ class Py3status:
     format = "{display_name} is live!"
     format_offline = "{display_name} is offline."
     format_tag = "{name}"
+    format_tag_separator = " "
     locales = []
     stream_name = None
-    tag_delimiter = " "
     trace = False
 
     class Meta:
         deprecated = {
             "remove": [{"param": "format_invalid", "msg": "obsolete"}],
+            "rename": [
+                {
+                    "param": "tag_delimiter",
+                    "new": "format_tag_separator",
+                    "msg": "obsolete parameter, use format_tag_separator",
+                }
+            ],
             "rename_placeholder": [
                 {
                     "placeholder": "stream_name",
@@ -294,7 +300,7 @@ class Py3status:
 
         twitch_data = self.py3.flatten_dict(twitch_data, delimiter="_")
         twitch_data["tags"] = self.py3.safe_join(
-            self.tag_delimiter, self._get_tags(self.user["id"])
+            self.format_tag_separator, self._get_tags(self.user["id"])
         )
 
         self._trace("fields available: {}".format(list(twitch_data.keys())))
@@ -324,7 +330,7 @@ if __name__ == "__main__":
         "stream_name": "xisumavoid",
         "format": "{display_name} is playing {stream_game_name} for {stream_runtime} with title '{stream_title}'\n\tlanguage: {stream_language}\n\tviewers: {stream_viewer_count}\n\ttags:\n{tags}",
         "format_tag": "\t\t{name} -> {desc}",
-        "tag_delimiter": "\n",
+        "format_tag_separator": "\n",
         "locales": "invalid",
         "trace": True,
     }
