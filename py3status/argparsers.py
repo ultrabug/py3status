@@ -1,21 +1,79 @@
 import argparse
 import os
+import sys
 from pathlib import Path
 from platform import python_version
 from shutil import which
 
+from py3status.constants import CACHE_TIMEOUT_DEFAULT
 from py3status.version import version
 
+# Symbolic search-order templates - single source of truth for both the
+# real defaults (resolved via _resolve_path_template()) and the docs
+# (main.py's config_search_paths()/module_search_paths() macros).
+CONFIG_FILE_TEMPLATES = [
+    "$XDG_CONFIG_HOME/py3status/config",
+    "$XDG_CONFIG_HOME/i3status/config",
+    "$XDG_CONFIG_HOME/i3/i3status.conf",
+    "~/.i3status.conf",
+    "~/.i3/i3status.conf",
+    "$XDG_CONFIG_DIRS/i3status/config",
+    "/etc/i3status.conf",
+]
 
-def parse_cli_args():
+MODULE_SEARCH_PATH_TEMPLATES = [
+    "$XDG_CONFIG_HOME/py3status/modules",
+    "$XDG_CONFIG_HOME/i3status/py3status",
+    "$XDG_CONFIG_HOME/i3/py3status",
+    "~/.i3/py3status",
+]
+
+
+def _use_color():
     """
-    Parse the command line arguments
+    Whether to color our own output: honors NO_COLOR and FORCE_COLOR, as
+    Python 3.14's argparse does for help, and otherwise only on a terminal
+    - never escape codes in logs when run from an i3 binding or a script.
     """
-    # get config paths
+    if os.environ.get("NO_COLOR"):
+        return False
+    if os.environ.get("FORCE_COLOR"):
+        return True
+    return sys.stdout.isatty()
+
+
+class Parser(argparse.ArgumentParser):
+    """py3status's and py3-cmd's parser: on an error, print it (red on a
+    terminal) and the full help."""
+
+    def error(self, message):
+        red, reset = ("\x1b[1;31m", "\x1b[0m") if _use_color() else ("", "")
+        print(f"{red}error: {reset}{message}")
+        self.print_help()
+        self.exit(1)
+
+
+def _resolve_path_template(template):
     home_path = Path.home()
     xdg_home_path = Path(os.environ.get("XDG_CONFIG_HOME", home_path / ".config"))
     xdg_dirs_path = Path(os.environ.get("XDG_CONFIG_DIRS", "/etc/xdg"))
+    if template.startswith("$XDG_CONFIG_HOME/"):
+        return xdg_home_path / template.removeprefix("$XDG_CONFIG_HOME/")
+    if template.startswith("$XDG_CONFIG_DIRS/"):
+        return xdg_dirs_path / template.removeprefix("$XDG_CONFIG_DIRS/")
+    if template.startswith("~/"):
+        return home_path / template.removeprefix("~/")
+    return Path(template)
 
+
+def build_parser():
+    """
+    Build the command line argument parser, without parsing anything.
+
+    Split out from parse_cli_args() so docs can reuse the real flag
+    definitions (eg for a rendered --help) without needing sys.argv or
+    triggering the post-parse steps below.
+    """
     # get window manager
     sock = os.environ.get('SWAYSOCK')
     if sock and Path(sock).is_socket():
@@ -26,13 +84,7 @@ def parse_cli_args():
     # i3status config file default detection
     # respect i3status' file detection order wrt issue #43
     i3status_config_file_candidates = [
-        xdg_home_path / "py3status/config",
-        xdg_home_path / "i3status/config",
-        xdg_home_path / "i3/i3status.conf",  # custom
-        home_path / ".i3status.conf",
-        home_path / ".i3/i3status.conf",  # custom
-        xdg_dirs_path / "i3status/config",
-        Path("/etc/i3status.conf"),
+        _resolve_path_template(template) for template in CONFIG_FILE_TEMPLATES
     ]
     for path in i3status_config_file_candidates:
         if path.exists():
@@ -42,27 +94,11 @@ def parse_cli_args():
         # if files does not exists, defaults to ~/.i3/i3status.conf
         i3status_config_file_default = i3status_config_file_candidates[3]
 
-    class Parser(argparse.ArgumentParser):
-        # print usages and exit on errors
-        def error(self, message):
-            print(f"\x1b[1;31merror: \x1b[0m{message}")
-            self.print_help()
-            self.exit(1)
-
-        # hide choices on errors
-        def _check_value(self, action, value):
-            if action.choices is not None and value not in action.choices:
-                raise argparse.ArgumentError(action, f"invalid choice: '{value}'")
-
-    class HelpFormatter(argparse.ArgumentDefaultsHelpFormatter):
-        def _format_action_invocation(self, action):
-            metavar = self._format_args(action, action.dest.upper())
-            return "{} {}".format(", ".join(action.option_strings), metavar)
-
     # command line options
     parser = Parser(
+        prog="py3status",
         description="The agile, python-powered, i3status wrapper",
-        formatter_class=HelpFormatter,
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     parser.add_argument(
         "-b",
@@ -116,7 +152,7 @@ def parse_cli_args():
         "-t",
         "--timeout",
         action="store",
-        default=60,
+        default=CACHE_TIMEOUT_DEFAULT,
         dest="cache_timeout",
         help="default module cache timeout in seconds",
         metavar="INT",
@@ -156,6 +192,15 @@ def parse_cli_args():
         help="specify window manager i3 or sway",
     )
 
+    return parser
+
+
+def parse_cli_args():
+    """
+    Parse the command line arguments
+    """
+    parser = build_parser()
+
     # parse options, command, etc
     options = parser.parse_args()
 
@@ -177,10 +222,7 @@ def parse_cli_args():
     # make include path to search for user modules if None
     if not options.include_paths:
         options.include_paths = [
-            xdg_home_path / "py3status/modules",
-            xdg_home_path / "i3status/py3status",
-            xdg_home_path / "i3/py3status",
-            home_path / ".i3/py3status",
+            _resolve_path_template(template) for template in MODULE_SEARCH_PATH_TEMPLATES
         ]
 
     include_paths = []
