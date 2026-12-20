@@ -347,7 +347,9 @@ def create_module_docs(config):
             screenshots_data[module] = []
         screenshots_data[module].append(sample)
 
-    out = ["# Available modules"]
+    # no macros here, and a docstring's "{%" (eg ddate's "%{%a, %b %d%}") would
+    # otherwise be read as a Jinja tag
+    out = ["---\nrender_macros: false\n---\n\n# Available modules"]
     # details
     for module in sorted(data):
         out.append(
