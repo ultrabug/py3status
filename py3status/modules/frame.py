@@ -21,8 +21,6 @@ Format placeholders:
     {button} If used a button will be used that can be clicked to hide/show
         the contents of the frame.
     {output} The output of the modules in the frame
-    {output_xxx} The output of the module xxx (even if the button is currently
-        toggled off).
 
 Examples:
 ```
@@ -55,17 +53,6 @@ group {
         battery_level {}
     }
     time {}
-}
-
-# Define a group where the button is colored only if sub module has some output
-frame ipv6 {
-    format = "[\\?if=output_ipv6 {output}{button}|\\?color=#bad {output}{button}]"
-    open = false
-
-    ipv6 {
-        format_up = "%ip"
-        format_down = ""
-    }
 }
 ```
 
@@ -116,13 +103,9 @@ class Py3status:
             return {"full_text": "", "cached_until": self.py3.CACHE_FOREVER}
 
         # get the child modules output.
-        composites = {}
         new_output = []
         for item in self.items:
-            output = self.py3.get_output(item)
-            for block in output:
-                composites["output_" + block["name"]] = block["full_text"]
-            new_output.append(output)
+            new_output.append(self.py3.get_output(item))
         output = self.py3.safe_join(self.format_separator, new_output)
         if self.open:
             urgent = False
@@ -139,14 +122,14 @@ class Py3status:
         else:
             button = None
 
-        composites.update(
-            {
-                "output": self.py3.composite_create(output if self.open else []),
-                "button": self.py3.composite_create(button),
-            }
-        )
-        output = self.py3.safe_format(self.format, composites)
-        response = {"cached_until": self.py3.CACHE_FOREVER, "full_text": output}
+        composites = {
+            "output": self.py3.composite_create(output if self.open else []),
+            "button": self.py3.composite_create(button),
+        }
+        response = {
+            "cached_until": self.py3.CACHE_FOREVER,
+            "full_text": self.py3.safe_format(self.format, composites),
+        }
 
         if urgent:
             response["urgent"] = urgent
