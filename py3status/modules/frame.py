@@ -133,50 +133,36 @@ class Py3status:
         if not self.items:
             return {"full_text": "", "cached_until": self.py3.CACHE_FOREVER}
 
-        # get the child modules output.
-        new_output = []
-        for item in self.items:
-            name, _, instance = item.partition(" ")
-            output = self.py3.composite_create(self.py3.get_output(item))
-            module = {"name": name, "instance": instance, "output": output}
-            new_output.append(self.py3.safe_format(self.format_module, module))
-        output = self.py3.safe_join(self.format_module_separator, new_output)
+        output = []
         if self.open:
-            urgent = False
-        else:
-            urgent = self.urgent
+            new_output = []
+            for item in self.items:
+                name, _, instance = item.partition(" ")
+                output = self.py3.composite_create(self.py3.get_output(item))
+                module = {"name": name, "instance": instance, "output": output}
+                new_output.append(self.py3.safe_format(self.format_module, module))
+            output = self.py3.safe_join(self.format_module_separator, new_output)
 
+        button = None
         if self.py3.format_contains(self.format, "button"):
-            if self.open:
-                format_control = self.format_button_open
-            else:
-                format_control = self.format_button_closed
-
-            button = {"full_text": format_control, "index": "button"}
-        else:
-            button = None
+            text = self.format_button_open if self.open else self.format_button_closed
+            button = {"full_text": text, "index": "button"}
 
         composites = {
-            "output": self.py3.composite_create(output if self.open else []),
+            "output": self.py3.composite_create(output),
             "button": self.py3.composite_create(button),
         }
         response = {
             "cached_until": self.py3.CACHE_FOREVER,
             "full_text": self.py3.safe_format(self.format, composites),
         }
-
-        if urgent:
-            response["urgent"] = urgent
-
+        if self.urgent and not self.open:
+            response["urgent"] = True
         return response
 
     def on_click(self, event):
-        """
-        Switch the displayed module or pass the event on to the active module
-        """
-        if event["button"] == self.button_toggle:
-            # we only toggle if button was used
-            if event.get("index") == "button" and self.py3.is_my_event(event):
+        if event["button"] == self.button_toggle and event["index"] == "button":
+            if self.py3.is_my_event(event):
                 self.urgent = False
                 self.open = not self.open
 
