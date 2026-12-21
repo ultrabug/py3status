@@ -168,10 +168,9 @@ def parse_cli_args():
         parser.exit()
 
     # get wm
-    options.wm_name = options.wm
     options.wm = {
-        "i3": {"msg": "i3-msg", "nag": "i3-nagbar"},
-        "sway": {"msg": "swaymsg", "nag": "swaynag"},
+        "i3": {"name": "i3", "msg": "i3-msg", "nag": "i3-nagbar"},
+        "sway": {"name": "sway", "msg": "swaymsg", "nag": "swaynag"},
     }[options.wm]
 
     # make include path to search for user modules if None

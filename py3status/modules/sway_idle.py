@@ -32,13 +32,14 @@ class Py3status:
     cache_timeout = 1
     format = "Inhibit Idle: {inhibit_idle}"
 
+    def post_config_hook(self):
+        self.get_tree = self.py3.get_config("wm.msg") + " -t get_tree"
+
     def sway_idle(self):
-        sway_tree = self.py3.command_output(self.py3.get_wm_msg() + " -t get_tree")
+        sway_tree = self.py3.command_output(self.get_tree)
         inhibit_idle = '"inhibit_idle": true' in sway_tree
         return {
-            "full_text": self.py3.safe_format(
-                self.format, param_dict={"inhibit_idle": inhibit_idle}
-            ),
+            "full_text": self.py3.safe_format(self.format, {"inhibit_idle": inhibit_idle}),
             "cached_until": self.py3.time_in(self.cache_timeout),
         }
 
