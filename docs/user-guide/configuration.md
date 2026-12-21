@@ -685,7 +685,7 @@ Frames can also have a toggle button to hide/show the content
 
 frame time {
     format = '{output}{button}'
-    format_separator = ' '  # have space instead of usual i3bar separator
+    format_module_separator = ' '
 
     tztime la {
         format = "LA %H:%M"
