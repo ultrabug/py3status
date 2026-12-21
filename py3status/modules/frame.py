@@ -13,14 +13,21 @@ Configuration parameters:
     format: Display format to use (default '{output}')
     format_button_closed: Format for the button when frame open (default '+')
     format_button_open: Format for the button when frame closed (default '-')
-    format_separator: show separator if more than one (default True)
+    format_module: display format for each module (default '{output}')
+    format_module_separator: show separator if more than one (default True)
     open: If button then the frame can be set to be open or close
         (default True)
 
 Format placeholders:
     {button} If used a button will be used that can be clicked to hide/show
         the contents of the frame.
-    {output} The output of the modules in the frame
+    {output} The output of the modules in the frame, each formatted with
+        format_module
+
+format_module placeholders:
+    {name} The module name, eg tztime
+    {instance} The module instance, eg la
+    {output} The output of the module
 
 Examples:
 ```
@@ -28,7 +35,7 @@ Examples:
 # We also have a button to hide/show the content
 frame time {
     format = '{output}{button}'
-    format_separator = ' '  # have space instead of usual i3bar separator
+    format_module_separator = ' '  # have space instead of usual i3bar separator
 
     tztime la {
         format = "LA %H:%M"
@@ -41,6 +48,20 @@ frame time {
     tztime du {
         format = "DU %H:%M"
         timezone = "Asia/Dubai"
+    }
+}
+
+# Label each module with its instance
+frame time {
+    format_module = '[\\?color=darkgray {instance} ]{output}'
+
+    tztime la {
+        format = "%H:%M"
+        timezone = "America/Los_Angeles"
+    }
+    tztime ny {
+        format = "%H:%M"
+        timezone = "America/New_York"
     }
 }
 
@@ -80,16 +101,26 @@ class Py3status:
     format = "{output}"
     format_button_closed = "+"
     format_button_open = "-"
-    format_separator = True
+    format_module = "{output}"
+    format_module_separator = True
     open = True
 
     class Meta:
         container = True
+        deprecated = {
+            "rename": [
+                {
+                    "param": "format_separator",
+                    "new": "format_module_separator",
+                    "msg": "obsolete parameter use `format_module_separator`",
+                }
+            ]
+        }
 
     def post_config_hook(self):
         # migrate separator config
-        if self.format_separator is None:
-            self.format_separator = True
+        if self.format_module_separator is None:
+            self.format_module_separator = True
         self.urgent = False
         if not self.py3.format_contains(self.format, "button"):
             self.open = True
@@ -105,8 +136,11 @@ class Py3status:
         # get the child modules output.
         new_output = []
         for item in self.items:
-            new_output.append(self.py3.get_output(item))
-        output = self.py3.safe_join(self.format_separator, new_output)
+            name, _, instance = item.partition(" ")
+            output = self.py3.composite_create(self.py3.get_output(item))
+            module = {"name": name, "instance": instance, "output": output}
+            new_output.append(self.py3.safe_format(self.format_module, module))
+        output = self.py3.safe_join(self.format_module_separator, new_output)
         if self.open:
             urgent = False
         else:
