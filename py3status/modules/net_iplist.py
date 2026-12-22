@@ -12,16 +12,14 @@ Configuration parameters:
         (default 'Network: {format_iface}')
     format_iface: format string for the list of IPs of each interface.
         (default '{iface}:[ {ip4}][ {ip6}]')
+    format_iface_separator: show separator if more than one (default ' ')
+    format_ip_separator: show separator if more than one (default ',')
     format_no_ip: string to show if there are no IPs to display.
         (default 'no connection')
     iface_blacklist: list of interfaces to ignore. Accepts shell-style wildcards.
         (default ['lo'])
-    iface_sep: string to write between interfaces.
-        (default ' ')
     ip_blacklist: list of IPs to ignore. Accepts shell-style wildcards.
         (default [])
-    ip_sep: string to write between IP addresses.
-        (default ',')
     remove_empty: do not show interfaces with no IP.
         (default True)
 
@@ -66,12 +64,28 @@ class Py3status:
     cache_timeout = 30
     format = "Network: {format_iface}"
     format_iface = "{iface}:[ {ip4}][ {ip6}]"
+    format_iface_separator = " "
+    format_ip_separator = ","
     format_no_ip = "no connection"
     iface_blacklist = ["lo"]
-    iface_sep = " "
     ip_blacklist = []
-    ip_sep = ","
     remove_empty = True
+
+    class Meta:
+        deprecated = {
+            "rename": [
+                {
+                    "param": "iface_sep",
+                    "new": "format_iface_separator",
+                    "msg": "obsolete parameter, use format_iface_separator",
+                },
+                {
+                    "param": "ip_sep",
+                    "new": "format_ip_separator",
+                    "msg": "obsolete parameter, use format_ip_separator",
+                },
+            ],
+        }
 
     def post_config_hook(self):
         self.iface_re = re.compile(r"\d+: (?P<iface>[\w\-@]+):")
@@ -136,21 +150,21 @@ class Py3status:
                     self.format_iface,
                     {
                         "iface": iface,
-                        "ip4": self.ip_sep.join(ip4_list),
-                        "ip6": self.ip_sep.join(ip6_list),
+                        "ip4": self.py3.safe_join(self.format_ip_separator, ip4_list),
+                        "ip6": self.py3.safe_join(self.format_ip_separator, ip6_list),
                     },
                 )
             )
         if not connection:
             response["full_text"] = self.py3.safe_format(
                 self.format_no_ip,
-                {"format_iface": self.py3.composite_join(self.iface_sep, iface_list)},
+                {"format_iface": self.py3.safe_join(self.format_iface_separator, iface_list)},
             )
             response["color"] = self.py3.COLOR_BAD
         else:
             response["full_text"] = self.py3.safe_format(
                 self.format,
-                {"format_iface": self.py3.composite_join(self.iface_sep, iface_list)},
+                {"format_iface": self.py3.safe_join(self.format_iface_separator, iface_list)},
             )
             response["color"] = self.py3.COLOR_GOOD
 
