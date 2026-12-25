@@ -122,6 +122,10 @@ class Gradients:
         for thres_a, thres_b in zip(thresholds, thresholds[1:]):
             color_list = [thres_a[1], thres_b[1]]
             num_colors = int((thres_b[0] - thres_a[0]) * steps_size)
+            if None in color_list:
+                # no color can't be blended, keep each color to its own range
+                colors.extend([thres_a[1]] * num_colors + [thres_b[1]])
+                continue
             colors.extend(self.generate_gradient(color_list, num_colors))
         # cache gradient
         self._gradients_cache[key] = colors
