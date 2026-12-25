@@ -13,7 +13,8 @@ Configuration parameters:
     format: Display format to use (default '{output}')
     format_button_closed: Format for the button when frame open (default '+')
     format_button_open: Format for the button when frame closed (default '-')
-    format_separator: show separator if more than one (default True)
+    format_separator: show separators between items;
+        booleans control native separators (default True)
     open: If button then the frame can be set to be open or close
         (default True)
 

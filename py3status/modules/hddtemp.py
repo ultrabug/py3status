@@ -10,7 +10,8 @@ Configuration parameters:
     format: display format for this module (default '{format_hdd}')
     format_hdd: display format for hard drives
         (default '{name} [\?color=temperature {temperature}°{unit}]')
-    format_hdd_separator: show separator if more than one (default ' ')
+    format_hdd_separator: show separators between items;
+        booleans control native separators (default ' ')
     thresholds: specify color thresholds to use
         *(default [(19, 'skyblue'), (24, 'deepskyblue'), (25, 'lime'),
         (41, 'yellow'), (46, 'orange'), (51, 'red'), (56, 'tomato')])*

@@ -13,7 +13,8 @@ Configuration parameters:
     format_coin: display format for coins
         *(default '{name} ${usd_price:.2f} '
         '[\?color=usd_percent_change_24h {usd_percent_change_24h:.1f}%]')*
-    format_coin_separator: show separator if more than one (default ' ')
+    format_coin_separator: show separators between items;
+        booleans control native separators (default ' ')
     markets: specify a list of markets (default ['btc', 'eth'])
     thresholds: specify color thresholds to use
         (default [(-100, 'bad'), (0, 'good')])

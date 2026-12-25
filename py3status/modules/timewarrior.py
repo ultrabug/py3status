@@ -15,10 +15,12 @@ Configuration parameters:
     format_duration: display format for time duration
         (default '\?not_zero [{days}d ][{hours}:]{minutes}:{seconds}')
     format_tag: display format for tags (default '\?color=state_tag {name}')
-    format_tag_separator: show separator if more than one (default ' ')
+    format_tag_separator: show separators between items;
+        booleans control native separators (default ' ')
     format_time: display format for tracked times
         (default '[\?color=state_time [{format_tag} ]{format_duration}]')
-    format_time_separator: show separator if more than one (default ' ')
+    format_time_separator: show separators between items;
+        booleans control native separators (default ' ')
     thresholds: specify color thresholds to use
         *(default {'state_tag': [(0, 'darkgray'), (1, 'darkgray')],
         'state_time': [(0, 'darkgray'), (1, 'degraded')]})*

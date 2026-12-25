@@ -9,7 +9,8 @@ Configuration parameters:
     format: display format for this module (default '{format_input}')
     format_input: display format for inputs
         (default '[{alias}][\?soft  ][\?color=s {s}[ {v}]]')
-    format_input_separator: show separator if more than one (default ' ')
+    format_input_separator: show separators between items;
+        booleans control native separators (default ' ')
     inputs: specify a list of inputs to use in swaymsg (default [])
     switcher: specify xkb-switch, xkblayout-state, xkbgroup,
         or swaymsg to use, otherwise auto (default None)
