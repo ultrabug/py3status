@@ -6,7 +6,8 @@ Configuration parameters:
     format: display format for this module
         (default '\\?color=path [\\?if=path ●|■]')
     format_path: format for paths (default '{basename}')
-    format_path_separator: show separator if more than one (default ' ')
+    format_path_separator: show separators between items;
+        booleans control native separators (default ' ')
     paths: specify a string or a list of paths to check (default None)
     thresholds: specify color thresholds to use
         (default [(0, 'bad'), (1, 'good')])

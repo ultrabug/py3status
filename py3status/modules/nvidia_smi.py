@@ -10,7 +10,8 @@ Configuration parameters:
     format_gpu: display format for NVIDIA GPUs
         *(default '{gpu_name} [\?color=temperature.gpu {temperature.gpu}°C] '
         '[\?color=memory.used_percent {memory.used_percent}%]')*
-    format_gpu_separator: show separator if more than one (default ' ')
+    format_gpu_separator: show separators between items;
+        booleans control native separators (default ' ')
     memory_unit: specify memory unit, eg 'KiB', 'MiB', 'GiB', otherwise auto
         (default None)
     thresholds: specify color thresholds to use

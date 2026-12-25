@@ -4,10 +4,12 @@ Display bluetooth status.
 Configuration parameters:
     format: display format for this module (default "{format_adapter}")
     format_adapter: display format for adapters (default "{format_device}")
-    format_adapter_separator: show separator if more than one (default " ")
+    format_adapter_separator: show separators between items;
+        booleans control native separators (default " ")
     format_device: display format for devices
         (default "\?if=connected&color=connected {alias}")
-    format_device_separator: show separator if more than one (default " ")
+    format_device_separator: show separators between items;
+        booleans control native separators (default " ")
     thresholds: specify color thresholds to use
         (default [(False, "bad"), (True, "good")])
 

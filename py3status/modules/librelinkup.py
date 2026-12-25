@@ -12,7 +12,8 @@ Configuration parameters:
     format_patient: display format for LibreLinkUp-connected patients
         *(default '{first_name} [\?color=mg_dl {mg_dl} mg/dL {trend_arrow}]'
         ' [\?color=darkgrey {timestamp}]')*
-    format_patient_separator: show separator if more than one (default ' ')
+    format_patient_separator: show separators between items;
+        booleans control native separators (default ' ')
     password: specify password for the LibreLinkUp account (default None)
     thresholds: specify color thresholds to use
         *(default {

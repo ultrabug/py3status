@@ -10,7 +10,8 @@ Configuration parameters:
         (default '\[Reject\]')
     format_device: display format for USB devices
         (default '{format_button_reject} [{name}|{usb_id}] {format_button_allow}')
-    format_device_separator: show separator if more than one (default ' ')
+    format_device_separator: show separators between items;
+        booleans control native separators (default ' ')
 
 Format placeholders:
     {device}                  number of USB devices

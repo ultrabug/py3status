@@ -43,7 +43,8 @@ Configuration parameters:
         with 'button_toggle' based on the value of 'is_toggled'.
         *(default '[\\?color=event {summary}][\\?if=is_toggled  ({start_time}'
         ' - {end_time}, {start_date})|[ ({location})][ {format_timer}]]')*
-    format_event_separator: show separator if more than one (default ' \\| ')
+    format_event_separator: show separators between items;
+        booleans control native separators (default ' \\| ')
     format_notification: The format for event warning notifications.
         (default '{summary} {start_time} - {end_time}')
     format_time: The format for time-related placeholders except `{format_timer}`.

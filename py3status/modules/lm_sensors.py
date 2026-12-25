@@ -6,10 +6,12 @@ Configuration parameters:
     chips: specify a list of chips to use (default [])
     format: display format for this module (default '{format_chip}')
     format_chip: display format for chips (default '{name} {format_sensor}')
-    format_chip_separator: show separator if more than one (default ' ')
+    format_chip_separator: show separators between items;
+        booleans control native separators (default ' ')
     format_sensor: display format for sensors
         (default '[\?color=darkgray {name}] [\?color=auto.input&show {input}]')
-    format_sensor_separator: show separator if more than one (default ' ')
+    format_sensor_separator: show separators between items;
+        booleans control native separators (default ' ')
     sensors: specify a list of sensors to use (default [])
     thresholds: specify color thresholds to use (default {'auto.input': True})
 

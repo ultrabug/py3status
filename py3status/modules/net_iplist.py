@@ -12,8 +12,10 @@ Configuration parameters:
         (default 'Network: {format_iface}')
     format_iface: format string for the list of IPs of each interface.
         (default '{iface}:[ {ip4}][ {ip6}]')
-    format_iface_separator: show separator if more than one (default ' ')
-    format_ip_separator: show separator if more than one (default ',')
+    format_iface_separator: show separators between items;
+        booleans control native separators (default ' ')
+    format_ip_separator: show separators between items;
+        booleans control native separators (default ',')
     format_no_ip: string to show if there are no IPs to display.
         (default 'no connection')
     iface_blacklist: list of interfaces to ignore. Accepts shell-style wildcards.

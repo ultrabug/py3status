@@ -13,7 +13,8 @@ Configuration parameters:
         '{mem_total_unit} ({mem_used_percent}%)]')*
     format_cpu: display format for CPUs
         (default '\?color=used_percent {used_percent}%')
-    format_cpu_separator: show separator if more than one (default ' ')
+    format_cpu_separator: show separators between items;
+        booleans control native separators (default ' ')
     mem_unit: the unit of memory to use in report, case insensitive.
         ['dynamic', 'KiB', 'MiB', 'GiB'] (default 'GiB')
     swap_unit: the unit of swap to use in report, case insensitive.
