@@ -14,7 +14,8 @@ Configuration parameters:
         (default "{display_name} is offline.")
     format_tag: Tag formatting
         (default "{name}")
-    format_tag_separator: show separator if more than one (default " ")
+    format_tag_separator: show separators between items;
+        booleans control native separators (default " ")
     locales: List of locales to try for tag translations, eg. ["cs-cz", "en-uk", "en-us"]. If none is specified, auto-detect from environment, with a fallback to "en-us".
         (default [])
     stream_name: name of streamer(twitch.tv/<stream_name>)

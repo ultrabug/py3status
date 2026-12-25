@@ -12,7 +12,8 @@ Configuration parameters:
     format: Format of the output.
         (default 'VPN: {format_vpn}|VPN: no')
     format_vpn: display format for vpns (default '{name}')
-    format_vpn_separator: show separator if more than one VPN (default ', ')
+    format_vpn_separator: show separators between items;
+        booleans control native separators (default ', ')
     pidfile: Same as i3status pidfile, checked when check_pid is True.
         (default '/sys/class/net/vpn0/dev_id')
 

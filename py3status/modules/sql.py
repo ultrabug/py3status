@@ -6,7 +6,8 @@ Configuration parameters:
     database: specify database name to import (default None)
     format: display format for this module (default '{format_row}')
     format_row: display format for SQL rows (default '')
-    format_row_separator: show separator if more than one (default ' ')
+    format_row_separator: show separators between items;
+        booleans control native separators (default ' ')
     parameters: specify connection parameters to use (default None)
     query: specify command to query a database (default None)
     thresholds: specify color thresholds to use (default [])

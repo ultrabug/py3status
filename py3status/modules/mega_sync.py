@@ -5,7 +5,8 @@ Configuration parameters:
     cache_timeout: refresh interval for this module (default 10)
     format: display format for the module (default "MEGA {format_sync}|No MEGA")
     format_sync: display format for every sync (default "{syncstate}")
-    format_sync_separator: show separator if more than one sync (default " ")
+    format_sync_separator: show separators between items;
+        booleans control native separators (default " ")
 
 Format placeholders:
     {format_sync} Format for every sync returned by 'mega-sync' command.
