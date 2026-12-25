@@ -474,6 +474,7 @@ class BlockConfig:
     max_length = None
     min_length = 0
     not_zero = False
+    overflow = None
     show = False
     soft = False
 
@@ -495,6 +496,7 @@ class BlockConfig:
             self._if = Condition(_if)
         self._set_int(commands, "max_length")
         self._set_int(commands, "min_length")
+        self.overflow = commands.get("overflow", self.overflow)
         self.color = expand_color(commands.get("color"), passthrough=True, block=self.color)
 
         self.not_zero = "not_zero" in commands or self.not_zero
@@ -676,17 +678,30 @@ class Block:
 
         # process any min/max length commands
         max_length = self.commands.max_length
-        min_length = self.commands.min_length
-
-        if max_length or min_length:
+        if max_length:
+            overflow = self.commands.overflow
+            if overflow:
+                length = 0
+                for item in out:
+                    length += len(item["full_text"])
+                if length > max_length:
+                    max_length = max(0, max_length - len(overflow))
+                else:
+                    overflow = None
+            last = None
             for item in out:
-                if max_length is not None:
-                    item["full_text"] = item["full_text"][:max_length]
+                item["full_text"] = item["full_text"][:max_length]
+                if item["full_text"]:
                     max_length -= len(item["full_text"])
-                if min_length:
-                    min_length -= len(item["full_text"])
+                    last = item
+            if overflow:
+                (last or out[0])["full_text"] += overflow
+
+        min_length = self.commands.min_length
+        if min_length:
+            for item in out:
+                min_length -= len(item["full_text"])
             if min_length > 0:
                 out[0]["full_text"] = " " * min_length + out[0]["full_text"]
-                min_length = 0
 
         return valid, out
