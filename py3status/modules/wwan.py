@@ -11,7 +11,7 @@ Configuration parameters:
     format_ipv4: display format for ipv4 network (default '[{address}]')
     format_ipv6: display format for ipv6 network (default '[{address}]')
     format_message: display format for SMS messages
-        (default '\?if=index<2 {number} [\?max_length=10 {text}...]')
+        (default '\?if=index<2 {number} [\?max_length=13&overflow=... {text}]')
     format_message_separator: show separator if more than one (default ' ')
     format_notification: specify notification to use (default None)
     format_stats: display format for statistics (default '{duration_hms}')
@@ -193,7 +193,7 @@ class Py3status:
     )
     format_ipv4 = "[{address}]"
     format_ipv6 = "[{address}]"
-    format_message = r"\?if=index<2 {number} [\?max_length=10 {text}...]"
+    format_message = r"\?if=index<2 {number} [\?max_length=13&overflow=... {text}]"
     format_message_separator = " "
     format_notification = None
     format_stats = "{duration_hms}"

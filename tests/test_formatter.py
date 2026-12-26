@@ -460,16 +460,6 @@ def test_65():
     run_formatter({"format": r"[\?if=no Hello[ {name}]]", "expected": ""})
 
 
-def test_66():
-    run_formatter(
-        {"format": r"[\?max_length=10 Hello {name} {number}]", "expected": "Hello Björ"}
-    )
-
-
-def test_67():
-    run_formatter(
-        {"format": r"\?max_length=9 Hello {name} {number}", "expected": "Hello Bjö"}
-    )
 
 
 def test_68():
@@ -694,29 +684,6 @@ def test_color_2():
     )
 
 
-def test_color_3():
-    run_formatter(
-        {
-            "format": r"[\?max_length=20&color=good Name [\?color=bad {name}] hello]",
-            "expected": [
-                {"full_text": "Name ", "color": "#00FF00"},
-                {"full_text": "Björk", "color": "#FF0000"},
-                {"full_text": " hello", "color": "#00FF00"},
-            ],
-        }
-    )
-
-
-def test_color_4():
-    run_formatter(
-        {
-            "format": r"[\?max_length=8&color=good Name [\?color=bad {name}] hello]",
-            "expected": [
-                {"full_text": "Name ", "color": "#00FF00"},
-                {"full_text": "Bjö", "color": "#FF0000"},
-            ],
-        }
-    )
 
 
 def test_color_5():
@@ -930,19 +897,62 @@ def test_attr_getter():
     )
 
 
-def test_min_length_1():
+
+
+
+
+
+
+def test_formatter_max_length_cuts_block():
+    run_formatter(
+        {"format": r"[\?max_length=10 Hello {name} {number}]", "expected": "Hello Björ"}
+    )
+
+
+def test_formatter_max_length_cuts_top_level():
+    run_formatter(
+        {"format": r"\?max_length=9 Hello {name} {number}", "expected": "Hello Bjö"}
+    )
+
+
+def test_formatter_max_length_keeps_colors_when_fits():
+    run_formatter(
+        {
+            "format": r"[\?max_length=20&color=good Name [\?color=bad {name}] hello]",
+            "expected": [
+                {"full_text": "Name ", "color": "#00FF00"},
+                {"full_text": "Björk", "color": "#FF0000"},
+                {"full_text": " hello", "color": "#00FF00"},
+            ],
+        }
+    )
+
+
+def test_formatter_max_length_cuts_across_colors():
+    run_formatter(
+        {
+            "format": r"[\?max_length=8&color=good Name [\?color=bad {name}] hello]",
+            "expected": [
+                {"full_text": "Name ", "color": "#00FF00"},
+                {"full_text": "Bjö", "color": "#FF0000"},
+            ],
+        }
+    )
+
+
+def test_formatter_min_length_pads_text():
     run_formatter({"format": r"\?min_length=9 Hello", "expected": "    Hello"})
 
 
-def test_min_length_2():
+def test_formatter_min_length_pads_shown_block():
     run_formatter({"format": r"[\?min_length=9&show Hello]", "expected": "    Hello"})
 
 
-def test_min_length_3():
+def test_formatter_min_length_pads_placeholder():
     run_formatter({"format": r"[\?min_length=9 [{name}]]", "expected": "    Björk"})
 
 
-def test_min_length_4():
+def test_formatter_min_length_pads_colored_part():
     run_formatter(
         {
             "format": r"[\?min_length=9 [\?color=good {name}]]",
@@ -951,7 +961,7 @@ def test_min_length_4():
     )
 
 
-def test_min_length_5():
+def test_formatter_min_length_pads_first_part():
     run_formatter(
         {
             "format": r"\?min_length=9 [\?color=bad {number}][\?color=good {name}]",
@@ -963,7 +973,7 @@ def test_min_length_5():
     )
 
 
-def test_min_length_6():
+def test_formatter_min_length_pads_first_part_in_block():
     run_formatter(
         {
             "format": r"[\?min_length=9 [\?color=bad {number}][\?color=good {name}]]",
@@ -971,6 +981,125 @@ def test_min_length_6():
                 {"full_text": "  42", "color": "#FF0000"},
                 {"full_text": "Björk", "color": "#00FF00"},
             ],
+        }
+    )
+
+
+def test_formatter_max_length_keeps_short_text():
+    run_formatter({"format": r"\?max_length=20 Hello", "expected": "Hello"})
+
+
+def test_formatter_max_length_zero_is_no_limit():
+    run_formatter({"format": r"\?max_length=0 Hello", "expected": "Hello"})
+
+
+def test_formatter_min_length_keeps_long_text():
+    run_formatter({"format": r"\?min_length=3 Hello", "expected": "Hello"})
+
+
+def test_formatter_overflow_marks_cut():
+    run_formatter(
+        {"format": r"\?max_length=8&overflow=... Hello {name}", "expected": "Hello..."}
+    )
+
+
+def test_formatter_overflow_skips_fitting_text():
+    run_formatter(
+        {
+            "format": r"\?max_length=11&overflow=... Hello {name}",
+            "expected": "Hello Björk",
+        }
+    )
+
+
+def test_formatter_overflow_custom_text():
+    run_formatter(
+        {"format": r"\?max_length=8&overflow=> Hello {name}", "expected": "Hello B>"}
+    )
+
+
+def test_formatter_overflow_unicode_text():
+    run_formatter(
+        {"format": r"\?max_length=8&overflow=… Hello {name}", "expected": "Hello B…"}
+    )
+
+
+def test_formatter_overflow_needs_max_length():
+    run_formatter({"format": r"\?overflow=... Hello {name}", "expected": "Hello Björk"})
+
+
+def test_formatter_overflow_zero_max_length_is_no_limit():
+    run_formatter(
+        {
+            "format": r"\?max_length=0&overflow=... Hello {name}",
+            "expected": "Hello Björk",
+        }
+    )
+
+
+def test_formatter_overflow_longer_than_max_length():
+    run_formatter({"format": r"\?max_length=2&overflow=... Hello", "expected": "..."})
+
+
+def test_formatter_overflow_takes_cut_part_color():
+    run_formatter(
+        {
+            "format": r"[\?max_length=8&overflow=…&color=good Name [\?color=bad {name}] hello]",
+            "expected": [
+                {"full_text": "Name ", "color": "#00FF00"},
+                {"full_text": "Bj…", "color": "#FF0000"},
+            ],
+        }
+    )
+
+
+def test_formatter_overflow_at_part_boundary():
+    run_formatter(
+        {
+            "format": r"[\?max_length=6&overflow=…&color=good Name [\?color=bad {name}] hello]",
+            "expected": [{"full_text": "Name …", "color": "#00FF00"}],
+        }
+    )
+
+
+def test_formatter_overflow_skips_invalid_section():
+    run_formatter(
+        {
+            "format": r"\?max_length=8&overflow=… {missing}|Hello {name}",
+            "expected": "Hello B…",
+        }
+    )
+
+
+def test_formatter_overflow_not_inherited():
+    run_formatter(
+        {
+            "format": r"[\?overflow=… [\?max_length=8 Hello {name}]]",
+            "expected": "Hello Bj",
+        }
+    )
+
+
+def test_formatter_min_max_length_pads_short_text():
+    run_formatter(
+        {"format": r"\?min_length=6&max_length=8&overflow=... Hi", "expected": "    Hi"}
+    )
+
+
+def test_formatter_min_max_length_fixed_width_short_text():
+    run_formatter(
+        {
+            "format": r"\?min_length=8&max_length=8&overflow=… {name}",
+            "expected": "   Björk",
+        }
+    )
+
+
+def test_formatter_min_max_length_fixed_width_long_text():
+    run_formatter(
+        {
+            "format": r"\?min_length=8&max_length=8&overflow=… Hello {name}",
+            "expected": "Hello B…",
         }
     )
 

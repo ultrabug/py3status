@@ -543,6 +543,12 @@ my_module {
       placeholder contains `play` and displays `PLAYING!` if not it
       will display `not playing`.
 
+- limit the length of a section with `\?max_length=<number>`. Add
+  `overflow=<text>` to show `<text>` when the section gets cut short,
+  eg `\?max_length=10&overflow=... {title}` shows `Some lo...` for
+  `Some long title` and `Short` for `Short`. The text counts toward
+  `max_length`.
+
 A format string using nearly all of the above options could look like
 this:
 

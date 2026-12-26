@@ -1,5 +1,8 @@
 from pprint import pformat
 
+import pytest
+
+from py3status.formatter import Formatter
 from py3status.py3 import Py3
 
 
@@ -40,6 +43,19 @@ def test_config_color_resolution(monkeypatch):
     assert not py3.is_color(disabled_color)
     assert Py3(MockModule({})).COLOR_HIDDEN == "hidden"
     assert Py3(MockModule({})).COLOR_NOTACOLOR is None
+
+
+def test_safe_format_raises_invalid_format(monkeypatch):
+    test_py3 = Py3()
+    test_py3._formatter = Formatter()
+    test_py3._py3status_module = None
+    reported = []
+    monkeypatch.setattr(test_py3, "_report_exception", reported.append)
+
+    with pytest.raises(Exception, match="Block not closed"):
+        test_py3.safe_format("[")
+
+    assert reported == ["Invalid format `[` (Block not closed)"]
 
 
 def test_format_units():
