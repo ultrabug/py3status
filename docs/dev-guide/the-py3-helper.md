@@ -97,6 +97,8 @@ The item may be a string, dict, list of dicts or a Composite.
 
 ### composite_join(separator, items)
 
+Deprecated, use `safe_join()` instead.
+
 Join a list of items with a separator.
 This is used in joining strings, responses and Composites.
 
@@ -433,6 +435,15 @@ as a parameter will return a value.
 
 max_width lets you to control the total max width of 'full_text' the
 module is allowed to output on the bar.
+
+### safe_join(separator, items)
+
+Join items using a format string, Composite, or native separators.
+
+String separators are processed by the formatter. Boolean separators
+control whether native separators are used between visible items.
+
+A Composite object will be returned.
 
 ### stop_sound()
 

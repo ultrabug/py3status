@@ -12,7 +12,8 @@ Configuration parameters:
     format_ipv6: display format for ipv6 network (default '[{address}]')
     format_message: display format for SMS messages
         (default '\?if=index<2 {number} [\?max_length=10 {text}...]')
-    format_message_separator: show separator if more than one (default ' ')
+    format_message_separator: show separators between items;
+        booleans control native separators (default ' ')
     format_notification: specify notification to use (default None)
     format_stats: display format for statistics (default '{duration_hms}')
     modem: specify a modem device to use, otherwise auto (default None)
@@ -448,8 +449,7 @@ class Py3status:
             except:  # noqa e722
                 break
 
-        format_message_separator = self.py3.safe_format(self.format_message_separator)
-        format_message = self.py3.composite_join(format_message_separator, new_message)
+        format_message = self.py3.safe_join(self.format_message_separator, new_message)
 
         return format_message
 

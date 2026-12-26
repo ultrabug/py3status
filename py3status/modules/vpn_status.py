@@ -12,7 +12,8 @@ Configuration parameters:
     format: Format of the output.
         (default 'VPN: {format_vpn}|VPN: no')
     format_vpn: display format for vpns (default '{name}')
-    format_vpn_separator: show separator if more than one VPN (default ', ')
+    format_vpn_separator: show separators between items;
+        booleans control native separators (default ', ')
     pidfile: Same as i3status pidfile, checked when check_pid is True.
         (default '/sys/class/net/vpn0/dev_id')
 
@@ -200,11 +201,10 @@ class Py3status:
         color = self.py3.COLOR_GOOD if vpns else self.py3.COLOR_BAD
 
         # Format and create the response dict
-        format_vpn_separator = self.py3.safe_format(self.format_vpn_separator)
-        format_vpns = self.py3.composite_join(format_vpn_separator, vpns)
-        full_text = self.py3.safe_format(self.format, {"format_vpn": format_vpns})
+        format_vpn = self.py3.safe_join(self.format_vpn_separator, vpns)
+
         response = {
-            "full_text": full_text,
+            "full_text": self.py3.safe_format(self.format, {"format_vpn": format_vpn}),
             "color": color,
             "cached_until": self.py3.CACHE_FOREVER,
         }

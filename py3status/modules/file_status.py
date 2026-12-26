@@ -6,7 +6,8 @@ Configuration parameters:
     format: display format for this module
         (default '\\?color=path [\\?if=path ●|■]')
     format_path: format for paths (default '{basename}')
-    format_path_separator: show separator if more than one (default ' ')
+    format_path_separator: show separators between items;
+        booleans control native separators (default ' ')
     paths: specify a string or a list of paths to check (default None)
     thresholds: specify color thresholds to use
         (default [(0, 'bad'), (1, 'good')])
@@ -123,8 +124,6 @@ class Py3status:
         # format paths
         if self.init["format_path"]:
             new_data = []
-            format_path_separator = self.py3.safe_format(self.format_path_separator)
-
             for pathname in paths:
                 path = {}
                 for key in self.init["format_path"]:
@@ -137,7 +136,7 @@ class Py3status:
                     path[key] = self.py3.safe_format(value)
                 new_data.append(self.py3.safe_format(self.format_path, path))
 
-            format_path = self.py3.composite_join(format_path_separator, new_data)
+            format_path = self.py3.safe_join(self.format_path_separator, new_data)
 
         for x in self.thresholds_init:
             if x in ["path", "paths"]:

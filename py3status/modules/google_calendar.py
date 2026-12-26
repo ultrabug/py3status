@@ -43,10 +43,10 @@ Configuration parameters:
         with 'button_toggle' based on the value of 'is_toggled'.
         *(default '[\\?color=event {summary}][\\?if=is_toggled  ({start_time}'
         ' - {end_time}, {start_date})|[ ({location})][ {format_timer}]]')*
+    format_event_separator: show separators between items;
+        booleans control native separators (default ' \\| ')
     format_notification: The format for event warning notifications.
         (default '{summary} {start_time} - {end_time}')
-    format_separator: The string used to separate individual events.
-        (default ' \\| ')
     format_time: The format for time-related placeholders except `{format_timer}`.
         May use any Python strftime directives for times.
         (default '%I:%M %p')
@@ -196,8 +196,8 @@ class Py3status:
         r"[\?color=event {summary}][\?if=is_toggled  ({start_time}"
         " - {end_time}, {start_date})|[ ({location})][ {format_timer}]]"
     )
+    format_event_separator = r" \| "
     format_notification = "{summary} {start_time} - {end_time}"
-    format_separator = r" \| "
     format_time = "%I:%M %p"
     format_timer = (
         r"\?color=time ([\?if=days {days}d ][\?if=hours {hours}h ]"
@@ -212,8 +212,19 @@ class Py3status:
     warn_threshold = 0
     warn_timeout = 300
 
+    class Meta:
+        deprecated = {
+            "rename": [
+                {
+                    "param": "format_separator",
+                    "new": "format_event_separator",
+                    "msg": "obsolete parameter, use format_event_separator",
+                }
+            ],
+        }
+
     def post_config_hook(self):
-        self.button_states = [False] * self.num_events
+        self.button_states = {}
         self.events = None
         self.no_update = False
 
@@ -386,7 +397,7 @@ class Py3status:
             "total_minutes": total_minutes,
         }
 
-    def _format_timedelta(self, index, time_delta, event_active):
+    def _format_timedelta(self, time_delta, event_active):
         """
         Formats the dict time_to containing days/hours/minutes until an
         event starts into a composite according to time_to_formatted.
@@ -417,18 +428,19 @@ class Py3status:
         Returns: A composite containing the individual response for each event.
         """
         responses = []
-        self.event_urls = []
+        self.event_urls = {}
 
-        for index, event in enumerate(self.events):
-            self.py3.threshold_get_color(index + 1, "event")
-            self.py3.threshold_get_color(index + 1, "time")
+        for index, event in enumerate(self.events, start=1):
+            event_id = f"id/{event['id']}"
+            self.py3.threshold_get_color(index, "event")
+            self.py3.threshold_get_color(index, "time")
 
             event_dict = {}
 
             event_dict["summary"] = event.get("summary")
             event_dict["location"] = event.get("location")
             event_dict["description"] = event.get("description")
-            self.event_urls.append(event.get(self.preferred_event_link, event.get("htmlLink")))
+            self.event_urls[event_id] = event.get(self.preferred_event_link, event.get("htmlLink"))
 
             if event["start"].get("date") is not None:
                 start_dt = self._gstr_to_date(event["start"].get("date"))
@@ -453,7 +465,7 @@ class Py3status:
             else:
                 event_active = False
 
-            event_dict["format_timer"] = self._format_timedelta(index, time_delta, event_active)
+            event_dict["format_timer"] = self._format_timedelta(time_delta, event_active)
 
             if self.warn_threshold > 0:
                 self._check_warn_threshold(time_delta, event_dict)
@@ -461,7 +473,7 @@ class Py3status:
             event_formatted = self.py3.safe_format(
                 self.format_event,
                 {
-                    "is_toggled": self.button_states[index],
+                    "is_toggled": self.button_states.get(event_id, False),
                     "summary": event_dict["summary"],
                     "location": event_dict["location"],
                     "description": event_dict["description"],
@@ -474,16 +486,14 @@ class Py3status:
                 },
             )
 
-            self.py3.composite_update(event_formatted, {"index": index})
+            self.py3.composite_update(event_formatted, {"index": event_id})
             responses.append(event_formatted)
 
             self.no_update = False
 
-        format_separator = self.py3.safe_format(self.format_separator)
-        self.py3.composite_update(format_separator, {"index": "sep"})
-        responses = self.py3.composite_join(format_separator, responses)
+        self.button_states = {k: v for k, v in self.button_states.items() if k in self.event_urls}
 
-        return {"events": responses}
+        return {"events": self.py3.safe_join(self.format_event_separator, responses)}
 
     def google_calendar(self):
         """
@@ -525,21 +535,22 @@ class Py3status:
             """
             self.no_update = True
             button = event["button"]
-            button_index = event["index"]
+            index = event["index"]
 
-            if button_index == "sep":
+            # real events are tagged "id/<event id>" (a string); an int
+            # here is the separator's own positional fallback, never real
+            if isinstance(index, int):
                 self.py3.prevent_refresh()
             elif button == self.button_refresh:
                 # wait before the next refresh
                 if time.monotonic() - self.last_update > 1:
                     self.no_update = False
             elif button == self.button_toggle:
-                self.button_states[button_index] = not self.button_states[button_index]
+                self.button_states[index] = not self.button_states.get(index, False)
             elif button == self.button_open:
-                if self.event_urls:
-                    self.py3.command_run(
-                        self.browser_invocation.format(self.event_urls[button_index])
-                    )
+                url = self.event_urls.get(index)
+                if url:
+                    self.py3.command_run(self.browser_invocation.format(url))
                 self.py3.prevent_refresh()
             else:
                 self.py3.prevent_refresh()

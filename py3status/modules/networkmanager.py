@@ -7,7 +7,8 @@ Configuration parameters:
     format: display format for this module (default '{format_device}')
     format_device: format for devices
         *(default "[\?if=general_connection {general_device}[\?soft  ][\?color=ap_signal {ap_ssid} {ap_bars} {ap_signal}%][\?soft  ][\?color=good {ip4_address1}]]")*
-    format_device_separator: show separator if more than one (default ' ')
+    format_device_separator: show separators between items;
+        booleans control native separators (default ' ')
     thresholds: specify color thresholds to use
         (default [(0, 'bad'), (30, 'degraded'), (65, 'good')])
 
@@ -167,8 +168,7 @@ class Py3status:
 
             new_device.append(self.py3.safe_format(self.format_device, device))
 
-        format_device_separator = self.py3.safe_format(self.format_device_separator)
-        format_device = self.py3.composite_join(format_device_separator, new_device)
+        format_device = self.py3.safe_join(self.format_device_separator, new_device)
 
         self.first_run = False
 

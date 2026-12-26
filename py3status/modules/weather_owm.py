@@ -61,8 +61,8 @@ Configuration parameters:
         for future weather. Notably, this does not include information about
         sunrise or sunset times.
         (default '{icon}')
-    format_forecast_separator: Separator between entries in the forecast
-        (default ' ')
+    format_forecast_separator: show separators between items;
+        booleans control native separators (default ' ')
     format_humidity: Formatting for humidity (percentage)
         Available placeholders:
             icon, humidity
@@ -826,8 +826,7 @@ class Py3status:
             forecasts.append(self.py3.safe_format(self.format_forecast, future))
 
         # Give the final format
-        format_forecast_separator = self.py3.safe_format(self.format_forecast_separator)
-        today["forecast"] = self.py3.composite_join(format_forecast_separator, forecasts)
+        today["forecast"] = self.py3.safe_join(self.format_forecast_separator, forecasts)
 
         return self.py3.safe_format(self.format, today)
 

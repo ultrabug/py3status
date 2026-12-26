@@ -10,7 +10,8 @@ Configuration parameters:
     format: display format for this module (default '{format_hdd}')
     format_hdd: display format for hard drives
         (default '{name} [\?color=temperature {temperature}°{unit}]')
-    format_separator: show separator if more than one (default ' ')
+    format_hdd_separator: show separators between items;
+        booleans control native separators (default ' ')
     thresholds: specify color thresholds to use
         *(default [(19, 'skyblue'), (24, 'deepskyblue'), (25, 'lime'),
         (41, 'yellow'), (46, 'orange'), (51, 'red'), (56, 'tomato')])*
@@ -121,7 +122,7 @@ class Py3status:
     cache_timeout = 10
     format = "{format_hdd}"
     format_hdd = r"{name} [\?color=temperature {temperature}°{unit}]"
-    format_separator = " "
+    format_hdd_separator = " "
     thresholds = [
         (19, "skyblue"),
         (24, "deepskyblue"),
@@ -131,6 +132,17 @@ class Py3status:
         (51, "red"),
         (56, "tomato"),
     ]
+
+    class Meta:
+        deprecated = {
+            "rename": [
+                {
+                    "param": "format_separator",
+                    "new": "format_hdd_separator",
+                    "msg": "obsolete parameter, use format_hdd_separator",
+                }
+            ],
+        }
 
     def post_config_hook(self):
         if not self.py3.check_commands("hddtemp"):
@@ -163,8 +175,7 @@ class Py3status:
 
             new_data.append(self.py3.safe_format(self.format_hdd, hdd))
 
-        format_separator = self.py3.safe_format(self.format_separator)
-        format_hdd = self.py3.composite_join(format_separator, new_data)
+        format_hdd = self.py3.safe_join(self.format_hdd_separator, new_data)
 
         return {
             "cached_until": self.py3.time_in(self.cache_timeout),

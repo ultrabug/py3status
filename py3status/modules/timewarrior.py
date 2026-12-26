@@ -15,10 +15,12 @@ Configuration parameters:
     format_duration: display format for time duration
         (default '\?not_zero [{days}d ][{hours}:]{minutes}:{seconds}')
     format_tag: display format for tags (default '\?color=state_tag {name}')
-    format_tag_separator: show separator if more than one (default ' ')
+    format_tag_separator: show separators between items;
+        booleans control native separators (default ' ')
     format_time: display format for tracked times
         (default '[\?color=state_time [{format_tag} ]{format_duration}]')
-    format_time_separator: show separator if more than one (default ' ')
+    format_time_separator: show separators between items;
+        booleans control native separators (default ' ')
     thresholds: specify color thresholds to use
         *(default {'state_tag': [(0, 'darkgray'), (1, 'darkgray')],
         'state_time': [(0, 'darkgray'), (1, 'degraded')]})*
@@ -227,8 +229,7 @@ class Py3status:
                         self.py3.threshold_get_color(tag_data[x], x)
                 new_tag.append(self.py3.safe_format(self.format_tag, tag_data))
 
-            format_tag_separator = self.py3.safe_format(self.format_tag_separator)
-            format_tag = self.py3.composite_join(format_tag_separator, new_tag)
+            format_tag = self.py3.safe_join(self.format_tag_separator, new_tag)
 
             time["format_tag"] = format_tag
             del time["tags"]
@@ -270,8 +271,7 @@ class Py3status:
 
             new_time.append(self.py3.safe_format(self.format_time, time))
 
-        format_time_separator = self.py3.safe_format(self.format_time_separator)
-        format_time = self.py3.composite_join(format_time_separator, new_time)
+        format_time = self.py3.safe_join(self.format_time_separator, new_time)
         return format_time
 
     def timewarrior(self):
