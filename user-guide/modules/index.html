@@ -5083,7 +5083,7 @@ group disks {
 <h2 id="hddtemp">hddtemp</h2>
 <p><img alt="hddtemp example 0" src="../screenshots/hddtemp-0.png" /></p>
 <p><img alt="hddtemp example 1" src="../screenshots/hddtemp-1-path.png" /></p>
-<p><img alt="hddtemp example 2" src="../screenshots/hddtemp-2-compact.png" /></p>
+<p><img alt="hddtemp example 2" src="../screenshots/hddtemp-2-temperatures.png" /></p>
 <p>Display hard drive temperatures.</p>
 <p>hddtemp is a small utility with daemon that gives the hard drive temperature
 via S.M.A.R.T. (Self-Monitoring, Analysis, and Reporting Technology). This
@@ -5129,25 +5129,13 @@ module requires the user-defined hddtemp daemon to be running at all times.</p>
 <p><code>{unit}</code>        temperature unit, eg C</p>
 </li>
 </ul>
-<p>Temperatures:
-    Less than 25°C: Too cold     (color deepskyblue)
-    25°C to 40°C: Ideal          (color good)
-    41°C to 50°C: Acceptable     (color degraded)
-    46°C to 50°C: Almost too hot (color orange)
-    More than 50°C: Too hot      (color bad)</p>
 <p>Color thresholds:</p>
 <ul>
 <li><code>xxx</code> print a color based on the value of <code>xxx</code> placeholder</li>
 </ul>
 <p>Requires:</p>
 <ul>
-<li>
-<p><code>hddtemp</code> utility to monitor hard drive temperatures</p>
-</li>
-<li>
-<p><code>nc</code> netcat / ncat is command-line utility for reading data from hddtemp
-    telnet interface</p>
-</li>
+<li><code>hddtemp</code> utility to monitor hard drive temperatures</li>
 </ul>
 <p>Bible of HDD failures:
     Hard disk temperatures higher than 45°C led to higher failure rates.
@@ -5159,17 +5147,15 @@ their hard disk drives to be between 0°C to 60°C. This can be misleading
 because what they mean is that your hard disk will function at these
 temperatures, but it doesn't tell you anything about how long they are
 going to survive at this range.
-http://www.buildcomputers.net/hdd-temperature.html
 </code></pre>
 <p>Backblaze:
-    Overall, there is not a correlation between operating temperature and
-    failure rates The one exception is the Seagate Barracuda 1.5TB drives,
-    which fail slightly more when they run warmer. As long as you run drives
-    well within their allowed range of operating temperatures, keeping them
-    cooler doesn’t matter.
+    There is not a correlation between operating temperature and failure rates.
+    The one exception is the Seagate Barracuda 1.5TB drives, which fail slightly
+    more when they run warmer. As long as you run drives well within their
+    allowed range of operating temperatures, keeping them cooler doesn’t matter.
     https://www.backblaze.com/blog/hard-drive-temperature-does-it-matter/</p>
 <p>Examples:</p>
-<pre><code># compact the format
+<pre><code># show temperatures only
 hddtemp {
     format = 'HDD {format_hdd}'
     format_hdd = '\?color=temperature {temperature}°C'
