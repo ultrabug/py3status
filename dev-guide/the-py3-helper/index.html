@@ -1213,6 +1213,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#safe_joinseparator-items" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        safe_join(separator, items)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#stop_sound" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1446,6 +1457,7 @@ Its output is discarded, use <code>command_output()</code> to get it.</p>
 <p>Create and return a Composite.</p>
 <p>The item may be a string, dict, list of dicts or a Composite.</p>
 <h3 id="composite_joinseparator-items">composite_join(separator, items)</h3>
+<p>Deprecated, use <code>safe_join()</code> instead.</p>
 <p>Join a list of items with a separator.
 This is used in joining strings, responses and Composites.</p>
 <p>A Composite object will be returned.</p>
@@ -1687,6 +1699,11 @@ returned.</p>
 as a parameter will return a value.</p>
 <p>max_width lets you to control the total max width of 'full_text' the
 module is allowed to output on the bar.</p>
+<h3 id="safe_joinseparator-items">safe_join(separator, items)</h3>
+<p>Join items using a format string, Composite, or native separators.</p>
+<p>String separators are processed by the formatter. Boolean separators
+control whether native separators are used between visible items.</p>
+<p>A Composite object will be returned.</p>
 <h3 id="stop_sound">stop_sound()</h3>
 <p>Stops any currently playing sounds for this module.</p>
 <h3 id="storage_delkeynone">storage_del(key=None)</h3>

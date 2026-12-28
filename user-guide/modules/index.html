@@ -2534,14 +2534,16 @@ as such (set force_nocolor to disable). The script may have parameters.</p>
 <p><code>format_adapter</code> display format for adapters <em>(default "{format_device}")</em></p>
 </li>
 <li>
-<p><code>format_adapter_separator</code> show separator if more than one <em>(default " ")</em></p>
+<p><code>format_adapter_separator</code> show separators between items;
+    booleans control native separators <em>(default " ")</em></p>
 </li>
 <li>
 <p><code>format_device</code> display format for devices
     <em>(default "\?if=connected&amp;color=connected {alias}")</em></p>
 </li>
 <li>
-<p><code>format_device_separator</code> show separator if more than one <em>(default " ")</em></p>
+<p><code>format_device_separator</code> show separators between items;
+    booleans control native separators <em>(default " ")</em></p>
 </li>
 <li>
 <p><code>thresholds</code> specify color thresholds to use
@@ -3135,7 +3137,8 @@ For more information, visit https://coinmarketcap.com</p>
     '[\?color=usd_percent_change_24h {usd_percent_change_24h:.1f}%]')</em></p>
 </li>
 <li>
-<p><code>format_coin_separator</code> show separator if more than one <em>(default ' ')</em></p>
+<p><code>format_coin_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
 </li>
 <li>
 <p><code>markets</code> specify a list of markets <em>(default ['btc', 'eth'])</em></p>
@@ -4170,7 +4173,8 @@ information as whitespace separated tokens.  Valid tokens are:
 <p><code>format_path</code> format for paths <em>(default '{basename}')</em></p>
 </li>
 <li>
-<p><code>format_path_separator</code> show separator if more than one <em>(default ' ')</em></p>
+<p><code>format_path_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
 </li>
 <li>
 <p><code>paths</code> specify a string or a list of paths to check <em>(default None)</em></p>
@@ -4251,9 +4255,8 @@ button to hide or show the content.</p>
 <p><code>format_button_open</code> Format for the button when frame closed <em>(default '-')</em></p>
 </li>
 <li>
-<p><code>format_separator</code> Specify separator between contents.
-    If this is None then the default i3bar separator will be used
-    <em>(default None)</em></p>
+<p><code>format_separator</code> show separators between items;
+    booleans control native separators <em>(default True)</em></p>
 </li>
 <li>
 <p><code>open</code> If button then the frame can be set to be open or close
@@ -4695,12 +4698,12 @@ https://developers.google.com/calendar/v3/reference/events</p>
     ' - {end_time}, {start_date})|[ ({location})][ {format_timer}]]')</em></p>
 </li>
 <li>
-<p><code>format_notification</code> The format for event warning notifications.
-    <em>(default '{summary} {start_time} - {end_time}')</em></p>
+<p><code>format_event_separator</code> show separators between items;
+    booleans control native separators <em>(default ' | ')</em></p>
 </li>
 <li>
-<p><code>format_separator</code> The string used to separate individual events.
-    <em>(default ' | ')</em></p>
+<p><code>format_notification</code> The format for event warning notifications.
+    <em>(default '{summary} {start_time} - {end_time}')</em></p>
 </li>
 <li>
 <p><code>format_time</code> The format for time-related placeholders except <code>{format_timer}</code>.
@@ -5098,7 +5101,8 @@ module requires the user-defined hddtemp daemon to be running at all times.</p>
     <em>(default '{name} [\?color=temperature {temperature}°{unit}]')</em></p>
 </li>
 <li>
-<p><code>format_separator</code> show separator if more than one <em>(default ' ')</em></p>
+<p><code>format_hdd_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
 </li>
 <li>
 <p><code>thresholds</code> specify color thresholds to use
@@ -5863,7 +5867,8 @@ to easily keep track of their blood glucose levels with ease.</p>
     ' [\?color=darkgrey {timestamp}]')</em></p>
 </li>
 <li>
-<p><code>format_patient_separator</code> show separator if more than one <em>(default ' ')</em></p>
+<p><code>format_patient_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
 </li>
 <li>
 <p><code>password</code> specify password for the LibreLinkUp account <em>(default None)</em></p>
@@ -5967,14 +5972,16 @@ librelinkup {
 <p><code>format_chip</code> display format for chips <em>(default '{name} {format_sensor}')</em></p>
 </li>
 <li>
-<p><code>format_chip_separator</code> show separator if more than one <em>(default ' ')</em></p>
+<p><code>format_chip_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
 </li>
 <li>
 <p><code>format_sensor</code> display format for sensors
     <em>(default '[\?color=darkgray {name}] [\?color=auto.input&amp;show {input}]')</em></p>
 </li>
 <li>
-<p><code>format_sensor_separator</code> show separator if more than one <em>(default ' ')</em></p>
+<p><code>format_sensor_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
 </li>
 <li>
 <p><code>sensors</code> specify a list of sensors to use <em>(default [])</em></p>
@@ -6445,7 +6452,8 @@ mail {
 <p><code>format_sync</code> display format for every sync <em>(default "{syncstate}")</em></p>
 </li>
 <li>
-<p><code>format_sync_separator</code> show separator if more than one sync <em>(default " ")</em></p>
+<p><code>format_sync_separator</code> show separators between items;
+    booleans control native separators <em>(default " ")</em></p>
 </li>
 </ul>
 <p>Format placeholders:</p>
@@ -7122,7 +7130,8 @@ show an alternate text if no IP are available.</p>
     <em>(default "[\?if=general_connection {general_device}[\?soft  ][\?color=ap_signal {ap_ssid} {ap_bars} {ap_signal}%][\?soft  ][\?color=good {ip4_address1}]]")</em></p>
 </li>
 <li>
-<p><code>format_device_separator</code> show separator if more than one <em>(default ' ')</em></p>
+<p><code>format_device_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
 </li>
 <li>
 <p><code>thresholds</code> specify color thresholds to use
@@ -7271,7 +7280,8 @@ platform tool that supports all standard NVIDIA driver-supported Linux distros.<
     '[\?color=memory.used_percent {memory.used_percent}%]')</em></p>
 </li>
 <li>
-<p><code>format_gpu_separator</code> show separator if more than one <em>(default ' ')</em></p>
+<p><code>format_gpu_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
 </li>
 <li>
 <p><code>memory_unit</code> specify memory unit, eg 'KiB', 'MiB', 'GiB', otherwise auto
@@ -7445,7 +7455,8 @@ playing song or video.</p>
     '[\?if=status=Stopped .. ][[{artist}][\?soft  - ][{title}|{player}]]]')</em></p>
 </li>
 <li>
-<p><code>format_player_separator</code> show separator if more than one player <em>(default ' ')</em></p>
+<p><code>format_player_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
 </li>
 <li>
 <p><code>players</code> list of players to track. An empty list tracks all players <em>(default [])</em></p>
@@ -8460,7 +8471,8 @@ speedtest {
 <p><code>format_row</code> display format for SQL rows <em>(default '')</em></p>
 </li>
 <li>
-<p><code>format_separator</code> show separator if more than one <em>(default ' ')</em></p>
+<p><code>format_row_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
 </li>
 <li>
 <p><code>parameters</code> specify connection parameters to use <em>(default None)</em></p>
@@ -8556,7 +8568,7 @@ sql {
 sql {
     database = 'sqlite3'
     format_row = '{title}'
-    format_separator = ', '
+    format_row_separator = ', '
     query = 'SELECT * FROM cal_todos'
     parameters = '~/.thunderbird/user.default/calendar-data/local.sqlite'
 }
@@ -8625,7 +8637,8 @@ For more information about inhibit idle see <code>man 5 sway</code></p>
     <em>(default '\?color=used_percent {used_percent}%')</em></p>
 </li>
 <li>
-<p><code>format_cpu_separator</code> show separator if more than one <em>(default ' ')</em></p>
+<p><code>format_cpu_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
 </li>
 <li>
 <p><code>mem_unit</code> the unit of memory to use in report, case insensitive.
@@ -8972,14 +8985,16 @@ See https://taskwarrior.org/docs/timewarrior for more information.</p>
 <p><code>format_tag</code> display format for tags <em>(default '\?color=state_tag {name}')</em></p>
 </li>
 <li>
-<p><code>format_tag_separator</code> show separator if more than one <em>(default ' ')</em></p>
+<p><code>format_tag_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
 </li>
 <li>
 <p><code>format_time</code> display format for tracked times
     <em>(default '[\?color=state_time [{format_tag} ]{format_duration}]')</em></p>
 </li>
 <li>
-<p><code>format_time_separator</code> show separator if more than one <em>(default ' ')</em></p>
+<p><code>format_time_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
 </li>
 <li>
 <p><code>thresholds</code> specify color thresholds to use
@@ -9221,16 +9236,16 @@ timewarrior {
     <em>(default "{name}")</em></p>
 </li>
 <li>
+<p><code>format_tag_separator</code> show separators between items;
+    booleans control native separators <em>(default " ")</em></p>
+</li>
+<li>
 <p><code>locales</code> List of locales to try for tag translations, eg. ["cs-cz", "en-uk", "en-us"]. If none is specified, auto-detect from environment, with a fallback to "en-us".
     <em>(default [])</em></p>
 </li>
 <li>
 <p><code>stream_name</code> name of streamer(twitch.tv/&lt;stream_name&gt;)
     <em>(default None)</em></p>
-</li>
-<li>
-<p><code>tag_delimiter</code> string to write between tags
-    <em>(default " ")</em></p>
 </li>
 <li>
 <p><code>trace</code> enable trace level debugging
@@ -9453,7 +9468,8 @@ uptime {
     <em>(default '{format_button_reject} [{name}|{usb_id}] {format_button_allow}')</em></p>
 </li>
 <li>
-<p><code>format_device_separator</code> show separator if more than one <em>(default ' ')</em></p>
+<p><code>format_device_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
 </li>
 </ul>
 <p>Format placeholders:</p>
@@ -9721,7 +9737,8 @@ using pydbus. Asynchronously updates on dbus signals unless check_pid is True.</
 <p><code>format_vpn</code> display format for vpns <em>(default '{name}')</em></p>
 </li>
 <li>
-<p><code>format_vpn_separator</code> show separator if more than one VPN <em>(default ', ')</em></p>
+<p><code>format_vpn_separator</code> show separators between items;
+    booleans control native separators <em>(default ', ')</em></p>
 </li>
 <li>
 <p><code>pidfile</code> Same as i3status pidfile, checked when check_pid is True.
@@ -9939,8 +9956,8 @@ supported. See the configuration options for how to specify each weather icon.</
     <em>(default '{icon}')</em></p>
 </li>
 <li>
-<p><code>format_forecast_separator</code> Separator between entries in the forecast
-    <em>(default ' ')</em></p>
+<p><code>format_forecast_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
 </li>
 <li>
 <p><code>format_humidity</code> Formatting for humidity (percentage)
@@ -10554,7 +10571,8 @@ window_title {
     <em>(default '\?if=index&lt;2 {number} [\?max_length=10 {text}...]')</em></p>
 </li>
 <li>
-<p><code>format_message_separator</code> show separator if more than one <em>(default ' ')</em></p>
+<p><code>format_message_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
 </li>
 <li>
 <p><code>format_notification</code> specify notification to use <em>(default None)</em></p>
@@ -10817,7 +10835,8 @@ wwan {
     <em>(default '[{alias}][\?soft  ][\?color=s {s}[ {v}]]')</em></p>
 </li>
 <li>
-<p><code>format_input_separator</code> show separator if more than one <em>(default ' ')</em></p>
+<p><code>format_input_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
 </li>
 <li>
 <p><code>inputs</code> specify a list of inputs to use in swaymsg <em>(default [])</em></p>
