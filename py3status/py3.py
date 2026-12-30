@@ -10,7 +10,7 @@ from fnmatch import fnmatch
 from math import log10
 from pathlib import Path
 from shutil import which
-from subprocess import DEVNULL, PIPE, STDOUT, Popen
+from subprocess import DEVNULL, PIPE, STDOUT, Popen, run
 from time import sleep
 from uuid import uuid4
 
@@ -973,7 +973,7 @@ class Py3:
         if isinstance(command, str):
             command = shlex.split(command)
         try:
-            return Popen(command, stdin=DEVNULL, stdout=DEVNULL, stderr=DEVNULL).wait()
+            return run(command, stdin=DEVNULL, stdout=DEVNULL, stderr=DEVNULL).returncode
         except Exception as e:
             # make a pretty command for error loggings and...
             if isinstance(command, str):
@@ -1008,11 +1008,10 @@ class Py3:
         env = self._english_env if not localized else None
 
         try:
-            process = Popen(
+            process = run(
                 command,
                 stdout=PIPE,
                 stderr=stderr,
-                close_fds=True,
                 universal_newlines=True,
                 shell=shell,
                 env=env,
@@ -1020,10 +1019,11 @@ class Py3:
         except Exception as e:
             msg = f"Command `{pretty_cmd}` {e}"
             self.log(msg)
-            raise exceptions.CommandError(msg, error_code=e.errno)
+            raise exceptions.CommandError(msg, error_code=getattr(e, "errno", None))
 
-        output, error = process.communicate()
-        retcode = process.poll()
+        output = process.stdout
+        error = process.stderr
+        retcode = process.returncode
         if retcode:
             # under certain conditions a successfully run command may get a
             # return code of -15 even though correct output was returned see
