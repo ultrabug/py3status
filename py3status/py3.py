@@ -589,10 +589,6 @@ class Py3:
             then be relative to that time. It is a ``time.time()`` value.
         """
 
-        # if called with CACHE_FOREVER we just return this
-        if seconds is self.CACHE_FOREVER:
-            return self.CACHE_FOREVER
-
         if seconds is None:
             # If we have a sync_to then seconds can be 0
             if sync_to and sync_to > 0:
@@ -604,6 +600,10 @@ class Py3:
                 except AttributeError:
                     # use default cache_timeout
                     seconds = self._module.config["cache_timeout"]
+
+        # CACHE_FOREVER can be asked for directly or come from cache_timeout
+        if self.CACHE_FOREVER in (seconds, sync_to):
+            return self.CACHE_FOREVER
 
         # Unless explicitly set we sync to the nearest second
         # Unless the requested update is in less than a second
