@@ -1,3 +1,64 @@
+version 3.65 (2026-12-31)
+* IMPORTANT: python 3.10 support is dropped, python 3.15 is supported (#2389, #2426)
+* IMPORTANT: modules using pre-3.0 method signatures (i3s_output_list, i3s_config) no longer load, use update(self), on_click(self, event) and kill(self) (#2406)
+* IMPORTANT: self.py3.i3s_config() is removed, use self.py3.COLOR_GOOD etc. for colors (#2414)
+* IMPORTANT: self.py3.build_composite() is removed, use self.py3.safe_format() (#2366)
+* IMPORTANT: a module may only have one update method, tuple responses now raise an error (#2408)
+* IMPORTANT: removed modules: aws_bill (#2391), pingdom (#2392), screenshot (#2380), thunderbird_todos (#2347), transmission (#2346), wwan_status in favor of wwan (#2393)
+* IMPORTANT: renamed separator options, old names still work with a deprecation message: google_calendar, hddtemp, net_iplist, sql, twitch (#2367)
+* IMPORTANT: net_iplist and twitch separators are now format strings, escape | [ { and \ characters (#2367)
+* IMPORTANT: relative storage paths containing / now resolve under $XDG_CACHE_HOME, legacy py3status.data migration is removed (#2410)
+* IMPORTANT: py3-cmd socket moved to $XDG_RUNTIME_DIR (#2411)
+* command: fix py3-cmd over-long and unanswered commands (#2428), by lasers
+* core: drop GitPython, read git info from git command (#2413), by lasers
+* core: fix include_paths dedup silently overwriting the first match (#2385), by lasers
+* core: fix str/Path mismatches left by the pathlib refactor (#2379), by lasers
+* core: forget notify_user() messages once their rate limit ends (#2425), by lasers
+* core: print notifications to terminal (#2374), by lasers
+* core: set up logging before config parsing (#2383), by lasers
+* core, formatter, modules: catch Exception instead of bare except (#2432), by lasers
+* core, module: remove dead code (#2417), by lasers
+* core, modules: use dict instead of OrderedDict (#2412), by lasers
+* events: stop reading closed stdin and fix IOPoller reads (#2423), by lasers
+* formatter: allow compact soft spaces (#2381), by lasers
+* module: drop unused method name and instance (#2407), by lasers
+* module: keep updates forced while a module is running (#2396), by lasers
+* module: load user module files with exec_module() (#2388), by lasers
+* module: simplify how module classes are loaded (#2390), by lasers
+* module: support i3bar min_width string values (#2370), by lasers
+* module_test: use GENERAL_DEFAULTS for general section (#2434), by lasers
+* module_test: use leafname logger names (#2358), by lasers
+* parse_config: improve config loading (#2351), by lasers
+* parse_config: support concatenated strings, ("a") is now a string and no longer a tuple (#2376), by lasers
+* project: clean up python2 leftovers (#2354), by lasers
+* project: pin style tool rules (#2356), by lasers
+* project: python 3.15 compatibility (#2426), by Marcin Bachry
+* py3: add safe_join() with native separators support, deprecate composite_join() (#2367), by lasers
+* py3: discard command_run output instead of piping it (#2420), by lasers
+* py3: optimize threshold internals (#2401), by lasers
+* py3, modules: simplify one-shot subprocess calls (#2433), by lasers
+* request: keep a module's cookie jar out of other modules' requests (#2418), by lasers
+* storage: remove legacy migration and fix bugs (#2410), by lasers
+* tests: enforce and document Py3status method order (#2345), by lasers
+* tests: fix formatter color coverage (#2372), by lasers
+* tests, modules: fix invalid escape and syntax warnings (#2387), by lasers
+* udev: throttle once per event, in real 10-second windows (#2419), by lasers
+* bluetooth module: refresh on dbus signals instead of polling, cache_timeout removed (#2402), by lasers
+* clock module: drop backports.zoneinfo fallback (#2403), by lasers
+* coin_market module: expose http errors (#2353), by lasers
+* conky module: add startup config file logging (#2368), by lasers
+* conky module: log module errors and process exits (#2359), by lasers
+* frame module: use native separators by default (#2367), by lasers
+* google_calendar module: keep authorization url off bar (#2424), by lasers
+* google_calendar, twitch modules: fix event toggles and tag pages (#2451), by lasers
+* group module: wait for content instead of polling while empty (#2398), by lasers
+* hddtemp module: read daemon with socket, nc is no longer required (#2394), by lasers
+* lm_sensors module: fix auto.input colors with multiple instances (#2399), by lasers
+* playerctl module: apply button options selectively (#2325), by lasers
+* sql module: default format_row to empty string (#2400), by lasers
+* sysdata module: streamline metric collection (#2349), by lasers
+* volume_status module: add wpctl support (#2332), by Valdur Kana
+
 version 3.64 (2026-07-21)
 * core: rework py3status logging (#2333), by lasers
 * core, py3: integrate standard logging library (#2232), by lasers
