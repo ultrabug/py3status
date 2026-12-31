@@ -75,7 +75,7 @@ SAMPLE OUTPUT
 
 from glob import glob
 from math import copysign, inf, nan
-from time import localtime, time
+from time import time
 
 from py3status.i3status.helpers import (
     DEFAULT_FORMAT_MODULE,
@@ -85,6 +85,7 @@ from py3status.i3status.helpers import (
     format_module_output,
     format_pct,
     format_placeholders,
+    localtime,
     resolve_cache_timeout,
 )
 

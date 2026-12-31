@@ -9,6 +9,7 @@ import math
 import os
 import re
 import struct
+import time
 from functools import wraps
 
 from py3status.helpers import get_module_name
@@ -203,6 +204,16 @@ class ThreadLocale:
 # strftime directives that print seconds or finer (%S %s %T %c %X %r %f), with
 # glibc's flags (%-S) and E/O modifiers (%OS)
 _SECONDS_DIRECTIVE = re.compile(r"%[-_0^#]*[EO]?[SsTcXrf]")
+
+
+def localtime(timestamp):
+    """
+    time.localtime() that follows a changed system time zone. Python calls
+    localtime_r(), which reads /etc/localtime only once; i3status calls
+    tzset() on every update.
+    """
+    time.tzset()
+    return time.localtime(timestamp)
 
 
 def strftime_refresh_interval(format_string):

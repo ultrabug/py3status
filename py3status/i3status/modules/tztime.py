@@ -84,6 +84,7 @@ from py3status.i3status.helpers import (
     ThreadLocale,
     escape_markup,
     format_module_output,
+    localtime,
     markup_is_pango,
     per_thread_locales_available,
     strftime_refresh_interval,
@@ -228,7 +229,7 @@ class Py3status:
                 "tztime: format_time is set but format has no %time to put it in",
                 level=self.py3.LOG_WARNING,
             )
-        self._localtime = time.localtime
+        self._localtime = localtime
         self._glibc_zone = None
         self._locale = ThreadLocale(self.locale)
         if self.timezone:
@@ -266,7 +267,7 @@ class Py3status:
         fmt = self.format if self.format_time is None else self.format_time
         # print_time.c hides when mktime(local_tm) in the target zone returns the
         # same moment; it honors tm_isdst, so in CEST it still shows Etc/GMT-2 (both +02)
-        local_tm = list(time.localtime(now)) if self.hide_if_equals_localtime else None
+        local_tm = list(localtime(now)) if self.hide_if_equals_localtime else None
         _, rendered, mktime = self._render(fmt, now, local_tm)
 
         if self.hide_if_equals_localtime and (not self.timezone or mktime == now):

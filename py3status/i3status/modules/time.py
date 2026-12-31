@@ -33,6 +33,7 @@ from py3status.i3status.helpers import (
     DEFAULT_FORMAT_MODULE,
     ThreadLocale,
     format_module_output,
+    localtime,
     strftime_refresh_interval,
 )
 
@@ -57,7 +58,7 @@ class Py3status:
         # C's strftime() on localtime(), as i3status does: %Z/%z from the local zone,
         # in the environment's locale (i3status's setlocale(LC_ALL, ""))
         with self._locale.applied():
-            full_text = time.strftime(self.format, time.localtime(int(time.time())))
+            full_text = time.strftime(self.format, localtime(int(time.time())))
         return {
             "cached_until": self.py3.time_in(sync_to=self.cache_timeout),
             "full_text": full_text,
