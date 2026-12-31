@@ -278,6 +278,7 @@ class Py3status:
         self.cache_timeout = resolve_cache_timeout(self.py3, self.cache_timeout)
 
         self._lib = None
+        self._alsa_error_logged = False
         self._pulse_unavailable = False
         self._pulse_lib = None
         self._force_pulse, self._sink_index, self._sink_name = self._parse_pulse_device(self.device)
@@ -515,8 +516,13 @@ class Py3status:
         if self._pulse_lib is None:
             try:
                 lib = ctypes.CDLL("libpulse.so.0")
-            except OSError:
+            except OSError as err:
                 self._pulse_unavailable = True
+                # "default" still has ALSA to fall back to
+                self.py3.log(
+                    f"volume: PulseAudio unavailable: {err}",
+                    level="warning" if self._force_pulse else "info",
+                )
                 return None
 
             lib.pa_mainloop_new.restype = ctypes.c_void_p
@@ -719,8 +725,11 @@ class Py3status:
         else:
             try:
                 alsa_result = self._read_volume(self.device, self.mixer, self.mixer_idx)
-            except OSError:
+            except OSError as err:
                 alsa_result = None
+                if not self._alsa_error_logged:
+                    self._alsa_error_logged = True
+                    self.py3.log(f"volume: ALSA unavailable: {err}", level="warning")
             if alsa_result is None:
                 # like i3status, a mixer open/attach/find failure outputs "", bypassing format
                 return {"cached_until": self.py3.time_in(self.cache_timeout), "full_text": ""}

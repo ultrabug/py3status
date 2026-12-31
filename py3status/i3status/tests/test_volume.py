@@ -36,11 +36,12 @@ def test_volume_reads_real_master_mixer():
     assert devicename == "Master"
 
 
-def test_volume_reads_real_pulse_default_sink():
+def test_volume_reads_real_pulse_default_sink(make_module):
     # real hardware, unmocked; skipped without a reachable PulseAudio server
     import py3status.i3status.modules.volume as volume_module
 
-    module = volume_module.Py3status()
+    module = make_module(volume_module.Py3status)
+    module._force_pulse = False
     module._pulse_unavailable = False
     module._pulse_lib = None
 
