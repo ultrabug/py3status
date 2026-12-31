@@ -127,23 +127,6 @@ If something fails in the CI:
 - Once the problem is identified and fixed, rebase your commit with
   the fix and push it on your fork to trigger the CI again
 
-## Running i3status in a container
-
-Some distributions give i3status the `CAP_NET_ADMIN` capability, which it
-needs for some network details such as link speed. Containers often
-don't allow it, so i3status fails to start there.
-
-Check whether i3status has the capability:
-```bash
-$ getcap "$(command -v i3status)"
-/usr/sbin/i3status = cap_net_admin+ep
-```
-
-If you don't need those details, remove the capability:
-```bash
-$ sudo setcap -r "$(command -v i3status)"
-```
-
 ## Profiling py3status
 
 To check whether a change makes py3status faster or slower, use

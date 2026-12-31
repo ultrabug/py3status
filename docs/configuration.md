@@ -774,7 +774,6 @@ volume master {
 # run wicd-gtk GUI when I left click on the i3status ethernet module
 # and kill it when I right click on it
 ethernet eth0 {
-    # if you use %speed, i3status requires root privileges
     format_up = "E: %ip"
     format_down = ""
     on_click 1 = "exec wicd-gtk"
