@@ -33,6 +33,7 @@ SAMPLE OUTPUT
 {'full_text': 'selected text'}
 """
 
+import os
 import time
 from pathlib import Path
 
@@ -57,7 +58,11 @@ class Py3status:
         selection = self.py3.command_output(self.command).strip()
 
         if self.log_file and selection and selection != self.selection_cache:
-            with self.log_file.open("a") as f:
+            # selections can be passwords, so keep the log readable by this
+            # user only, also when an older one was saved with 0644
+            fd = os.open(self.log_file, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+            os.fchmod(fd, 0o600)
+            with os.fdopen(fd, "a") as f:
                 datetime = time.strftime("%Y-%m-%d %H:%M:%S")
                 f.write(f"{datetime}\n{selection}\n")
             self.selection_cache = selection
