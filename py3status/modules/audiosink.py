@@ -2,8 +2,6 @@ r"""
 Display and toggle default audiosink.
 
 Configuration parameters:
-    cache_timeout: How often we refresh this module in seconds
-        (default 10)
     display_name_mapping: dictionary mapping devices names to display names
         (default {})
     format: display format for this module
@@ -36,26 +34,60 @@ int
 {'full_text': 'Int'}
 """
 
+import os
 import re
+from select import select
+from subprocess import DEVNULL, PIPE, Popen
+from threading import Thread
+from time import sleep
+
+STRING_NOT_INSTALLED = "not installed"
 
 
 class Py3status:
     # available configuration parameters
-    cache_timeout = 10
     display_name_mapping = {}
     format = "{name}"
     sinks_to_ignore = []
 
     class Meta:
         deprecated = {
+            "remove": [
+                {"param": "cache_timeout", "msg": "obsolete parameter, updates on changes"},
+            ],
             "rename_placeholder": [
                 {
                     "placeholder": "audiosink",
                     "new": "name",
                     "format_strings": ["format"],
                 }
-            ]
+            ],
         }
+
+    def post_config_hook(self):
+        if not self.py3.check_commands("pactl"):
+            raise Exception(STRING_NOT_INSTALLED)
+
+        self.killed = False
+        self.process = None
+        Thread(target=self._monitor, daemon=True).start()
+
+    def _monitor(self):
+        env = {**os.environ, "LC_ALL": "C", "LANGUAGE": "C"}
+        while not self.killed:
+            self.process = Popen(["pactl", "subscribe"], stdout=PIPE, stderr=DEVNULL, env=env)
+            # it doesn't say when it is listening, so update once after it
+            # started, on the first change or after a second
+            select([self.process.stdout], [], [], 1)
+            self.py3.update()
+            while events := os.read(self.process.stdout.fileno(), 65536):
+                # skip other events, running pactl makes new ones too
+                if b" on sink #" in events or b" on server #" in events:
+                    self.py3.update()
+                # changes come in bursts
+                sleep(0.1)
+            # it stopped, start it again
+            sleep(1)
 
     def _get_display_name(self, name):
         if name in self.display_name_mapping:
@@ -98,9 +130,13 @@ class Py3status:
     def audiosink(self):
         name = self._to_string(self._get_state())
         return {
-            "cached_until": self.py3.time_in(self.cache_timeout),
+            "cached_until": self.py3.CACHE_FOREVER,
             "full_text": self.py3.safe_format(self.format, {"name": name}),
         }
+
+    def kill(self):
+        self.killed = True
+        self.process.kill()
 
     def on_click(self, event):
         button = event["button"]
