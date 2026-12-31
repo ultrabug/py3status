@@ -67,10 +67,8 @@ from py3status.i3status.network import (
     resolve_configured_interface,
 )
 
-SIOCGIFFLAGS = 0x8913
 SIOCETHTOOL = 0x8946
 ETHTOOL_GSET = 0x00000001
-IFF_RUNNING = 0x40
 
 
 class _EthtoolCmd(ctypes.Structure):
