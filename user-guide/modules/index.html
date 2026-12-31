@@ -1464,6 +1464,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#tmux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tmux
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tor_rate" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -8989,6 +9000,166 @@ timewarrior {
 # add your snippets here
 timewarrior {
     format = &quot;...&quot;
+}
+</code></pre>
+<p><strong>author</strong> lasers</p>
+<h2 id="tmux">tmux</h2>
+<p><img alt="tmux example 0" src="../screenshots/tmux-0.png" /></p>
+<p>Display information about your running terminal multiplexers.</p>
+<p>tmux is a terminal multiplexer: it enables a number of terminals to be
+created, accessed, and controlled from a single screen. tmux may be detached
+from a screen and continue running in the background, then later reattached.</p>
+<p>Configuration parameters:</p>
+<ul>
+<li>
+<p><code>cache_timeout</code> refresh interval for this module <em>(default 10)</em></p>
+</li>
+<li>
+<p><code>format</code> display format for this module
+    <em>(default '[\?color=session {session}s] {window}w {pane}p')</em></p>
+</li>
+<li>
+<p><code>format_buffer</code> display format for buffers <em>(default '{buffer_name}')</em></p>
+</li>
+<li>
+<p><code>format_buffer_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
+</li>
+<li>
+<p><code>format_client</code> display format for clients <em>(default '{client_termname}')</em></p>
+</li>
+<li>
+<p><code>format_client_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
+</li>
+<li>
+<p><code>format_pane</code> display format for panes <em>(default '{pane_title}')</em></p>
+</li>
+<li>
+<p><code>format_pane_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
+</li>
+<li>
+<p><code>format_session</code> display format for sessions <em>(default '{session_name}')</em></p>
+</li>
+<li>
+<p><code>format_session_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
+</li>
+<li>
+<p><code>format_window</code> display format for windows <em>(default '{window_name}')</em></p>
+</li>
+<li>
+<p><code>format_window_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
+</li>
+<li>
+<p><code>thresholds</code> specify color thresholds to use <em>(default [(0, 'bad'), (1, 'good')])</em></p>
+</li>
+</ul>
+<p>Format placeholders:</p>
+<ul>
+<li>
+<p><code>{buffer}</code>         number of buffers</p>
+</li>
+<li>
+<p><code>{client}</code>         number of clients</p>
+</li>
+<li>
+<p><code>{pane}</code>           number of panes</p>
+</li>
+<li>
+<p><code>{session}</code>        number of sessions</p>
+</li>
+<li>
+<p><code>{window}</code>         number of windows</p>
+</li>
+<li>
+<p><code>{format_buffer}</code>  format for buffers</p>
+</li>
+<li>
+<p><code>{format_client}</code>  format for clients</p>
+</li>
+<li>
+<p><code>{format_pane}</code>    format for panes</p>
+</li>
+<li>
+<p><code>{format_session}</code> format for sessions</p>
+</li>
+<li>
+<p><code>{format_window}</code>  format for windows</p>
+</li>
+</ul>
+<p>format_xxx placeholders:
+    See <code>man -P 'less +/^FORMATS' tmux</code> for a full list of tmux
+    variables to use. Not all tmux variables will be usable.</p>
+<p>Color thresholds:</p>
+<ul>
+<li><code>xxx</code> print a color based on the value of <code>xxx</code> placeholder, either a
+    count in <code>format</code> (eg <code>session</code>) or a value in <code>format_xxx</code>
+    (eg <code>session_windows</code>, <code>session_name</code>)</li>
+</ul>
+<p>Examples:</p>
+<pre><code># hide when tmux isn't running
+tmux {
+    format = '[\?if=session [\?color=session {session}s] {window}w {pane}p]'
+}
+
+# show window names, with the current window of each session in green
+tmux {
+    format = '{format_window}'
+    format_window = '[\?if=window_active [\?color=good {window_name}]'
+    format_window += '|{window_name}]'
+    format_window_separator = ', '
+}
+
+# show the current window of each session
+tmux {
+    format = '{format_window}'
+    format_window = '[\?if=window_active [\?color=darkgray {session_name}:]'
+    format_window += '{window_name}]'
+}
+
+# show attached sessions in green, detached ones in yellow
+tmux {
+    format = '{format_session}'
+    format_session = '[\?if=session_attached [\?color=good {session_name}]'
+    format_session += '|[\?color=degraded {session_name}]]'
+}
+
+# show detached sessions, eg ones you may have forgotten
+tmux {
+    format = '{format_session}'
+    format_session = '[\?if=!session_attached {session_name}]'
+}
+
+# show windows that rang the bell, in red
+tmux {
+    format = '{format_window}'
+    format_window = '[\?if=window_bell_flag [\?color=bad '
+    format_window += '{session_name}:{window_name}]]'
+}
+
+# show zoomed windows, in yellow
+tmux {
+    format = '{format_window}'
+    format_window = '[\?if=window_zoomed_flag [\?color=degraded '
+    format_window += '{window_name} (zoomed)]]'
+}
+
+# show windows with synchronized panes, in red
+tmux {
+    format = '{format_window}'
+    format_window = '[\?if=pane_synchronized [\?color=bad '
+    format_window += '{session_name}:{window_name} sync]]'
+}
+
+# show what is running in each window
+tmux {
+    format = '{format_pane}'
+    format_pane = '[\?if=pane_active [\?color=darkgray {window_name}:]'
+    format_pane += '{pane_current_command}]'
+    format_pane_separator = ', '
 }
 </code></pre>
 <p><strong>author</strong> lasers</p>
