@@ -683,17 +683,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#coin_balance" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        coin_balance
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#coin_market" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2999,119 +2988,6 @@ The list was harvested only once and should not represent a full list.</p>
 <li><code>cmus</code> a small feature-rich ncurses-based music player</li>
 </ul>
 <p><strong>author</strong> lasers</p>
-<h2 id="coin_balance">coin_balance</h2>
-<p><img alt="coin_balance example 0" src="../screenshots/coin_balance-0.png" /></p>
-<p>Display balances of diverse crypto-currencies.</p>
-<p>This module grabs your current balance of different crypto-currents from a
-wallet server. The server must conform to the bitcoin RPC specification.
-Currently Bitcoin, Dogecoin, and Litecoin are supported.</p>
-<p>Configuration parameters:</p>
-<ul>
-<li>
-<p><code>cache_timeout</code> An integer specifying the cache life-time of the output in
-    seconds <em>(default 30)</em></p>
-</li>
-<li>
-<p><code>coin_password</code> A string containing the password for the server for
-    'coin'. The 'coin' part must be replaced by a supported coin identifier
-    (see below for a list of identifiers). If no value is supplied,
-    the value of 'password' (see below) will be used.  If 'password' too is
-    not set, the value will be retrieved from the standard 'coin' daemon
-    configuration file. <em>(default None)</em></p>
-</li>
-<li>
-<p><code>coin_username</code> A string containing the username for the server for
-    'coin'. The 'coin' part must be replaced by a supported coin identifier
-    (see below for a list of identifiers). If no value is supplied,
-    the value of 'username' (see below) will be used.  If 'username' too is
-    not set, the value will be retrieved from the standard 'coin' daemon
-    configuration file. <em>(default None)</em></p>
-</li>
-<li>
-<p><code>credentials</code> <em>(default None)</em></p>
-</li>
-<li>
-<p><code>format</code> A string describing the output format for the module. The {&lt;coin&gt;}
-    placeholder (see below) will be used to determine how to fetch the
-    coin balance. Multiple placeholders are allowed, but all balances will
-    be fetched from the same host. <em>(default 'LTC: {litecoin}')</em></p>
-</li>
-<li>
-<p><code>host</code> The coin-server hostname. Note that all coins will use the same host
-    for their queries. <em>(default 'localhost')</em></p>
-</li>
-<li>
-<p><code>password</code> A string containing the password for all coin-servers. If neither
-    this setting, nor a specific coin_password (see above) is specified,
-    the password for each coin will be read from the respective standard
-    daemon configuration file. <em>(default None)</em></p>
-</li>
-<li>
-<p><code>protocol</code> A string to select the server communication protocol.
-    <em>(default 'http')</em></p>
-</li>
-<li>
-<p><code>username</code> A string containing the username for all coin-servers. If neither
-    this setting, nor a specific coin_username (see above) is specified,
-    the username for each coin will be read from the respective standard
-    daemon configuration file. <em>(default None)</em></p>
-</li>
-</ul>
-<p>Format placeholders:</p>
-<ul>
-<li><code>{&lt;coin&gt;}</code> Your balance for the coin &lt;coin&gt; where &lt;coin&gt; is one of:</li>
-<li>bitcoin</li>
-<li>dogecoin</li>
-<li>litecoin</li>
-</ul>
-<p>Requires:</p>
-<ul>
-<li><code>requests</code> python module from pypi https://pypi.python.org/pypi/requests
-    At least version 2.4.2 is required.</li>
-</ul>
-<p>Examples:</p>
-<pre><code># Get your Bitcoin balance using automatic credential detection
-coin_balance {
-    cache_timeout = 45
-    format = &quot;My BTC: {bitcoin}&quot;
-    host = &quot;localhost&quot;
-    protocol = &quot;http&quot;
-}
-
-# Get your Bitcoin, Dogecoin and Litecoin balances using specific credentials
-# for Bitcoin and automatic detection for Dogecoin and Litecoin
-coin_balance {
-    # ...
-    format = &quot;{bitcoin} BTC {dogecoin} XDG {litecoin} LTC&quot;
-    bitcoin_username = &quot;lcdata&quot;
-    bitcoin_password = &quot;omikron-theta&quot;
-    # ...
-}
-
-# Get your Dogecoin and Litecoin balances using 'global' credentials
-coin_balance {
-    # ...
-    format = &quot;XDG: {dogecoin} LTC: {litecoin}&quot;
-    username = &quot;crusher_b&quot;
-    password = &quot;WezRulez&quot;
-    # ...
-}
-
-# Get you Dogecoin, Litecoin, and Bitcoin balances by using 'global'
-# credentials for Bitcoin and Dogecoin but specific credentials for
-# Litecoin.
-coin_balance {
-    # ...
-    format = &quot;XDG: {dogecoin} LTC: {litecoin} BTC: {bitcoin}&quot;
-    username = &quot;zcochrane&quot;
-    password = &quot;sunny_islands&quot;
-    litecoin_username = 'locutus'
-    litecoin_password = 'NCC-1791-D'
-    # ...
-}
-</code></pre>
-<p><strong>author</strong> Felix Morgner &lt;felix.morgner@gmail.com&gt;</p>
-<p><strong>license</strong> 3-clause-BSD</p>
 <h2 id="coin_market">coin_market</h2>
 <p><img alt="coin_market example 0" src="../screenshots/coin_market-0.png" /></p>
 <p><img alt="coin_market example 1" src="../screenshots/coin_market-1-losers.png" /></p>
