@@ -50,6 +50,11 @@ py3-cmd = "py3status.command:send_command"
 [tool.hatch.version]
 path = "py3status/version.py"
 
+[tool.hatch.build]
+exclude = [
+    "/py3status/i3status/tests",
+]
+
 [tool.hatch.build.targets.sdist]
 include = [
     "/py3status",
