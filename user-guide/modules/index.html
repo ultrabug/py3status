@@ -573,6 +573,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#amd_smi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        amd_smi
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#apt_updates" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2149,6 +2160,118 @@ air_quality {
 </code></pre>
 <p><strong>author</strong> beetleman, lasers</p>
 <p><strong>license</strong> BSD</p>
+<h2 id="amd_smi">amd_smi</h2>
+<p><img alt="amd_smi example 0" src="../screenshots/amd_smi-0.png" /></p>
+<p><img alt="amd_smi example 1" src="../screenshots/amd_smi-1-raw_vram.png" /></p>
+<p><img alt="amd_smi example 2" src="../screenshots/amd_smi-2-raw_gtt.png" /></p>
+<p>Display AMD information currently exhibiting in the AMD GPUs.</p>
+<p>amdsmi, short for AMD System Management Interface, is a cross platform
+tool that supports all standard AMD driver-supported Linux distros.</p>
+<p>Configuration parameters:</p>
+<ul>
+<li>
+<p><code>cache_timeout</code> refresh interval for this module <em>(default 10)</em></p>
+</li>
+<li>
+<p><code>format</code> display format for this module <em>(default '{format_gpu}')</em></p>
+</li>
+<li>
+<p><code>format_gpu</code> display format for AMD GPUs
+    <em>(default '[{market_name} ][\?color=temperature_edge '
+    '{temperature_edge}°C] [\?color=gfx_activity {gfx_activity}%'
+    '|\?color=gpu_busy_percent {gpu_busy_percent}%]')</em></p>
+</li>
+<li>
+<p><code>format_gpu_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
+</li>
+<li>
+<p><code>memory_unit</code> specify memory unit, eg 'KiB', 'MiB', 'GiB', otherwise auto,
+    or None to leave values/units as-is <em>(default 'B')</em></p>
+</li>
+<li>
+<p><code>thresholds</code> specify color thresholds to use
+    <em>(default [(0, 'good'), (65, 'degraded'), (75, 'orange'), (85, 'bad')])</em></p>
+</li>
+</ul>
+<p>Format placeholders:</p>
+<ul>
+<li><code>{format_gpu}</code> format for AMD GPUs</li>
+</ul>
+<p>format_gpu placeholders:</p>
+<ul>
+<li>
+<p><code>{market_name}</code>       official product name</p>
+</li>
+<li>
+<p><code>{temperature_edge}</code>  core GPU temperature</p>
+</li>
+<li>
+<p><code>{gfx_activity}</code>      GPU usage percentage, not on every GPU</p>
+</li>
+<li>
+<p><code>{gpu_busy_percent}</code>  GPU usage percentage, not on every GPU</p>
+</li>
+<li>
+<p><code>{vram_used}</code>         VRAM used</p>
+</li>
+<li>
+<p><code>{vram_used_unit}</code>    VRAM used unit</p>
+</li>
+<li>
+<p><code>{vram_used_percent}</code> VRAM used percentage</p>
+</li>
+<li>
+<p><code>{vram_total}</code>        total VRAM</p>
+</li>
+<li>
+<p><code>{vram_total_unit}</code>   total VRAM unit</p>
+</li>
+<li>
+<p><code>{gtt_used}</code>          GTT used, system memory used by the GPU</p>
+</li>
+<li>
+<p><code>{gtt_used_unit}</code>     GTT used unit</p>
+</li>
+<li>
+<p><code>{gtt_used_percent}</code>  GTT used percentage</p>
+</li>
+<li>
+<p><code>{gtt_total}</code>         total GTT</p>
+</li>
+<li>
+<p><code>{gtt_total_unit}</code>    total GTT unit</p>
+<p>Run <code>python /path/to/amd_smi.py --list-fields</code> for a full list of
+supported field names. Not all supported field names will be usable.</p>
+</li>
+</ul>
+<p>Color thresholds:</p>
+<ul>
+<li><code>format_gpu</code>
+    <code>xxx</code>: print a color based on the value of AMD <code>xxx</code> field</li>
+</ul>
+<p>Requires:</p>
+<ul>
+<li><code>amdsmi</code> python library to query AMD devices</li>
+</ul>
+<p>Examples:</p>
+<pre><code># display used/total VRAM on dedicated GPUs
+amd_smi {
+    format_gpu = '{market_name} [\?color=temperature_edge '
+    format_gpu += '{temperature_edge}°C] '
+    format_gpu += '[\?color=vram_used_percent {vram_used_percent:.1f}%] '
+    format_gpu += '[{vram_used} {vram_used_unit}/{vram_total} {vram_total_unit}]'
+}
+
+# display used/total shared memory on integrated GPUs, their VRAM is small
+amd_smi {
+    format_gpu = '{market_name} [\?color=temperature_edge '
+    format_gpu += '{temperature_edge}°C] '
+    format_gpu += '[\?color=gtt_used_percent {gtt_used_percent:.1f}%] '
+    format_gpu += '[{gtt_used} {gtt_used_unit}/{gtt_total} {gtt_total_unit}]'
+}
+</code></pre>
+<p><strong>author</strong> lasers</p>
 <h2 id="apt_updates">apt_updates</h2>
 <p><img alt="apt_updates example 0" src="../screenshots/apt_updates-0.png" /></p>
 <p>Display number of pending updates for Debian based Distros.</p>
