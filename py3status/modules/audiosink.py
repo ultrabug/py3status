@@ -7,12 +7,12 @@ Configuration parameters:
     display_name_mapping: dictionary mapping devices names to display names
         (default {})
     format: display format for this module
-        (default '{audiosink}')
+        (default '{name}')
     sinks_to_ignore: list of devices names to ignore
         (default [])
 
 Format placeholders:
-    {audiosink} comma seperated list of (display) names of default sink(s)
+    {name} sink name, eg Dock
 
 Requires:
     pactl: control a running PulseAudio or PipeWire sound server
@@ -21,7 +21,7 @@ Examples:
 ```
 audiosink {
     display_name_mapping = {"Family 17h/19h HD Audio Controller Analog Stereo": "Int", "ThinkPad Dock USB Audio Analog Stereo": "Dock"}
-    format = r"{audiosink}"
+    format = "{name}"
     sinks_to_ignore = ["Renoir Radeon High Definition Audio Controller Digital Stereo (HDMI)"]
 }
 ```
@@ -43,8 +43,19 @@ class Py3status:
     # available configuration parameters
     cache_timeout = 10
     display_name_mapping = {}
-    format = r"{audiosink}"
+    format = "{name}"
     sinks_to_ignore = []
+
+    class Meta:
+        deprecated = {
+            "rename_placeholder": [
+                {
+                    "placeholder": "audiosink",
+                    "new": "name",
+                    "format_strings": ["format"],
+                }
+            ]
+        }
 
     def _get_display_name(self, name):
         if name in self.display_name_mapping:
@@ -74,7 +85,7 @@ class Py3status:
         return [x for x in state if x["is_active"] or x["name"] not in self.sinks_to_ignore]
 
     def _to_string(self, state):
-        return ", ".join([s["display_name"] for s in state if s["is_active"]])
+        return next((s["display_name"] for s in state if s["is_active"]), "")
 
     # activates the next devices following the first currently active device
     def _toggle(self, state):
@@ -85,14 +96,10 @@ class Py3status:
                 return
 
     def audiosink(self):
-        composites = [
-            {"full_text": self._to_string(self._get_state())},
-        ]
-        audiosink = self.py3.composite_create(composites)
-        cached_until = self.py3.time_in(self.cache_timeout)
+        name = self._to_string(self._get_state())
         return {
-            "cached_until": cached_until,
-            "full_text": self.py3.safe_format(self.format, {"audiosink": audiosink}),
+            "cached_until": self.py3.time_in(self.cache_timeout),
+            "full_text": self.py3.safe_format(self.format, {"name": name}),
         }
 
     def on_click(self, event):
