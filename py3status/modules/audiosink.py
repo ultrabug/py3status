@@ -15,7 +15,7 @@ Format placeholders:
     {audiosink} comma seperated list of (display) names of default sink(s)
 
 Requires:
-    pulseaudio: networked sound server
+    pactl: control a running PulseAudio or PipeWire sound server
 
 Examples:
 ```
@@ -36,6 +36,8 @@ int
 {'full_text': 'Int'}
 """
 
+import re
+
 
 class Py3status:
     # available configuration parameters
@@ -51,33 +53,25 @@ class Py3status:
 
     # returns list of (not ignored) audiosinks
     # each audiosink is given by the dictionary keys:
-    # - id: pulseaudio id of the device
+    # - id: sink name used by pactl
     # - name: device name
     # - display_name: display name as given by display_name_mapping
     # - is_active: boolean, if the device is currently the default output device
     def _get_state(self):
-        # The following command is a very dirty way of getting the required information from the pacmd text output.
-        # I'd love to see pulseaudio / pacmd support in jc, so this can be done more pretty.
-        pacmd_lines = self.py3.command_output(["pacmd", "list-sinks"]).splitlines()
-        sink_lines = [x for x in pacmd_lines if "device.description" in x or "index:" in x]
+        # not using `pactl --format=json`, it prints names with non-ASCII characters as (null)
+        sinks = self.py3.command_output(["pactl", "list", "sinks"])
+        default_sink = self.py3.command_output(["pactl", "get-default-sink"]).strip()
         state = [
             {
-                "id": int(sink_lines[i].split(":")[1]),
-                "name": sink_lines[i + 1].split('"')[1],
-                "is_active": ("*" in sink_lines[i]),
+                "id": sink_id,
+                "name": name,
+                "display_name": self._get_display_name(name),
+                "is_active": sink_id == default_sink,
             }
-            for i in range(0, len(sink_lines) - 1, 2)
+            for sink_id, name in re.findall(r"^\tName: (.*)\n\tDescription: (.*)$", sinks, re.M)
         ]
         # filter for not ignored (or active) devices
-        state = list(
-            filter(
-                lambda d: (d["name"] not in self.sinks_to_ignore) or d["is_active"],
-                state,
-            )
-        )
-        for d in state:
-            d["display_name"] = self._get_display_name(d["name"])
-        return state
+        return [x for x in state if x["is_active"] or x["name"] not in self.sinks_to_ignore]
 
     def _to_string(self, state):
         return ", ".join([s["display_name"] for s in state if s["is_active"]])
@@ -87,7 +81,7 @@ class Py3status:
         for i in range(len(state)):
             if state[i]["is_active"]:
                 sink_id = state[(i + 1) % len(state)]["id"]
-                self.py3.command_run(["pacmd", "set-default-sink", str(sink_id)])
+                self.py3.command_run(["pactl", "set-default-sink", sink_id])
                 return
 
     def audiosink(self):
