@@ -793,6 +793,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#drivetemp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        drivetemp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#dropboxd_status" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4019,6 +4030,86 @@ do_not_disturb {
 </li>
 </ul>
 <p><strong>author</strong> Andre Doser &lt;dosera AT tf.uni-freiburg.de&gt;</p>
+<h2 id="drivetemp">drivetemp</h2>
+<p><img alt="drivetemp example 0" src="../screenshots/drivetemp-0.png" /></p>
+<p><img alt="drivetemp example 1" src="../screenshots/drivetemp-1-device.png" /></p>
+<p>Display drive temperatures.</p>
+<p>Read drive temperatures natively from the kernel hwmon interface. SATA
+drives report through the drivetemp driver and NVMe drives report through
+the nvme driver. No daemon or subprocess is needed.</p>
+<p>Configuration parameters:</p>
+<ul>
+<li>
+<p><code>cache_timeout</code> refresh interval for this module <em>(default 10)</em></p>
+</li>
+<li>
+<p><code>format</code> display format for this module <em>(default '{format_drive}')</em></p>
+</li>
+<li>
+<p><code>format_drive</code> display format for drives
+    <em>(default '{name} [\?color=temp {temp}°C]')</em></p>
+</li>
+<li>
+<p><code>format_drive_separator</code> show separators between items;
+    booleans control native separators <em>(default ' ')</em></p>
+</li>
+<li>
+<p><code>thresholds</code> specify color thresholds to use for spinning hard disks
+    (rotational) and solid state drives (solid), or a list to use for all
+    drives <em>(default {'rotational': [(0, 'deepskyblue'), (25, 'good'),
+    (41, 'degraded'), (46, 'bad')], 'solid': [(0, 'good'), (70, 'degraded'),
+    (80, 'bad')]})</em></p>
+</li>
+</ul>
+<p>Format placeholders:</p>
+<ul>
+<li><code>{format_drive}</code> format for drives</li>
+</ul>
+<p>format_drive placeholders:</p>
+<ul>
+<li>
+<p><code>{name}</code> name, eg ADATA SP550</p>
+</li>
+<li>
+<p><code>{device}</code> device, eg sda, nvme0n1</p>
+</li>
+<li>
+<p><code>{temp}</code> temperature, eg 44</p>
+</li>
+</ul>
+<p>Color thresholds:</p>
+<ul>
+<li><code>xxx</code> print a color based on the value of <code>xxx</code> placeholder</li>
+</ul>
+<p>Bible of HDD failures:
+    Hard disk temperatures higher than 45°C led to higher failure rates.
+    Temperatures lower than 25°C led to higher failure rates as well.
+    Aging hard disk drives (3 years and older) were much more prone to
+    failure when their average temperatures were 40°C and higher.</p>
+<pre><code>Hard disk manufacturers often state the operating temperatures of
+their hard disk drives to be between 0°C to 60°C. This can be misleading
+because what they mean is that your hard disk will function at these
+temperatures, but it doesn't tell you anything about how long they are
+going to survive at this range.
+</code></pre>
+<p>Backblaze:
+    There is not a correlation between operating temperature and failure rates.
+    The one exception is the Seagate Barracuda 1.5TB drives, which fail slightly
+    more when they run warmer. As long as you run drives well within their
+    allowed range of operating temperatures, keeping them cooler doesn’t matter.
+    https://www.backblaze.com/blog/hard-drive-temperature-does-it-matter/</p>
+<p>Examples:</p>
+<pre><code># show device paths instead of names
+drivetemp {
+    format_drive = '[/dev/{device}|{name}] [\?color=temp {temp}°C]'
+}
+
+# show more colors
+drivetemp {
+    gradients = True
+}
+</code></pre>
+<p><strong>author</strong> lasers</p>
 <h2 id="dropboxd_status">dropboxd_status</h2>
 <p><img alt="dropboxd_status example 0" src="../screenshots/dropboxd_status-0.png" /></p>
 <p><img alt="dropboxd_status example 1" src="../screenshots/dropboxd_status-1-busy.png" /></p>
