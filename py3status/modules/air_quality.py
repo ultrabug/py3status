@@ -49,7 +49,7 @@ Format placeholders:
     {city_url} monitoring station url
     {dominentpol} dominant pollutant, eg pm25
     {idx} Unique ID for the city monitoring station, eg 7396
-    {time} epoch timestamp, eg 1510246800
+    {time} epoch timestamp, eg 1510268400
     {time_s} local timestamp, eg 2017-11-09 17:00:00
     {time_tz} local timezone, eg -06:00
     {iaqi_co}   individual score for pollutant carbon monoxide
@@ -165,6 +165,10 @@ class Py3status:
         return new_data
 
     def _manipulate(self, data):
+        # the epoch we get is the station's local time read as UTC
+        if data.get("time_iso"):
+            data["time"] = int(datetime.fromisoformat(data["time_iso"]).timestamp())
+
         for index_aqi, index_color, index_category in self.quality_thresholds:
             if data["aqi"] >= index_aqi:
                 data["category"] = index_category
