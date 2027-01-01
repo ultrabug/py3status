@@ -6,7 +6,7 @@ a white head, then a trail that fades as it ages, then nothing until the next
 drop. Drops vary in length and spacing, so every column rains at its own pace.
 
 Configuration parameters:
-    cache_timeout: refresh interval for this module (default 0.1)
+    cache_timeout: refresh interval for this module (default 0.2)
     color: specify a color to use, eg green or random (default 'lime')
     format: display format for this module (default '{matrix}')
     length: specify a number of columns to show (default 20)
@@ -57,6 +57,8 @@ from py3status.constants import COLOR_NAMES
 from py3status.formatter import expand_color
 
 LINES = 24  # cmatrix sizes streams and gaps by terminal height
+# cmatrix charset, minus pango markup characters
+CHARS = [chr(x) for x in range(33, 123) if chr(x) not in "&<>"]
 STRING_INVALID_COLOR = "invalid color"
 
 
@@ -64,7 +66,7 @@ class Py3status:
     """ """
 
     # available configuration parameters
-    cache_timeout = 0.1
+    cache_timeout = 0.2
     color = "lime"
     format = "{matrix}"
     length = 20
@@ -101,9 +103,7 @@ class Py3status:
                 column["spaces"] -= 1
             else:
                 length = randint(3, LINES - 1)
-                column.update(
-                    char=chr(randint(33, 122)), color="#FFFFFF", length=length, total=length
-                )
+                column.update(char=choice(CHARS), color="#FFFFFF", length=length, total=length)
             # rain falls in every other column like cmatrix
             matrix.append({"full_text": column["char"] + " "})
             if column["color"]:
