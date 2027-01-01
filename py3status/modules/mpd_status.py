@@ -95,10 +95,12 @@ def song_attr(song, attr):
             return "{}".format(int(song["pos"]) + 1)
         except (KeyError, ValueError):
             return ""
-    elif attr == "mtime":
-        return parse_mtime(song["last-modified"]).strftime("%c")
-    elif attr == "mdate":
-        return parse_mtime(song["last-modified"]).strftime("%x")
+    elif attr in ("mtime", "mdate"):
+        try:
+            mtime = parse_mtime(song["last-modified"])
+        except KeyError:
+            return ""
+        return mtime.strftime("%c" if attr == "mtime" else "%x")
 
     return song.get(attr, "")
 
