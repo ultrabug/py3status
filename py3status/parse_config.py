@@ -13,11 +13,11 @@ from py3status.constants import (
     RETIRED_MODULES,
 )
 from py3status.helpers import get_module_name
-from py3status.i3status.constants import I3S_TEXT_OPTIONS
 from py3status.i3status.helpers import (
     convert_option,
     is_i3status_module_name,
     is_i3status_single_name,
+    option_type,
     parse_text,
     translate_instance,
 )
@@ -658,9 +658,9 @@ class ConfigParser:
                     self.check_module_name(name)
                     self.current_module.append(name)
                 self.is_i3status_text = bool(
-                    name in I3S_TEXT_OPTIONS
-                    and self.current_module
+                    self.current_module
                     and is_i3status_module_name(self.current_module[-1])
+                    and option_type(self.current_module[-1], name) is str
                 )
                 value = self.assignment(token)
                 # order is treated specially to create a list
@@ -779,7 +779,7 @@ def process_config(config_path, py3_wrapper=None):
     # bool: keep it out of general so modules can't inherit it. py3status{} wins.
     general_separator = general_defaults.pop("separator", None)
     for key in ("colors", "interval"):
-        general_defaults[key] = convert_option(key, general_defaults[key])
+        general_defaults[key] = convert_option("general", key, general_defaults[key])
     config["general"] = general_defaults
     config[".output_separator"] = next(
         (s for s in (py3status_config.get("separator"), general_separator) if isinstance(s, str)),
@@ -862,7 +862,7 @@ def process_config(config_path, py3_wrapper=None):
             if not isinstance(v, ModuleDefinition):
                 fixed[k] = v
         if is_i3status_module_name(name):
-            fixed = {k: convert_option(k, v) for k, v in fixed.items()}
+            fixed = {k: convert_option(name, k, v) for k, v in fixed.items()}
             for key, value in translate_instance(name).items():
                 fixed.setdefault(key, value)
         return fixed

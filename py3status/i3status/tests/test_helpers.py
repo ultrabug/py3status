@@ -303,37 +303,37 @@ def test_format_pct_integer_conversion_of_non_finite_value_does_not_crash(value)
 
 
 @pytest.mark.parametrize(
-    "name, value, expected",
+    "module, option, value, expected",
     [
-        ("hide_seconds", "no", False),
-        ("hide_seconds", "Off", False),
-        ("hide_seconds", "false", False),
-        ("separator", "yes", True),
-        ("separator", "ON", True),
-        ("separator", "True", True),
-        ("separator", False, False),
-        ("max_threshold", "5", 5),
-        ("max_threshold", "0.5", 0.5),
-        ("max_threshold", "-1", -1),
-        ("max_characters", "0x10", 16),
-        ("max_characters", 3, 3),
+        ("battery 0", "hide_seconds", "no", False),
+        ("battery 0", "hide_seconds", "Off", False),
+        ("battery 0", "hide_seconds", "false", False),
+        ("load", "separator", "yes", True),
+        ("load", "separator", "ON", True),
+        ("load", "separator", "True", True),
+        ("load", "separator", False, False),
+        ("load", "max_threshold", "5", 5),
+        ("load", "max_threshold", "0.5", 0.5),
+        ("load", "max_threshold", "-1", -1),
+        ("read_file x", "max_characters", "0x10", 16),
+        ("read_file x", "max_characters", 3, 3),
         # min_width can be a text to measure
-        ("min_width", "100", 100),
-        ("min_width", "CPU: 100%", "CPU: 100%"),
-        ("align", "Right", "right"),
+        ("load", "min_width", "100", 100),
+        ("load", "min_width", "CPU: 100%", "CPU: 100%"),
+        ("load", "align", "Right", "right"),
         # can't be converted
-        ("hide_seconds", "maybe", "maybe"),
-        ("max_threshold", "", ""),
-        ("max_threshold", None, None),
+        ("battery 0", "hide_seconds", "maybe", "maybe"),
+        ("load", "max_threshold", "", ""),
+        ("load", "max_threshold", None, None),
         # text options keep their text
-        ("format", "no", "no"),
-        ("format", "5", "5"),
-        ("threshold_degraded", "10", "10"),
+        ("load", "format", "no", "no"),
+        ("load", "format", "5", "5"),
+        ("memory", "threshold_degraded", "10", "10"),
     ],
 )
-def test_convert_option(name, value, expected):
+def test_convert_option(module, option, value, expected):
     from py3status.i3status.helpers import convert_option
 
-    result = convert_option(name, value)
+    result = convert_option(module, option, value)
     assert result == expected
     assert type(result) is type(expected)

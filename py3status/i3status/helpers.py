@@ -5,6 +5,7 @@ Shared helpers for the native i3status-compatible modules.
 import contextlib
 import ctypes
 import glob
+import importlib
 import math
 import os
 import re
@@ -16,10 +17,9 @@ from py3status.helpers import get_module_name
 from py3status.i3status.constants import (
     DEFAULT_FORMAT_MODULE,
     DEFAULT_GENERAL_INTERVAL,
-    I3S_BOOL_OPTIONS,
     I3S_BOOLS,
     I3S_MODULE_NAMES,
-    I3S_NUMBER_OPTIONS,
+    I3S_OPTION_TYPES,
     I3S_SINGLE_NAMES,
 )
 
@@ -383,7 +383,23 @@ def instance_config_key(module_name):
     return _INSTANCE_CONFIG_KEYS.get(module_name)
 
 
-def convert_option(name, value):
+def option_type(module_name, option):
+    """
+    The type i3status reads an option as: bool, int, float or str. It is the type
+    of the module's default, where None is an unset text. Returns None if the
+    module has no such option, eg on_click.
+    """
+    if option in I3S_OPTION_TYPES:
+        return I3S_OPTION_TYPES[option]
+    name = get_module_name(module_name)
+    module = importlib.import_module(f"py3status.i3status.modules.{name}")
+    if not hasattr(module.Py3status, option):
+        return None
+    default = getattr(module.Py3status, option)
+    return str if default is None else type(default)
+
+
+def convert_option(module_name, option, value):
     """
     Convert a text value of a bool or number option as i3status does, eg
     hide_seconds = no or max_threshold = "5". Anything else, and text that
@@ -391,14 +407,15 @@ def convert_option(name, value):
     """
     if not isinstance(value, str):
         return value
-    if name in I3S_BOOL_OPTIONS:
+    if option == "align":
+        return value.lower()
+    kind = option_type(module_name, option)
+    if kind is bool:
         return I3S_BOOLS.get(value.lower(), value)
-    if name in I3S_NUMBER_OPTIONS:
+    if kind in (int, float):
         for convert in (int, lambda x: int(x, 0), float):
             with contextlib.suppress(ValueError):
                 return convert(value)
-    if name == "align":
-        return value.lower()
     return value
 
 

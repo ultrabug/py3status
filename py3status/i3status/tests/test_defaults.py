@@ -114,18 +114,29 @@ def test_default_matches_real_i3status(module_name, key, expected):
     assert getattr(cls, key) == expected
 
 
-def test_every_option_has_a_type():
-    from py3status.i3status.constants import (
-        I3S_BOOL_OPTIONS,
-        I3S_NUMBER_OPTIONS,
-        I3S_TEXT_OPTIONS,
-    )
+def test_option_type_is_the_type_of_the_default():
+    from py3status.i3status.helpers import option_type
 
     for module, defaults in REAL_I3STATUS_DEFAULTS.items():
-        for name, default in defaults.items():
-            if isinstance(default, bool):
-                assert name in I3S_BOOL_OPTIONS, (module, name)
-            elif isinstance(default, (int, float)):
-                assert name in I3S_NUMBER_OPTIONS, (module, name)
-            else:
-                assert name in I3S_TEXT_OPTIONS, (module, name)
+        for option, default in defaults.items():
+            expected = str if default is None else type(default)
+            assert option_type(module, option) is expected, (module, option)
+
+
+@pytest.mark.parametrize(
+    "module, option, expected",
+    [
+        ("cpu_usage", "path", str),
+        ("battery 0", "integer_battery_capacity", bool),
+        ("load", "separator", bool),
+        # py3status's own
+        ("load", "cache_timeout", None),
+        ("load", "format_module", None),
+        ("load", "on_click 1", None),
+        ("load", "color_bad", None),
+    ],
+)
+def test_option_type(module, option, expected):
+    from py3status.i3status.helpers import option_type
+
+    assert option_type(module, option) is expected
