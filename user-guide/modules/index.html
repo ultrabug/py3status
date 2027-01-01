@@ -683,6 +683,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cmatrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cmatrix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cmus" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2958,6 +2969,56 @@ clock {
 </code></pre>
 <p><strong>author</strong> tobes ultrabug</p>
 <p><strong>license</strong> BSD</p>
+<h2 id="cmatrix">cmatrix</h2>
+<p><img alt="cmatrix example 0" src="../screenshots/cmatrix-0.png" /></p>
+<p>Display falling characters like The Matrix.</p>
+<p>Inspired by cmatrix. Each column is one cell of a drop falling past the bar:
+    a white head, then a trail that fades as it ages, then nothing until the next
+    drop. Drops vary in length and spacing, so every column rains at its own pace.</p>
+<p>Configuration parameters:</p>
+<ul>
+<li>
+<p><code>cache_timeout</code> refresh interval for this module <em>(default 0.2)</em></p>
+</li>
+<li>
+<p><code>color</code> specify a color to use, eg green or random <em>(default 'lime')</em></p>
+</li>
+<li>
+<p><code>format</code> display format for this module <em>(default '{matrix}')</em></p>
+</li>
+<li>
+<p><code>length</code> specify a number of columns to show <em>(default 20)</em></p>
+</li>
+</ul>
+<p>Format placeholders:</p>
+<ul>
+<li><code>{matrix}</code> falling characters</li>
+</ul>
+<p>Examples:</p>
+<pre><code># show a wider matrix in amber
+cmatrix {
+    color = &quot;orange&quot;
+    length = 40
+}
+
+# colorize red, like cmatrix -C red
+cmatrix {
+    color = &quot;red&quot;
+}
+
+# pick a random color on startup
+cmatrix {
+    color = &quot;random&quot;
+}
+
+# colorize rainbow, like cmatrix -r
+rainbow {
+    cycle_time = 0.1
+    force = True
+    cmatrix {}
+}
+</code></pre>
+<p><strong>author</strong> lasers</p>
 <h2 id="cmus">cmus</h2>
 <p><img alt="cmus example 0" src="../screenshots/cmus-0.png" /></p>
 <p><img alt="cmus example 1" src="../screenshots/cmus-1-paused.png" /></p>
