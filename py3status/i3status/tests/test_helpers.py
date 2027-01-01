@@ -300,3 +300,40 @@ def test_format_pct_integer_conversion_of_non_finite_value_does_not_crash(value)
     from py3status.i3status.helpers import format_pct
 
     assert format_pct("%3d%s", value) == "  0%"
+
+
+@pytest.mark.parametrize(
+    "name, value, expected",
+    [
+        ("hide_seconds", "no", False),
+        ("hide_seconds", "Off", False),
+        ("hide_seconds", "false", False),
+        ("separator", "yes", True),
+        ("separator", "ON", True),
+        ("separator", "True", True),
+        ("separator", False, False),
+        ("max_threshold", "5", 5),
+        ("max_threshold", "0.5", 0.5),
+        ("max_threshold", "-1", -1),
+        ("max_characters", "0x10", 16),
+        ("max_characters", 3, 3),
+        # min_width can be a text to measure
+        ("min_width", "100", 100),
+        ("min_width", "CPU: 100%", "CPU: 100%"),
+        ("align", "Right", "right"),
+        # can't be converted
+        ("hide_seconds", "maybe", "maybe"),
+        ("max_threshold", "", ""),
+        ("max_threshold", None, None),
+        # text options keep their text
+        ("format", "no", "no"),
+        ("format", "5", "5"),
+        ("threshold_degraded", "10", "10"),
+    ],
+)
+def test_convert_option(name, value, expected):
+    from py3status.i3status.helpers import convert_option
+
+    result = convert_option(name, value)
+    assert result == expected
+    assert type(result) is type(expected)

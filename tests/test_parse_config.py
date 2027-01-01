@@ -346,3 +346,22 @@ def test_boolean_separator_is_never_the_output_separator(tmp_path):
 
 def test_no_separator_configured_leaves_it_to_the_output_format(tmp_path):
     assert _general(tmp_path, "")[".output_separator"] is None
+
+
+def test_i3status_option_values(tmp_path):
+    config = tmp_path / "config"
+    config.write_text(
+        'general { colors = no\n interval = "2"\n separator = " | " }\n'
+        'order += "load"\norder += "static_string"\n'
+        'load { max_threshold = "5"\n separator = off }\n'
+        'static_string { format = "x"\n separator = off\n max_threshold = "5" }\n'
+    )
+    result = parse_config.process_config(config)
+
+    assert result["general"]["colors"] is False
+    assert result["general"]["interval"] == 2
+    assert result["load"]["max_threshold"] == 5
+    assert result["load"]["separator"] is False
+    # other modules keep what the user wrote
+    assert result["static_string"]["separator"] == "off"
+    assert result["static_string"]["max_threshold"] == "5"

@@ -16,7 +16,10 @@ from py3status.helpers import get_module_name
 from py3status.i3status.constants import (
     DEFAULT_FORMAT_MODULE,
     DEFAULT_GENERAL_INTERVAL,
+    I3S_BOOL_OPTIONS,
+    I3S_BOOLS,
     I3S_MODULE_NAMES,
+    I3S_NUMBER_OPTIONS,
     I3S_SINGLE_NAMES,
 )
 
@@ -378,6 +381,25 @@ def instance_config_key(module_name):
     the section sets it explicitly.
     """
     return _INSTANCE_CONFIG_KEYS.get(module_name)
+
+
+def convert_option(name, value):
+    """
+    Convert a text value of a bool or number option as i3status does, eg
+    hide_seconds = no or max_threshold = "5". Anything else, and text that
+    can't be converted, eg min_width = "100%", is returned as it is.
+    """
+    if not isinstance(value, str):
+        return value
+    if name in I3S_BOOL_OPTIONS:
+        return I3S_BOOLS.get(value.lower(), value)
+    if name in I3S_NUMBER_OPTIONS:
+        for convert in (int, lambda x: int(x, 0), float):
+            with contextlib.suppress(ValueError):
+                return convert(value)
+    if name == "align":
+        return value.lower()
+    return value
 
 
 def translate_instance(name):

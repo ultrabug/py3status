@@ -14,6 +14,7 @@ from py3status.constants import (
 )
 from py3status.helpers import get_module_name
 from py3status.i3status.helpers import (
+    convert_option,
     is_i3status_module_name,
     is_i3status_single_name,
     translate_instance,
@@ -766,6 +767,8 @@ def process_config(config_path, py3_wrapper=None):
     # general{}'s separator is i3status's text between modules, not the per-module
     # bool: keep it out of general so modules can't inherit it. py3status{} wins.
     general_separator = general_defaults.pop("separator", None)
+    for key in ("colors", "interval"):
+        general_defaults[key] = convert_option(key, general_defaults[key])
     config["general"] = general_defaults
     config[".output_separator"] = next(
         (s for s in (py3status_config.get("separator"), general_separator) if isinstance(s, str)),
@@ -848,6 +851,7 @@ def process_config(config_path, py3_wrapper=None):
             if not isinstance(v, ModuleDefinition):
                 fixed[k] = v
         if is_i3status_module_name(name):
+            fixed = {k: convert_option(k, v) for k, v in fixed.items()}
             for key, value in translate_instance(name).items():
                 fixed.setdefault(key, value)
         return fixed
