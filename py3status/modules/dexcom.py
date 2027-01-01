@@ -114,7 +114,7 @@ class Py3status:
             self.py3.error(STRING_ERROR, timeout=self.seconds)
 
         data = {x: getattr(glucose_reading, x) for x in self.placeholders}
-        data["datetime"] = data["datetime"].isoformat()
+        data["datetime"] = data["datetime"].astimezone().isoformat()
         return data
 
     def _get_next_datetime(self, data):
