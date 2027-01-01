@@ -283,8 +283,8 @@ OWM_HUMIDITY = "//humidity"
 OWM_PRESSURE = "//pressure"
 OWM_RAIN = "//rain/1h"
 OWM_SNOW = "//snow/1h"
-OWM_SUNRISE = "//sys/sunrise"
-OWM_SUNSET = "//sys/sunset"
+OWM_SUNRISE = "//sunrise"
+OWM_SUNSET = "//sunset"
 OWM_TEMP_DAY = "//temp/day"
 OWM_TEMP_MAX = "//temp/max"
 OWM_TEMP_MIN = "//temp/min"
@@ -301,6 +301,8 @@ OWM_CURRENT_TEMP_MAX = "//main/temp_max"
 OWM_CURRENT_TEMP_MIN = "//main/temp_min"
 OWM_CURRENT_HUMIDITY = "//main/humidity"
 OWM_CURRENT_PRESSURE = "//main/pressure"
+OWM_CURRENT_SUNRISE = "//sys/sunrise"
+OWM_CURRENT_SUNSET = "//sys/sunset"
 
 # Units constants
 RAIN_UNITS = {"mm", "cm", "in"}
@@ -778,7 +780,8 @@ class Py3status:
 
     def _format_sunrise(self, wthr):
         # Get the time for sunrise (default is the start of time)
-        dt = datetime.datetime.fromtimestamp(self._jpath(wthr, OWM_SUNRISE, 0))
+        sunrise = self._jpath(wthr, OWM_SUNRISE, self._jpath(wthr, OWM_CURRENT_SUNRISE, 0))
+        dt = datetime.datetime.fromtimestamp(sunrise)
 
         # Format the sunrise
         replaced = dt.strftime(self.format_sunrise)
@@ -786,7 +789,8 @@ class Py3status:
 
     def _format_sunset(self, wthr):
         # Get the time for sunset (default is the start of time)
-        dt = datetime.datetime.fromtimestamp(self._jpath(wthr, OWM_SUNSET, 0))
+        sunset = self._jpath(wthr, OWM_SUNSET, self._jpath(wthr, OWM_CURRENT_SUNSET, 0))
+        dt = datetime.datetime.fromtimestamp(sunset)
 
         # Format the sunset
         replaced = dt.strftime(self.format_sunset)
