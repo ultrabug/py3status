@@ -445,9 +445,11 @@ class Py3status:
             if event["start"].get("date") is not None:
                 start_dt = self._gstr_to_date(event["start"].get("date"))
                 end_dt = self._gstr_to_date(event["end"].get("date"))
+                # all day events end at midnight after their last day
+                last_day = end_dt - datetime.timedelta(days=1)
             else:
                 start_dt = self._gstr_to_datetime(event["start"].get("dateTime"))
-                end_dt = self._gstr_to_datetime(event["end"].get("dateTime"))
+                last_day = end_dt = self._gstr_to_datetime(event["end"].get("dateTime"))
 
             if end_dt < datetime.datetime.now().astimezone():
                 continue
@@ -456,7 +458,7 @@ class Py3status:
             event_dict["end_time"] = self._datetime_to_str(end_dt, self.format_time)
 
             event_dict["start_date"] = self._datetime_to_str(start_dt, self.format_date)
-            event_dict["end_date"] = self._datetime_to_str(end_dt, self.format_date)
+            event_dict["end_date"] = self._datetime_to_str(last_day, self.format_date)
 
             time_delta = self._delta_time(start_dt)
             if time_delta["days"] < 0:
