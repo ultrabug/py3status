@@ -371,7 +371,7 @@ class Py3status:
 
     def _gstr_to_datetime(self, date_time_str):
         """Returns a datetime object from calendar date/time string."""
-        return datetime.datetime.fromisoformat(date_time_str.replace("Z", "+00:00"))
+        return datetime.datetime.fromisoformat(date_time_str.replace("Z", "+00:00")).astimezone()
 
     def _datetime_to_str(self, date_time, dt_format):
         """Returns a strftime formatted string from a datetime object."""
