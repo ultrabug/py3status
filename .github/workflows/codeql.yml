@@ -35,6 +35,10 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           queries: +security-and-quality
+          # its name makes CodeQL take it for Python's own time module
+          config: |
+            paths-ignore:
+              - py3status/i3status/modules/time.py
 
       - name: Autobuild
         uses: github/codeql-action/autobuild@54f647b7e1bb85c95cddabcd46b0c578ec92bc1a # v4.36.3
