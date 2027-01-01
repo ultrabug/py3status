@@ -50,6 +50,41 @@ static_string {
 
 
 @pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("10%", "10%"),
+        ("5M", "5M"),
+        ("1.5G", "1.5G"),
+        ("0x10", "0x10"),
+        ("1e9", 1e9),
+        ("-1e-3", -1e-3),
+        ("/proc/stat", "/proc/stat"),
+        ("~/file.txt", "~/file.txt"),
+        ("-5", -5),
+        ("1.50", 1.5),
+        ("-.5", -0.5),
+        ("[1, 2.5, /tmp]", [1, 2.5, "/tmp"]),
+        ("{1: 2}", {1: 2}),
+        ("(0, 10)", (0, 10)),
+    ],
+)
+def test_unquoted_value(text, expected):
+    parser = parse_config.ConfigParser(f"memory {{\n a = {text}\n b = 1\n}}\n", None)
+    parser.parse()
+
+    # the next setting is still read
+    assert parser.config["memory"] == {"a": expected, "b": 1}
+
+
+@pytest.mark.parametrize("title", ["/", "/home", "/mnt/my-disk_1.5"])
+def test_unquoted_path_as_section_title(title):
+    parser = parse_config.ConfigParser(f"disk {title} {{\n format = '%free'\n}}\n", None)
+    parser.parse()
+
+    assert parser.config == {f"disk {title}": {"format": "%free"}}
+
+
+@pytest.mark.parametrize(
     ("payload", "expected"),
     [
         (CONFIG.replace("café", "cafe").encode("ascii"), "cafe"),

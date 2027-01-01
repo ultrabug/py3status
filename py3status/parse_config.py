@@ -147,6 +147,8 @@ class ConfigParser:
         r'("(?:[^"\\]|\\.)*")'  # double quoted string
         r"|('(?:[^'\\]|\\.)*')"  # single quoted string
         r"|([a-z_][a-z0-9_\-]*(:[a-z0-9_]+)?)"  # token
+        r"|(-?[\d.]*\d[\d.]*[a-z%][\w.%+\-]*)"  # starts with a number, eg 10% 5M 1e9
+        r"|([/~][^\s\"'#()[\]{},=]*)"  # path, eg disk /home
         r"|(-?\d+\.\d*)|(-?\.\d+)"  # float
         r"|(-?\d+)"  # int
         ")"
