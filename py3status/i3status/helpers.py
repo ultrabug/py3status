@@ -402,6 +402,55 @@ def convert_option(name, value):
     return value
 
 
+# what libconfuse replaces in a double quoted string, plus our own unicode escapes
+_TEXT_ESCAPES = re.compile(
+    rb"\\(?P<octal>[0-3]?[0-7]{1,2})"
+    rb"|\\x(?P<hex>[0-9A-Fa-f]{1,2})"
+    rb"|(?P<unicode>\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8}|\\N\{[^}]+\})"
+    rb"|\\(?P<char>.)"
+    rb"|\$\{(?P<env>[^}]*)\}"
+)
+
+_TEXT_CHARS = {
+    b"a": b"\a",
+    b"b": b"\b",
+    b"e": b"\x1b",
+    b"f": b"\f",
+    b"n": b"\n",
+    b"r": b"\r",
+    b"t": b"\t",
+    b"v": b"\v",
+}
+
+
+def _replace_text_escape(match):
+    if match["octal"]:
+        return bytes([int(match["octal"], 8)])
+    if match["hex"]:
+        return bytes([int(match["hex"], 16)])
+    if match["unicode"]:
+        return match["unicode"].decode("unicode-escape").encode()
+    if match["char"]:
+        return _TEXT_CHARS.get(match["char"], match["char"])
+    name, _, default = match["env"].decode().partition(":-")
+    return os.environ.get(name, default).encode()
+
+
+def parse_text(value):
+    r"""
+    Read the value of a text option as written in the config, as i3status does.
+    Without quotes it is kept as it is, eg 5, 1.50 or none. Double quotes allow
+    escapes like \n and \x41, and environment variables like ${HOME}.
+    """
+    if len(value) > 1 and value[0] == value[-1] == '"':
+        # bytes, as \xc3\xa9 is one character
+        text = _TEXT_ESCAPES.sub(_replace_text_escape, value[1:-1].encode())
+        return text.decode(errors="replace")
+    if len(value) > 1 and value[0] == value[-1] == "'":
+        return re.sub(r"\\(['\\])", r"\1", value[1:-1])
+    return value
+
+
 def translate_instance(name):
     """
     Given an i3status order-entry (eg 'disk /home', 'battery 0',

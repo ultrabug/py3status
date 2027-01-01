@@ -38,6 +38,43 @@ I3S_NUMBER_OPTIONS = [
     "separator_block_width",
 ]
 
+# options i3status always reads as text, eg format = 5 or format = none
+I3S_TEXT_OPTIONS = [
+    "device",
+    "format",
+    "format_above_degraded_threshold",
+    "format_above_threshold",
+    "format_bad",
+    "format_below_threshold",
+    "format_bitrate",
+    "format_degraded",
+    "format_down",
+    "format_muted",
+    "format_noise",
+    "format_not_mounted",
+    "format_percentage",
+    "format_quality",
+    "format_signal",
+    "format_time",
+    "format_up",
+    "locale",
+    "memory_used_method",
+    "mixer",
+    "path",
+    "pidfile",
+    "prefix_type",
+    "status_bat",
+    "status_chr",
+    "status_full",
+    "status_idle",
+    "status_unk",
+    "threshold_critical",
+    "threshold_degraded",
+    "threshold_type",
+    "timezone",
+    "unit",
+]
+
 # what libconfuse, i3status's config parser, takes as a bool
 I3S_BOOLS = {"true": True, "on": True, "yes": True, "false": False, "off": False, "no": False}
 

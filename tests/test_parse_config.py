@@ -365,3 +365,63 @@ def test_i3status_option_values(tmp_path):
     # other modules keep what the user wrote
     assert result["static_string"]["separator"] == "off"
     assert result["static_string"]["max_threshold"] == "5"
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        ("5", "5"),
+        ("1.50", "1.50"),
+        ("007", "007"),
+        ("true", "true"),
+        ("none", "none"),
+        ("None", "None"),
+        ("10%", "10%"),
+        ('""', ""),
+        ('"5"', "5"),
+        (r'"a\nb"', "a\nb"),
+        (r'"a\tb"', "a\tb"),
+        (r'"\x41\101"', "AA"),
+        (r'"\xc3\xa9"', "é"),
+        (r'"a\\nb"', r"a\nb"),
+        (r'"\"a\""', '"a"'),
+        (r'"\%a"', "%a"),
+        (r'"♪ \u0394 \N{GREEK CAPITAL LETTER DELTA}"', "♪ Δ Δ"),
+        (r'"\user"', "user"),
+        ('"${I3S_TEST}/b"', "/a/b"),
+        ('"${I3S_UNSET}b"', "b"),
+        ('"${I3S_UNSET:-a}b"', "ab"),
+        (r"'a\nb'", r"a\nb"),
+        (r"'it\'s \\'", "it's \\"),
+        ("'${I3S_TEST}'", "${I3S_TEST}"),
+        ('("a\\n" "b")', "a\nb"),
+        ("env(I3S_NUMBER)", "1.50"),
+    ],
+)
+def test_i3status_text_option(monkeypatch, value, expected):
+    monkeypatch.setenv("I3S_TEST", "/a")
+    monkeypatch.setenv("I3S_NUMBER", "1.50")
+    monkeypatch.delenv("I3S_UNSET", raising=False)
+    parser = parse_config.ConfigParser(f"load {{\n format = {value}\n}}\n", None)
+    parser.parse()
+    assert parser.config["load"]["format"] == expected
+
+
+def test_i3status_text_option_leaves_others_alone():
+    config = r"""
+load { format = "a\nb"
+ format_module = "\?color=bad {output}\n"
+ cache_timeout = 5
+ on_click 1 = "exec echo \n" }
+static_string { format = "\?color=bad a\n"
+ path = none }
+"""
+    parser = parse_config.ConfigParser(config, None)
+    parser.parse()
+    assert parser.config["load"] == {
+        "format": "a\nb",
+        "format_module": r"\?color=bad {output}\n",
+        "cache_timeout": 5,
+        "on_click 1": r"exec echo \n",
+    }
+    assert parser.config["static_string"] == {"format": r"\?color=bad a\n", "path": None}

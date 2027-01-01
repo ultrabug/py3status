@@ -13,10 +13,12 @@ from py3status.constants import (
     RETIRED_MODULES,
 )
 from py3status.helpers import get_module_name
+from py3status.i3status.constants import I3S_TEXT_OPTIONS
 from py3status.i3status.helpers import (
     convert_option,
     is_i3status_module_name,
     is_i3status_single_name,
+    parse_text,
     translate_instance,
 )
 from py3status.private import PrivateBase64, PrivateHide
@@ -170,6 +172,7 @@ class ConfigParser:
         self.raw = config.split("\n")
         self.container_modules = []
         self.anon_count = 0
+        self.is_i3status_text = False
 
     def notify_user(self, error):
         if self.py3_wrapper:
@@ -316,6 +319,9 @@ class ConfigParser:
         """
         Converts to actual value, or remains as string.
         """
+        if self.is_i3status_text:
+            return parse_text(value)
+
         # ensure any escape sequences are converted to text
         value = self.escape_sequence_fix(value)
 
@@ -651,6 +657,11 @@ class ConfigParser:
                         self.check_child_friendly(self.current_module[-1])
                     self.check_module_name(name)
                     self.current_module.append(name)
+                self.is_i3status_text = bool(
+                    name in I3S_TEXT_OPTIONS
+                    and self.current_module
+                    and is_i3status_module_name(self.current_module[-1])
+                )
                 value = self.assignment(token)
                 # order is treated specially to create a list
                 if self.level == 1 and name == "order":

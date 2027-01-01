@@ -114,8 +114,12 @@ def test_default_matches_real_i3status(module_name, key, expected):
     assert getattr(cls, key) == expected
 
 
-def test_bool_and_number_options_are_converted():
-    from py3status.i3status.constants import I3S_BOOL_OPTIONS, I3S_NUMBER_OPTIONS
+def test_every_option_has_a_type():
+    from py3status.i3status.constants import (
+        I3S_BOOL_OPTIONS,
+        I3S_NUMBER_OPTIONS,
+        I3S_TEXT_OPTIONS,
+    )
 
     for module, defaults in REAL_I3STATUS_DEFAULTS.items():
         for name, default in defaults.items():
@@ -123,5 +127,5 @@ def test_bool_and_number_options_are_converted():
                 assert name in I3S_BOOL_OPTIONS, (module, name)
             elif isinstance(default, (int, float)):
                 assert name in I3S_NUMBER_OPTIONS, (module, name)
-            elif isinstance(default, str):
-                assert name not in I3S_BOOL_OPTIONS + I3S_NUMBER_OPTIONS, (module, name)
+            else:
+                assert name in I3S_TEXT_OPTIONS, (module, name)
