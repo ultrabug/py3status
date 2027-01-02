@@ -116,7 +116,7 @@ class Py3status:
         # filter for not ignored (or active) devices
         return [x for x in state if x["is_active"] or x["name"] not in self.sinks_to_ignore]
 
-    def _to_string(self, state):
+    def _get_active_name(self, state):
         return next((s["display_name"] for s in state if s["is_active"]), "")
 
     # activates the next devices following the first currently active device
@@ -128,7 +128,7 @@ class Py3status:
                 return
 
     def audiosink(self):
-        name = self._to_string(self._get_state())
+        name = self._get_active_name(self._get_state())
         return {
             "cached_until": self.py3.CACHE_FOREVER,
             "full_text": self.py3.safe_format(self.format, {"name": name}),
