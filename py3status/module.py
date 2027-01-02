@@ -5,38 +5,24 @@ import time
 from importlib import import_module
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
-from random import randint
 from types import FunctionType
 
 from py3status.composite import Composite
-from py3status.constants import MARKUP_LANGUAGES, ON_ERROR_VALUES, POSITIONS
+from py3status.constants import ON_ERROR_VALUES
 from py3status.formatter import Formatter
 from py3status.log import module_logger_name
+from py3status.module_options import ModuleOptions, make_quotes, resolve_resources
 from py3status.profiling import profile
 from py3status.py3 import ModuleErrorException, Py3
 
 
-def make_quotes(options):
-    x = [f"`{x}`" for x in options]
-    if len(x) > 2:
-        x = [", ".join(x[:-1]), x[-1]]
-    return " or ".join(x)
-
-
 def _exec_file(name, path):
     """
-    Run the file at path as module `name`, as the deprecated loader.load_module()
-    did: a new module sits in sys.modules while it runs, and is taken back out if
-    running it fails; a name already in sys.modules is run again in that module.
+    Run the file at path as a new module `name`, as the deprecated loader.load_module()
+    did for a name not yet in sys.modules: the module sits in sys.modules while it
+    runs, and is taken back out if running it fails, so no half-loaded module is left.
     """
     spec = spec_from_file_location(name, path)
-    module = sys.modules.get(name)
-    if module is not None:
-        module.__spec__ = spec
-        module.__loader__ = spec.loader
-        module.__file__ = spec.origin
-        spec.loader.exec_module(module)
-        return module
     module = module_from_spec(spec)
     sys.modules[name] = module
     try:
@@ -61,7 +47,6 @@ class Module:
         We need quite some stuff to occupy ourselves don't we ?
         """
         self.allow_config_clicks = True
-        self.allow_urgent = None
         self.cache_time = None
         self.click_events = False
         self.config = py3_wrapper.config
@@ -84,7 +69,6 @@ class Module:
         self.testing = self.config.get("testing")
         self.force_update_count = 0
         self.urgent = False
-        self.i3bar_gaps_urgent_options = {}
 
         # create a nice name for the module that matches what the module is
         # called in the user config
@@ -138,7 +122,18 @@ class Module:
         """
         if filepath.suffix != ".py":
             return None
-        py_mod = _exec_file(filepath.stem, filepath.as_posix())
+        name = filepath.stem
+        marker = "__py3status_file__"  # marks the modules we loaded
+        existing = sys.modules.get(name)
+        if existing is not None and not getattr(existing, marker, False):
+            # something we didn't load owns this name (eg the stdlib time vs a
+            # user's time.py): running the file over it would break it
+            name = f"py3status_{name}"
+        # a file we loaded earlier under this name is simply replaced, so a
+        # later module of the same name overwrites the earlier one
+        sys.modules.pop(name, None)
+        py_mod = _exec_file(name, filepath.as_posix())
+        setattr(py_mod, marker, True)
         klass = getattr(py_mod, cls.EXPECTED_CLASS, None)
         return klass() if klass is not None else None
 
@@ -314,112 +309,10 @@ class Module:
         Set universal module options to be interpreted by i3bar
         https://i3wm.org/i3status/manpage.html#_universal_module_options
         """
-        self.i3bar_module_options = {}
-        self.i3bar_gaps_module_options = {}
-        self.py3status_module_options = {}
         fn = self._py3_wrapper.get_config_attribute
-
-        # i3bar
-        min_width = fn(self.module_full_name, "min_width")
-        if not hasattr(min_width, "none_setting"):
-            if not isinstance(min_width, (int, str)):
-                err = "Invalid `min_width` attribute, should be an int or string. "
-                err += f"Got `{min_width}`."
-                raise TypeError(err)
-            self.i3bar_module_options["min_width"] = min_width
-
-            align = fn(self.module_full_name, "align")
-            if not hasattr(align, "none_setting"):
-                if align not in POSITIONS:
-                    err = "Invalid `align` attribute, should be "
-                    err += make_quotes(POSITIONS)
-                    err += f". Got `{align}`."
-                    raise ValueError(err)
-                self.i3bar_module_options["align"] = align
-
-        separator = fn(self.module_full_name, "separator")
-        if not hasattr(separator, "none_setting"):
-            # HACK: separator is a valid setting in the general section
-            # of the configuration. but it's a string, not a boolean.
-            # revisit how i3status and py3status differ in this regard.
-            # if not isinstance(separator, bool):
-
-            #     err = "Invalid `separator` attribute, should be a boolean. "
-            #     err += f"Got `{separator}`."
-            #     raise TypeError(err)
-            # self.i3bar_module_options["separator"] = separator
-            if isinstance(separator, bool):
-                self.i3bar_module_options["separator"] = separator
-
-        separator_block_width = fn(self.module_full_name, "separator_block_width")
-        if not hasattr(separator_block_width, "none_setting"):
-            if not isinstance(separator_block_width, int):
-                err = "Invalid `separator_block_width` attribute, "
-                err += "should be an int. "
-                err += f"Got `{separator_block_width}`."
-                raise TypeError(err)
-            self.i3bar_module_options["separator_block_width"] = separator_block_width
-
-        # i3bar_gaps
-        background = fn(self.module_full_name, "background")
-        if not hasattr(background, "none_setting"):
-            color = self.module_class.py3._get_color(background)
-            if not color:
-                err = "Invalid `background` attribute should be a color. "
-                err += f"Got `{background}`."
-                raise ValueError(err)
-            self.i3bar_gaps_module_options["background"] = color
-
-        border = fn(self.module_full_name, "border")
-        if not hasattr(border, "none_setting"):
-            color = self.module_class.py3._get_color(border)
-            if not color:
-                err = "Invalid `border` attribute, should be a color. "
-                err += f"Got `{border}`."
-                raise ValueError(err)
-            self.i3bar_gaps_module_options["border"] = color
-
-            borders = ["top", "right", "bottom", "left"]
-            for name in ["border_" + x for x in borders]:
-                param = fn(self.module_full_name, name)
-                if hasattr(param, "none_setting"):
-                    param = 1
-                elif not isinstance(param, int):
-                    err = f"Invalid `{name}` attribute, "
-                    err += "should be an int. "
-                    err += f"Got `{param}`."
-                    raise TypeError(err)
-                self.i3bar_gaps_module_options[name] = param
-
-        # py3status
-        min_length = fn(self.module_full_name, "min_length")
-        if not hasattr(min_length, "none_setting"):
-            if not isinstance(min_length, int):
-                err = "Invalid `min_length` attribute, should be an int. "
-                err += f"Got `{min_length}`."
-                raise TypeError(err)
-            self.py3status_module_options["min_length"] = min_length
-            self.random_int = randint(0, 1)
-
-            position = fn(self.module_full_name, "position")
-            if not hasattr(position, "none_setting"):
-                if position not in POSITIONS:
-                    err = "Invalid `position` attribute, should be "
-                    err += make_quotes(POSITIONS)
-                    err += f". Got `{position}`."
-                    raise ValueError(err)
-                self.py3status_module_options["position"] = position
-
-        # i3bar, py3status
-        markup = fn(self.module_full_name, "markup")
-        if not hasattr(markup, "none_setting"):
-            if markup not in MARKUP_LANGUAGES:
-                err = "Invalid `markup` attribute, should be "
-                err += make_quotes(MARKUP_LANGUAGES)
-                err += f". Got `{markup}`."
-                raise ValueError(err)
-            self.i3bar_module_options["markup"] = markup
-            self.py3status_module_options["markup"] = markup
+        self.options = ModuleOptions(
+            lambda name: fn(self.module_full_name, name), self.module_class.py3
+        )
 
     def process_composite(self, response):
         """
@@ -447,106 +340,15 @@ class Module:
             err = 'conflicting "full_text" and "composite" in response'
             raise Exception(err)
 
-        # set markup
-        if "markup" in self.py3status_module_options:
-            markup = self.py3status_module_options["markup"]
-            for item in composite:
-                item["markup"] = markup
-
-        # set universal options on last component
-        composite[-1].update(self.i3bar_module_options)
-        # update all components
-        color = response.get("color")
-        urgent = response.get("urgent")
-        composite_length = len(response["composite"]) - 1
-        for index, item in enumerate(response["composite"]):
-            # validate the response
-            if "full_text" not in item:
-                raise KeyError('missing "full_text" key in response')
+        def name(index, item):
             # make sure all components have a name
-            if "name" not in item:
-                instance_index = item.get("index", index)
-                item["instance"] = f"{self.module_inst} {instance_index}"
-                item["name"] = self.module_name
-            # hide separator for all inner components unless existing
-            if index != composite_length:
-                if "separator" not in item:
-                    item["separator"] = False
-                    item["separator_block_width"] = 0
-            # If a color was supplied for the composite and a composite
-            # part does not supply a color, use the composite color.
-            if color and "color" not in item:
-                item["color"] = color
-            # Remove any none color from our output
-            if hasattr(item.get("color"), "none_setting"):
-                del item["color"]
+            instance_index = item.get("index", index)
+            item["instance"] = f"{self.module_inst} {instance_index}"
+            item["name"] = self.module_name
 
-            # set background and border colors. set left/right border widths
-            # only on first/last composites and no border width for inner
-            # composites or we will see border lines between composites.
-            for key, value in self.i3bar_gaps_module_options.items():
-                if (key == "border_left" and index != 0) or (
-                    key == "border_right" and index != composite_length
-                ):
-                    item[key] = 0
-                else:
-                    item[key] = value
-
-            # set urgent based on available user-defined settings
-            if not self.allow_urgent:
-                if "urgent" in item:
-                    del item["urgent"]
-            elif urgent:
-                if self.i3bar_gaps_urgent_options:
-                    # set background and border colors. set left/right border widths
-                    # only on first/last composites and no border width for inner
-                    # composites or we will see border lines between composites.
-                    for key, value in self.i3bar_gaps_urgent_options.items():
-                        if (key == "border_left" and index != 0) or (
-                            key == "border_right" and index != composite_length
-                        ):
-                            item[key] = 0
-                        elif key == "foreground":
-                            item["color"] = value
-                        else:
-                            item[key] = value
-                    if "urgent" in item:
-                        del item["urgent"]
-                else:
-                    item["urgent"] = urgent
-
-        # set min_length
-        if "min_length" in self.py3status_module_options:
-            min_length = self.py3status_module_options["min_length"]
-
-            # get length, skip if length exceeds min_length
-            length = sum(len(x["full_text"]) for x in response["composite"])
-            if length >= min_length:
-                return
-
-            # sometimes we go under min_length to pad both side evenly,
-            # we will add extra space on either side to honor min_length
-            padding = min_length // 2 - length // 2
-            offset = min_length - ((padding * 2) + length)
-
-            # set position
-            position = self.py3status_module_options.get("position", "left")
-            if position == "center":
-                left = right = " " * padding
-                if self.random_int:
-                    left += " " * offset
-                else:
-                    right += " " * offset
-            elif position == "left":
-                left, right = "", " " * (padding * 2 + offset)
-            elif position == "right":
-                right, left = "", " " * (padding * 2 + offset)
-
-            # padding
-            if left:
-                response["composite"][0]["full_text"] = left + response["composite"][0]["full_text"]
-            if right:
-                response["composite"][-1]["full_text"] += right
+        self.options.process_composite(
+            response["composite"], response.get("color"), response.get("urgent"), name
+        )
 
     def load_methods(self, module, discoverable_modules):
         """
@@ -616,27 +418,9 @@ class Module:
                 module = self.module_full_name
                 resources = fn(module, "resources")
                 if not hasattr(resources, "none_setting"):
-                    exception = True
-                    if isinstance(resources, list):
-                        exception = False
-                        for resource in resources:
-                            if not isinstance(resource, tuple) or len(resource) != 3:
-                                exception = True
-                                break
-                    if exception:
-                        err = "Invalid `resources` attribute, "
-                        err += "should be a list of 3-tuples. "
-                        raise TypeError(err)
-
-                    from fnmatch import fnmatch
-
-                    for resource in resources:
-                        key, resource, value = resource
-                        for setting in self.config["resources"]:
-                            if fnmatch(setting, resource):
-                                value = self.config["resources"][setting]
-                                break
-                        self.config["py3_config"][module][key] = value
+                    self.config["py3_config"][module].update(
+                        resolve_resources(resources, self.config["resources"])
+                    )
 
             # process any deprecated configuration settings
             try:
@@ -771,12 +555,6 @@ class Module:
                     trigger_action = getattr(self.module_class, param)
                     self.add_udev_trigger(trigger_action, param[8:])
 
-            # allow_urgent
-            param = fn(self.module_full_name, "allow_urgent")
-            if hasattr(param, "none_setting"):
-                param = True
-            self.allow_urgent = param
-
             # on_error
             param = fn(self.module_full_name, "on_error")
             if hasattr(param, "none_setting"):
@@ -786,48 +564,6 @@ class Module:
                 err += "{}. Got `{}`.".format(make_quotes(ON_ERROR_VALUES), param)
                 raise ValueError(err)
             self.on_error = param
-
-            # urgent background
-            urgent_background = fn(self.module_full_name, "urgent_background")
-            if not hasattr(urgent_background, "none_setting"):
-                color = self.module_class.py3._get_color(urgent_background)
-                if not color:
-                    err = "Invalid `urgent_background` attribute, should be "
-                    err += f"a color. Got `{urgent_background}`."
-                    raise ValueError(err)
-                self.i3bar_gaps_urgent_options["background"] = color
-
-            # urgent foreground
-            urgent_foreground = fn(self.module_full_name, "urgent_foreground")
-            if not hasattr(urgent_foreground, "none_setting"):
-                color = self.module_class.py3._get_color(urgent_foreground)
-                if not color:
-                    err = "Invalid `urgent_foreground` attribute, should be "
-                    err += f"a color. Got `{urgent_foreground}`."
-                    raise ValueError(err)
-                self.i3bar_gaps_urgent_options["foreground"] = color
-
-            # urgent urgent_borders
-            urgent_border = fn(self.module_full_name, "urgent_border")
-            if not hasattr(urgent_border, "none_setting"):
-                color = self.module_class.py3._get_color(urgent_border)
-                if not color:
-                    err = "Invalid `urgent_border` attribute, should be a color. "
-                    err += f"Got `{urgent_border}`."
-                    raise ValueError(err)
-                self.i3bar_gaps_urgent_options["border"] = color
-
-                urgent_borders = ["top", "right", "bottom", "left"]
-                for name in ["urgent_border_" + x for x in urgent_borders]:
-                    param = fn(self.module_full_name, name)
-                    if hasattr(param, "none_setting"):
-                        param = 1
-                    elif not isinstance(param, int):
-                        err = f"Invalid `{name}` attribute, "
-                        err += "should be an int. "
-                        err += f"Got `{param}`."
-                        raise TypeError(err)
-                    self.i3bar_gaps_urgent_options[name[7:]] = param
 
             # get the available methods for execution
             for method in sorted(dir(class_inst)):
@@ -945,11 +681,8 @@ class Module:
                         # Remove any none color from our output
                         if hasattr(response.get("color"), "none_setting"):
                             del response["color"]
-                        # remove urgent if not allowed
-                        if not self.allow_urgent and "urgent" in response:
-                            del response["urgent"]
                         # set universal module options in response
-                        response.update(self.i3bar_module_options)
+                        self.options.process_simple(response)
                         response["instance"] = self.module_inst
                         response["name"] = self.module_name
                         self.output = response
