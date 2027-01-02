@@ -78,7 +78,8 @@ from py3status.composite import Composite
 
 def song_attr(song, attr):
     def parse_mtime(date_str):
-        return datetime.datetime.strptime(date_str, "%Y-%m-%dT%H:%M:%SZ")
+        date = datetime.datetime.strptime(date_str, "%Y-%m-%dT%H:%M:%SZ")
+        return date.replace(tzinfo=datetime.timezone.utc).astimezone()
 
     if attr == "time":
         try:
@@ -94,10 +95,12 @@ def song_attr(song, attr):
             return "{}".format(int(song["pos"]) + 1)
         except (KeyError, ValueError):
             return ""
-    elif attr == "mtime":
-        return parse_mtime(song["last-modified"]).strftime("%c")
-    elif attr == "mdate":
-        return parse_mtime(song["last-modified"]).strftime("%x")
+    elif attr in ("mtime", "mdate"):
+        try:
+            mtime = parse_mtime(song["last-modified"])
+        except KeyError:
+            return ""
+        return mtime.strftime("%c" if attr == "mtime" else "%x")
 
     return song.get(attr, "")
 

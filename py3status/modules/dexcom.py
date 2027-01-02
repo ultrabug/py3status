@@ -60,7 +60,7 @@ SAMPLE OUTPUT
 ]
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from pydexcom import Dexcom
 
@@ -114,13 +114,13 @@ class Py3status:
             self.py3.error(STRING_ERROR, timeout=self.seconds)
 
         data = {x: getattr(glucose_reading, x) for x in self.placeholders}
-        data["datetime"] = data["datetime"].isoformat()
+        data["datetime"] = data["datetime"].astimezone().isoformat()
         return data
 
     def _get_next_datetime(self, data):
         last_datetime = datetime.fromisoformat(data["datetime"])
         next_datetime = last_datetime + timedelta(seconds=self.seconds)
-        return (next_datetime - datetime.now()).total_seconds()
+        return (next_datetime - datetime.now(timezone.utc)).total_seconds()
 
     def dexcom(self):
         glucose_data = self._get_glucose_data()
