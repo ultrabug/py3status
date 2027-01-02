@@ -176,7 +176,7 @@ class Py3status:
             self.active = 0
 
         # reset the cycle time
-        self._cycle_time = time.time() + self.cycle
+        self._cycle_time = self.py3.time_in(self.cycle)
 
     def _get_timezone(self, tz):
         """
@@ -192,19 +192,15 @@ class Py3status:
             return "?"
         return zone
 
-    def _change_active(self, diff):
-        self.active = (self.active + diff) % len(self.format)
+    def _set_active(self, active):
+        self.active = active % len(self.format)
         # reset the cycle time
-        self._cycle_time = time.time() + self.cycle
-        # save the active format
-        timezone = self.format[self.active]
-        self.py3.storage_set("timezone", timezone)
+        self._cycle_time = self.py3.time_in(self.cycle)
 
     def clock(self):
         # cycling
-        if self.cycle and time.time() >= self._cycle_time:
-            self._change_active(1)
-            self._cycle_time = time.time() + self.cycle
+        if self.cycle and time.monotonic() >= self._cycle_time:
+            self._set_active(self.active + 1)
 
         # update our times
         times = {}
@@ -277,7 +273,9 @@ class Py3status:
         Switch the displayed module or pass the event on to the active module
         """
         if event["button"] == self.button_reset:
-            self._change_active(0)
+            self._set_active(0)
+            # save the active format, cycling doesn't
+            self.py3.storage_set("timezone", self.format[self.active])
         elif event["button"] == self.button_change_time_format:
             self.active_time_format += 1
             if self.active_time_format >= len(self.format_time):
@@ -286,7 +284,8 @@ class Py3status:
             time_format = self.format_time[self.active_time_format]
             self.py3.storage_set("time_format", time_format)
         elif event["button"] == self.button_change_format:
-            self._change_active(1)
+            self._set_active(self.active + 1)
+            self.py3.storage_set("timezone", self.format[self.active])
 
 
 if __name__ == "__main__":
