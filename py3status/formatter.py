@@ -577,7 +577,6 @@ class Block:
         enough = False
         output = []
         valid = None
-
         if self.commands.show:
             valid = True
         if self.parent and self.commands.soft and _if is None:
@@ -597,12 +596,15 @@ class Block:
                     output.append(item.text)
                 elif isinstance(item, Block):
                     sub_valid, sub_output = item.render(get_params, module)
-                    if sub_valid is None:
+                    if isinstance(sub_output, Block):
                         output.append(sub_output)
                     else:
                         output.extend(sub_output)
-                valid = valid or sub_valid
-        if not valid:
+                # True: has a value, False: a value is missing, None: only text.
+                # a value shows the block, otherwise a missing one hides it.
+                if sub_valid or valid is None:
+                    valid = sub_valid
+        if valid is False:
             if self.next_block:
                 valid, output = self.next_block.render(get_params, module, _if=self.commands._if)
             elif self.parent is None and ((not self.next_block and enough) or self.base_block):
@@ -658,7 +660,7 @@ class Block:
                     continue
                 for other in output[index + 1 :]:
                     if other and not isinstance(other, Block):
-                        valid, _output = item.render(get_params, module, _if=True)
+                        _valid, _output = item.render(get_params, module, _if=True)
                         if _output and _output != last_block:
                             last_block = _output
                             out.extend(_output)

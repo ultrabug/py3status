@@ -60,13 +60,13 @@ conky date {
 # display diskio read, write, etc
 order += "conky diskio"
 conky diskio {
-    format = 'Disk IO [\?color=darkgray&show sda] '
+    format = 'Disk IO [\?color=darkgray sda] '
     format += '[\?color=lightskyblue '
     format += '{diskio_read sda}/{diskio_write sda} '
     format += '({diskio sda})]'
 
     # format += ' '
-    # format += '[\?color=darkgray&show sdb] '
+    # format += '[\?color=darkgray sdb] '
     # format += '[\?color=lightskyblue '
     # format += '{diskio_read sdb}/{diskio_write sdb} '
     # format += '({diskio sdb})]'
@@ -190,15 +190,15 @@ conky cpu {
 # show more examples, many outputs
 order += "conky info"
 conky info {
-    format = '[\?color=title&show OS] [\?color=output {distribution}] '
-    format += '[\?color=title&show CPU] [\?color=output {cpu cpu0}%] '
-    format += '[\?color=title&show MEM] '
+    format = '[\?color=title OS] [\?color=output {distribution}] '
+    format += '[\?color=title CPU] [\?color=output {cpu cpu0}%] '
+    format += '[\?color=title MEM] '
     format += '[\?color=output {mem}/{memmax} ({memperc}%)] '
-    format += '[\?color=title&show HDD] [\?color=output {fs_used_perc}%] '
-    format += '[\?color=title&show Kernel] [\?color=output {kernel}] '
-    format += '[\?color=title&show Loadavg] [\?color=output {loadavg 1}] '
-    format += '[\?color=title&show Uptime] [\?color=output {uptime}] '
-    format += '[\?color=title&show Freq GHZ] [\?color=output {freq_g}]'
+    format += '[\?color=title HDD] [\?color=output {fs_used_perc}%] '
+    format += '[\?color=title Kernel] [\?color=output {kernel}] '
+    format += '[\?color=title Loadavg] [\?color=output {loadavg 1}] '
+    format += '[\?color=title Uptime] [\?color=output {uptime}] '
+    format += '[\?color=title Freq GHZ] [\?color=output {freq_g}]'
     color_title = '#ffffff'
     color_output = '#00bfff'
 }
