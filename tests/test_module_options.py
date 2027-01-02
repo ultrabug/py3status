@@ -27,7 +27,7 @@ def test_nothing_configured():
 @pytest.mark.parametrize(
     "settings, error",
     [
-        ({"min_width": "a"}, TypeError),
+        ({"min_width": 1.5}, TypeError),
         ({"min_width": 1, "align": "up"}, ValueError),
         ({"separator_block_width": "a"}, TypeError),
         ({"min_length": "a"}, TypeError),
