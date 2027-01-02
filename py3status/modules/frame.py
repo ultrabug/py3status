@@ -1,4 +1,4 @@
-"""
+r"""
 Group modules and treat them as a single one.
 
 This can be useful for example when adding modules to a group and you wish two
@@ -13,7 +13,8 @@ Configuration parameters:
     format: Display format to use (default '{output}')
     format_button_closed: Format for the button when frame open (default '+')
     format_button_open: Format for the button when frame closed (default '-')
-    format_separator: show separators between items;
+    format_module: display format for each module (default '{output}')
+    format_module_separator: show separators between items;
         booleans control native separators (default True)
     open: If button then the frame can be set to be open or close
         (default True)
@@ -21,9 +22,13 @@ Configuration parameters:
 Format placeholders:
     {button} If used a button will be used that can be clicked to hide/show
         the contents of the frame.
-    {output} The output of the modules in the frame
-    {output_xxx} The output of the module xxx (even if the button is currently
-        toggled off).
+    {output} The output of the modules in the frame, each formatted with
+        format_module
+
+format_module placeholders:
+    {name} The module name, eg tztime
+    {instance} The module instance, eg la
+    {output} The output of the module
 
 Examples:
 ```
@@ -31,7 +36,7 @@ Examples:
 # We also have a button to hide/show the content
 frame time {
     format = '{output}{button}'
-    format_separator = ' '  # have space instead of usual i3bar separator
+    format_module_separator = ' '
 
     tztime la {
         format = "LA %H:%M"
@@ -47,6 +52,20 @@ frame time {
     }
 }
 
+# Label each module with its instance
+frame time {
+    format_module = '[\?color=darkgray {instance} ]{output}'
+
+    tztime la {
+        format = "%H:%M"
+        timezone = "America/Los_Angeles"
+    }
+    tztime ny {
+        format = "%H:%M"
+        timezone = "America/New_York"
+    }
+}
+
 # Define a group which shows volume and battery info or the current time.
 # The frame, volume_status and battery_level modules are named to prevent
 # them clashing with any other defined modules of the same type.
@@ -56,17 +75,6 @@ group {
         battery_level {}
     }
     time {}
-}
-
-# Define a group where the button is colored only if sub module has some output
-frame ipv6 {
-    format = "[\\?if=output_ipv6 {output}{button}|\\?color=#bad {output}{button}]"
-    open = false
-
-    ipv6 {
-        format_up = "%ip"
-        format_down = ""
-    }
 }
 ```
 
@@ -94,16 +102,26 @@ class Py3status:
     format = "{output}"
     format_button_closed = "+"
     format_button_open = "-"
-    format_separator = True
+    format_module = "{output}"
+    format_module_separator = True
     open = True
 
     class Meta:
         container = True
+        deprecated = {
+            "rename": [
+                {
+                    "param": "format_separator",
+                    "new": "format_module_separator",
+                    "msg": "obsolete parameter use `format_module_separator`",
+                }
+            ]
+        }
 
     def post_config_hook(self):
         # migrate separator config
-        if self.format_separator is None:
-            self.format_separator = True
+        if self.format_module_separator is None:
+            self.format_module_separator = True
         self.urgent = False
         if not self.py3.format_contains(self.format, "button"):
             self.open = True
@@ -116,51 +134,36 @@ class Py3status:
         if not self.items:
             return {"full_text": "", "cached_until": self.py3.CACHE_FOREVER}
 
-        # get the child modules output.
-        composites = {}
-        new_output = []
-        for item in self.items:
-            output = self.py3.get_output(item)
-            for block in output:
-                composites["output_" + block["name"]] = block["full_text"]
-            new_output.append(output)
-        output = self.py3.safe_join(self.format_separator, new_output)
+        output = []
         if self.open:
-            urgent = False
-        else:
-            urgent = self.urgent
+            new_output = []
+            for item in self.items:
+                name, _, instance = item.partition(" ")
+                output = self.py3.composite_create(self.py3.get_output(item))
+                module = {"name": name, "instance": instance, "output": output}
+                new_output.append(self.py3.safe_format(self.format_module, module))
+            output = self.py3.safe_join(self.format_module_separator, new_output)
 
+        button = None
         if self.py3.format_contains(self.format, "button"):
-            if self.open:
-                format_control = self.format_button_open
-            else:
-                format_control = self.format_button_closed
+            text = self.format_button_open if self.open else self.format_button_closed
+            button = {"full_text": text, "index": "button"}
 
-            button = {"full_text": format_control, "index": "button"}
-        else:
-            button = None
-
-        composites.update(
-            {
-                "output": self.py3.composite_create(output if self.open else []),
-                "button": self.py3.composite_create(button),
-            }
-        )
-        output = self.py3.safe_format(self.format, composites)
-        response = {"cached_until": self.py3.CACHE_FOREVER, "full_text": output}
-
-        if urgent:
-            response["urgent"] = urgent
-
+        composites = {
+            "output": self.py3.composite_create(output),
+            "button": self.py3.composite_create(button),
+        }
+        response = {
+            "cached_until": self.py3.CACHE_FOREVER,
+            "full_text": self.py3.safe_format(self.format, composites),
+        }
+        if self.urgent and not self.open:
+            response["urgent"] = True
         return response
 
     def on_click(self, event):
-        """
-        Switch the displayed module or pass the event on to the active module
-        """
-        if event["button"] == self.button_toggle:
-            # we only toggle if button was used
-            if event.get("index") == "button" and self.py3.is_my_event(event):
+        if event["button"] == self.button_toggle and event["index"] == "button":
+            if self.py3.is_my_event(event):
                 self.urgent = False
                 self.open = not self.open
 
