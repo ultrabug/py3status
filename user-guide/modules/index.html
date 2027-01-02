@@ -1508,6 +1508,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#treblecross" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        treblecross
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#twitch" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -9410,6 +9421,59 @@ tmux {
 </code></pre>
 <p><strong>author</strong> Felix Morgner &lt;felix.morgner@gmail.com&gt;</p>
 <p><strong>license</strong> 3-clause-BSD</p>
+<h2 id="treblecross">treblecross</h2>
+<p><img alt="treblecross example 0" src="../screenshots/treblecross-0.png" /></p>
+<p><img alt="treblecross example 1" src="../screenshots/treblecross-1-inverse.png" /></p>
+<p>Play py3status's first game module. It's the only game in town.</p>
+<p>Treblecross is a degenerate tic-tac-toe variant. The game is an octal game,
+played on a one-dimensional board and both players play using the same piece
+(an X or a black chip). Each player on their turn plays a piece in an
+unoccupied board space. In standard play, the player who creates a line of
+three pieces wins. In inverse (misere) play, that player loses.</p>
+<p>Configuration parameters:</p>
+<ul>
+<li>
+<p><code>board_size</code> specify number of spaces, or None for random <em>(default None)</em></p>
+</li>
+<li>
+<p><code>button_action</code> mouse button to play a piece <em>(default 1)</em></p>
+</li>
+<li>
+<p><code>button_reset</code> mouse button to reset the game <em>(default 3)</em></p>
+</li>
+<li>
+<p><code>format</code> display format for this module
+    <em>(default '{variant}{format_board}{result}')</em></p>
+</li>
+<li>
+<p><code>format_space</code> display format for board spaces
+    <em>(default '|[\?if=occupied <em>X</em>|___]|')</em></p>
+</li>
+<li>
+<p><code>format_space_separator</code> show separators between items;
+    booleans control native separators <em>(default '')</em></p>
+</li>
+<li>
+<p><code>variant</code> specify standard, inverse, or None for random <em>(default None)</em></p>
+</li>
+</ul>
+<p>Format placeholders:</p>
+<ul>
+<li>
+<p><code>{format_board}</code> game board made of spaces</p>
+</li>
+<li>
+<p><code>{result}</code> game result, eg WIN, LOSE</p>
+</li>
+<li>
+<p><code>{variant}</code> game variant, eg Standard, Inverse</p>
+</li>
+</ul>
+<p>format_space placeholders:</p>
+<ul>
+<li><code>{occupied}</code> True when a piece is on the board space</li>
+</ul>
+<p><strong>author</strong> lasers</p>
 <h2 id="twitch">twitch</h2>
 <p><img alt="twitch example 0" src="../screenshots/twitch-0.png" /></p>
 <p><img alt="twitch example 1" src="../screenshots/twitch-1-offline.png" /></p>
