@@ -246,3 +246,47 @@ def test_no_syntax_warnings():
         line += "\n".join(errors)
         print(line)
         assert False
+
+
+def test_format_checked_once():
+    # these read the format string, so a module only needs them once
+    py3_methods = {
+        "format_contains",
+        "get_color_names_list",
+        "get_placeholder_formats_list",
+        "get_placeholders_list",
+        "get_replacements_list",
+        "update_placeholder_formats",
+    }
+    # methods that run once (and again on reset), not on every update
+    allowed = {"post_config_hook", "pomodoro._init"}
+    skip_files = ["__init__.py"]
+    errors = []
+
+    for _file in get_module_files(skip_files):
+        tree = ast.parse(_file.read_text(), filename=str(_file))
+        for node in tree.body:
+            if not (isinstance(node, ast.ClassDef) and node.name == "Py3status"):
+                continue
+            for method in node.body:
+                if not isinstance(method, ast.FunctionDef):
+                    continue
+                if method.name in allowed or f"{_file.stem}.{method.name}" in allowed:
+                    continue
+                for call in ast.walk(method):
+                    if (
+                        isinstance(call, ast.Call)
+                        and isinstance(call.func, ast.Attribute)
+                        and call.func.attr in py3_methods
+                    ):
+                        errors.append(
+                            f"Module `{_file}` calls `{call.func.attr}()` in "
+                            f"`{method.name}()` (line {call.lineno}), check it "
+                            "once in `post_config_hook()` instead"
+                        )
+
+    if errors:
+        line = "Format checked on every update error(s) detected!\n\n"
+        line += "\n".join(errors)
+        print(line)
+        assert False
