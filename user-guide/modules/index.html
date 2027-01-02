@@ -958,17 +958,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#hddtemp" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        hddtemp
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#hueshift" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5242,98 +5231,6 @@ group disks {
 </ul>
 <p><strong>author</strong> Aaron Fields (spirotot [at] gmail.com)</p>
 <p><strong>license</strong> BSD</p>
-<h2 id="hddtemp">hddtemp</h2>
-<p><img alt="hddtemp example 0" src="../screenshots/hddtemp-0.png" /></p>
-<p><img alt="hddtemp example 1" src="../screenshots/hddtemp-1-path.png" /></p>
-<p><img alt="hddtemp example 2" src="../screenshots/hddtemp-2-temperatures.png" /></p>
-<p>Display hard drive temperatures.</p>
-<p>hddtemp is a small utility with daemon that gives the hard drive temperature
-via S.M.A.R.T. (Self-Monitoring, Analysis, and Reporting Technology). This
-module requires the user-defined hddtemp daemon to be running at all times.</p>
-<p>Configuration parameters:</p>
-<ul>
-<li>
-<p><code>cache_timeout</code> refresh interval for this module <em>(default 10)</em></p>
-</li>
-<li>
-<p><code>format</code> display format for this module <em>(default '{format_hdd}')</em></p>
-</li>
-<li>
-<p><code>format_hdd</code> display format for hard drives
-    <em>(default '{name} [\?color=temperature {temperature}°{unit}]')</em></p>
-</li>
-<li>
-<p><code>format_hdd_separator</code> show separators between items;
-    booleans control native separators <em>(default ' ')</em></p>
-</li>
-<li>
-<p><code>thresholds</code> specify color thresholds to use
-    <em>(default [(19, 'skyblue'), (24, 'deepskyblue'), (25, 'lime'),
-    (41, 'yellow'), (46, 'orange'), (51, 'red'), (56, 'tomato')])</em></p>
-</li>
-</ul>
-<p>Format placeholders:</p>
-<ul>
-<li><code>{format_hdd}</code> format for hard drives</li>
-</ul>
-<p>format_hdd placeholders:</p>
-<ul>
-<li>
-<p><code>{name}</code>        name, eg ADATA SP550</p>
-</li>
-<li>
-<p><code>{path}</code>        path, eg /dev/sda</p>
-</li>
-<li>
-<p><code>{temperature}</code> temperature, eg 32</p>
-</li>
-<li>
-<p><code>{unit}</code>        temperature unit, eg C</p>
-</li>
-</ul>
-<p>Color thresholds:</p>
-<ul>
-<li><code>xxx</code> print a color based on the value of <code>xxx</code> placeholder</li>
-</ul>
-<p>Requires:</p>
-<ul>
-<li><code>hddtemp</code> utility to monitor hard drive temperatures</li>
-</ul>
-<p>Bible of HDD failures:
-    Hard disk temperatures higher than 45°C led to higher failure rates.
-    Temperatures lower than 25°C led to higher failure rates as well.
-    Aging hard disk drives (3 years and older) were much more prone to
-    failure when their average temperatures were 40°C and higher.</p>
-<pre><code>Hard disk manufacturers often state the operating temperatures of
-their hard disk drives to be between 0°C to 60°C. This can be misleading
-because what they mean is that your hard disk will function at these
-temperatures, but it doesn't tell you anything about how long they are
-going to survive at this range.
-</code></pre>
-<p>Backblaze:
-    There is not a correlation between operating temperature and failure rates.
-    The one exception is the Seagate Barracuda 1.5TB drives, which fail slightly
-    more when they run warmer. As long as you run drives well within their
-    allowed range of operating temperatures, keeping them cooler doesn’t matter.
-    https://www.backblaze.com/blog/hard-drive-temperature-does-it-matter/</p>
-<p>Examples:</p>
-<pre><code># show temperatures only
-hddtemp {
-    format = 'HDD {format_hdd}'
-    format_hdd = '\?color=temperature {temperature}°C'
-}
-
-# show paths instead of names
-hddtemp {
-    format_hdd = '{path} [\?color=temperature {temperature}°{unit}]'
-}
-
-# show more colors
-hddtemp {
-    gradients = True
-}
-</code></pre>
-<p><strong>author</strong> lasers</p>
 <h2 id="hueshift">hueshift</h2>
 <p><img alt="hueshift example 0" src="../screenshots/hueshift-0.png" /></p>
 <p><img alt="hueshift example 1" src="../screenshots/hueshift-1-neutral.png" /></p>
