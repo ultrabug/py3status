@@ -292,7 +292,8 @@ class Py3status:
                 r.get("POWER_SUPPLY_CURRENT_NOW", r.get("POWER_SUPPLY_VOLTAGE_NOW")),
             )
             remaining_energy = r.get("POWER_SUPPLY_ENERGY_NOW", r.get("POWER_SUPPLY_CHARGE_NOW"))
-            current_now = r.get("POWER_SUPPLY_CURRENT_NOW", r.get("POWER_SUPPLY_POWER_NOW", 0))
+            power_now = r.get("POWER_SUPPLY_POWER_NOW")
+            current_now = r.get("POWER_SUPPLY_CURRENT_NOW", 0)
             voltage_now = r.get("POWER_SUPPLY_VOLTAGE_NOW", 0)
 
             # missing values may indicate this is not a battery and should be skipped
@@ -319,7 +320,10 @@ class Py3status:
                     time_in_secs = remaining_energy / present_rate * 3600
                 battery["time_remaining"] = self._seconds_to_hms(time_in_secs)
 
-            battery["power"] = current_now * voltage_now / 10**12
+            if power_now is not None:
+                battery["power"] = power_now / 10**6
+            else:
+                battery["power"] = current_now * voltage_now / 10**12
 
             battery_list.append(battery)
         return battery_list
