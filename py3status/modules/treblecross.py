@@ -53,6 +53,8 @@ class Py3status:
     variant = None
 
     def post_config_hook(self):
+        if isinstance(self.variant, str):
+            self.variant = self.variant.lower()
         if self.variant not in (None, 'standard', 'inverse'):
             raise ValueError('variant must be standard, inverse, or None')
         self._random_board_size = self.board_size is None
