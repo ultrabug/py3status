@@ -1,5 +1,8 @@
 # This file contains various useful constants for py3status
 
+# default module cache timeout in seconds (see argparsers.py's -t/--timeout)
+CACHE_TIMEOUT_DEFAULT = 60
+
 GENERAL_DEFAULTS = {
     "color_bad": "#FF0000",
     "color_degraded": "#FFFF00",
@@ -44,14 +47,14 @@ LOGGING_LOG_FILE_CONFIG = {
 }
 
 LOGGING_LOG_LEVELS = {
-    'CRITICAL': 50,
-    'FATAL': 50,
-    'ERROR': 40,
-    'WARN': 30,
-    'WARNING': 30,
-    'INFO': 20,
-    'DEBUG': 10,
-    'NOTSET': 0,
+    "CRITICAL": 50,
+    "FATAL": 50,
+    "ERROR": 40,
+    "WARN": 30,
+    "WARNING": 30,
+    "INFO": 20,
+    "DEBUG": 10,
+    "NOTSET": 0,
 }
 
 MAX_NESTING_LEVELS = 4

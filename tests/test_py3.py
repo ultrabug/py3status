@@ -4,7 +4,6 @@ from py3status.composite import Composite
 from py3status.formatter import Formatter
 from py3status.py3 import Py3
 
-
 py3 = Py3()
 
 
@@ -45,6 +44,7 @@ def test_config_color_resolution(monkeypatch):
     assert not py3.is_color(disabled_color)
     assert Py3(MockModule({})).COLOR_HIDDEN == "hidden"
     assert Py3(MockModule({})).COLOR_NOTACOLOR is None
+
 
 def test_safe_join():
     safe_py3 = Py3()

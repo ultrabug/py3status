@@ -78,20 +78,17 @@ type = ["default"]
 [tool.hatch.envs.style]
 detached = true
 dependencies = [
-    "black",
-    "isort",
     "ruff",
 ]
 
 [tool.hatch.envs.style.scripts]
 check = [
-    "isort --check-only --diff py3status",
-    "black -q --check --diff py3status",
-    "ruff check py3status",
+    "ruff format --check --diff py3status tests",
+    "ruff check py3status tests",
 ]
 format = [
-    "isort -q py3status",
-    "black -q py3status",
+    "ruff check -q --select I --fix py3status tests",
+    "ruff format -q py3status tests",
 ]
 
 [tool.pytest.ini_options]
@@ -99,24 +96,29 @@ filterwarnings = [
     "ignore::SyntaxWarning",
 ]
 
-[tool.black]
-line-length = 100
-skip-string-normalization = true
-target-version = ["py311"]
-
-[tool.isort]
-profile = "black"
-line_length = 100
-
 [tool.ruff]
 line-length = 100
 lint.select = ["E4", "E7", "E9", "F"]
 lint.ignore = ["E501"]
-lint.extend-select = ["G004"]
+lint.extend-select = ["G004", "I"]
+format.docstring-code-format = true
 
 [tool.hatch.envs.docs]
 dependencies = [
-    "mkdocs-material>=9.4.5",
-    "Pillow>=3.4.2",
-    "fonttools==4.24.4",
+    "zensical",
+    "mkdocstrings-python",
+    "mkdocs-macros-plugin",
+    "Pillow",
+    "fonttools",
+]
+
+[tool.hatch.envs.docs.scripts]
+generate = "python -m py3status.autodoc {args}"
+build = [
+    "generate",
+    "zensical build",
+]
+serve = [
+    "generate --no-screenshots",
+    "zensical serve {args}",
 ]

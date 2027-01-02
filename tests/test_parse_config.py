@@ -4,12 +4,12 @@ import pytest
 
 import py3status.parse_config as parse_config
 
-CONFIG = '''\
+CONFIG = """\
 order += "static_string"
 static_string {
     format = "café"
 }
-'''
+"""
 
 DETECTED_CONFIGS = [
     (CONFIG.encode("latin-1"), b"iso-8859-1"),
@@ -21,14 +21,14 @@ DETECTED_CONFIGS = [
 
 
 def test_parenthesized_string_concatenation():
-    config = '''\
+    config = """\
 static_string {
     format = (
         "string1"
         "string2"
     )
 }
-'''
+"""
 
     parser = parse_config.ConfigParser(config, None)
     parser.parse()
@@ -37,11 +37,11 @@ static_string {
 
 
 def test_parenthesized_tuple_unchanged():
-    config = '''\
+    config = """\
 static_string {
     value = ("string1", "string2")
 }
-'''
+"""
 
     parser = parse_config.ConfigParser(config, None)
     parser.parse()
