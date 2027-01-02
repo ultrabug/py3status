@@ -1,0 +1,5 @@
+/* Bold the top-level nav groups, also in the mobile drawer, where
+   navigation.expand shows them as collapsible groups. */
+.md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link {
+  font-weight: 700;
+}

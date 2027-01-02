@@ -450,7 +450,7 @@ class Py3statusWrapper:
         Search configured include directories for user provided modules.
 
         path_included_modules: {
-            'weather_yahoo': ('~/i3/py3status/', 'weather_yahoo.py')
+            'my_weather': ('~/i3/py3status/', 'my_weather.py')
         }
         """
         path_included_modules = {}
@@ -526,9 +526,9 @@ class Py3statusWrapper:
         Load the given modules from the list (contains instance name) with
         respect to the discoverable modules dict.
 
-        modules_list: ['weather_yahoo paris', 'pewpew', 'net_rate']
+        modules_list: ['my_weather paris', 'pewpew', 'net_rate']
         discoverable_modules: {
-            'weather_yahoo': ('/etc/py3status.d/', 'weather_yahoo.py'),
+            'my_weather': ('/etc/py3status.d/', 'my_weather.py'),
             'pewpew': ('entry_point', <Py3Status class>),  # entry-point module
         }
         """

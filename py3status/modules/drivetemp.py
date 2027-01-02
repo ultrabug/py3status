@@ -49,7 +49,7 @@ Backblaze:
     https://www.backblaze.com/blog/hard-drive-temperature-does-it-matter/
 
 Examples:
-```
+```py3status
 # show device paths instead of names
 drivetemp {
     format_drive = '[/dev/{device}|{name}] [\?color=temp {temp}°C]'

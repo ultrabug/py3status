@@ -8,6 +8,8 @@ import sys
 import threading
 from pathlib import Path
 
+from py3status.argparsers import Parser
+
 logger = logging.getLogger(__name__)
 
 
@@ -55,89 +57,61 @@ def _get_socket_paths():
 
 MAX_SIZE = 1024
 
-CLICK_EPILOG = """
-examples:
-    button:
-        # send a left/middle/right click
-        py3-cmd click --button 1 dpms      # left
-        py3-cmd click --button 2 sysdata   # middle
-        py3-cmd click --button 3 pomodoro  # right
+CLICK_EXAMPLES = """\
+button:
+  # send a left/middle/right click
+  py3-cmd click --button 1 dpms      # left
+  py3-cmd click --button 2 sysdata   # middle
+  py3-cmd click --button 3 pomodoro  # right
 
-        # send a up/down click
-        py3-cmd click --button 4 volume_status  # up
-        py3-cmd click --button 5 volume_status  # down
+  # send a up/down click
+  py3-cmd click --button 4 volume_status  # up
+  py3-cmd click --button 5 volume_status  # down
 
-    index:
-        # toggle button in frame module
-        py3-cmd click --button 1 --index button frame  # left
+index:
+  # toggle button in frame module
+  py3-cmd click --button 1 --index button frame  # left
 
-        # change modules in group module
-        py3-cmd click --button 5 --index button group  # down
+  # change modules in group module
+  py3-cmd click --button 5 --index button group  # down
 
-        # change time units in timer module
-        py3-cmd click --button 4 --index hours timer    # up
-        py3-cmd click --button 4 --index minutes timer  # up
-        py3-cmd click --button 4 --index seconds timer  # up
+  # change time units in timer module
+  py3-cmd click --button 4 --index hours timer    # up
+  py3-cmd click --button 4 --index minutes timer  # up
+  py3-cmd click --button 4 --index seconds timer  # up
 
-    height, modifiers, relative_x, relative_y, width, x, y:
-        # py3-cmd allows users to specify click events with
-        # more options. however, there are no modules that
-        # uses the aforementioned options.
+height, modifiers, relative_x, relative_y, width, x, y:
+  # py3-cmd allows users to specify click events with
+  # more options. however, there are no modules that
+  # uses the aforementioned options.
 """
-DOCSTRING_EPILOG = """
-examples:
-    check:
-        # check one or more docstrings
-        py3-cmd docstring --check clock loadavg xrandr
+LIST_EXAMPLES = """\
+# list one or more modules
+py3-cmd list clock loadavg xrandr  # full
+py3-cmd list coin* git* window*    # fnmatch
+py3-cmd list [a-e]*                # abcde
 
-        # check all docstrings
-        py3-cmd docstring --check
-
-    diff:
-        # show diff docstrings
-        py3-cmd docstring --diff
-
-    update:
-        # update one or more docstrings
-        py3-cmd docstring --update clock loadavg xrandr
-
-        # update modules according to README.md
-        py3-cmd docstring --update modules
+# list all modules
+py3-cmd list --all
 """
-LIST_EPILOG = """
-examples:
-    list:
-        # list one or more modules
-        py3-cmd list clock loadavg xrandr  # full
-        py3-cmd list coin* git* window*    # fnmatch
-        py3-cmd list [a-e]*                # abcde
+REFRESH_EXAMPLES = """\
+# refresh all instances of the wifi module
+py3-cmd refresh wifi
 
-        # list all modules
-        py3-cmd list --all
+# refresh multiple modules
+py3-cmd refresh coin_market github weather_owm
 
-        # show full (i.e. docstrings)
-        py3-cmd list vnstat uname -f
+# refresh a module with instance name
+py3-cmd refresh "weather_owm chicago"
+
+# refresh all modules
+py3-cmd refresh --all
 """
-REFRESH_EPILOG = """
-examples:
-    refresh:
-        # refresh all instances of the wifi module
-        py3-cmd refresh wifi
-
-        # refresh multiple modules
-        py3-cmd refresh coin_market github weather_yahoo
-
-        # refresh a module with instance name
-        py3-cmd refresh "weather_yahoo chicago"
-
-        # refresh all modules
-        py3-cmd refresh --all
-"""
-EPILOGS = {
-    "refresh": REFRESH_EPILOG,
-    "list": LIST_EPILOG,
-    "docstring": DOCSTRING_EPILOG,
-    "click": CLICK_EPILOG,
+# shown as each subcommand's "examples:" help section
+EXAMPLES = {
+    "refresh": REFRESH_EXAMPLES,
+    "list": LIST_EXAMPLES,
+    "click": CLICK_EXAMPLES,
 }
 INFORMATION = [
     ("V", "version", "show version number and exit"),
@@ -145,10 +119,8 @@ INFORMATION = [
 ]
 SUBPARSERS = [
     ("click", "click modules", "+"),
-    ("docstring", "docstring utility", "*"),
     ("list", "list modules", "*"),
     ("refresh", "refresh modules", "*"),
-    # ('exec', 'execute methods', '+'),
 ]
 CLICK_OPTIONS = [
     ("button", "specify a button number (default %(default)s)"),
@@ -165,14 +137,16 @@ LIST_OPTIONS = [
     ("", "all", "show all modules"),
     ("", "core", "show core modules"),
     ("", "user", "show user modules"),
-    ("f", "full", "show full (i.e. docstrings)"),
-]
-DOCSTRING_OPTIONS = [
-    ("check", "check docstrings"),
-    ("diff", "diff docstrings"),
-    ("update", "update docstrings"),
 ]
 REFRESH_OPTIONS = [("all", "refresh all modules")]
+# i3bar mouse button numbers (on_click, py3-cmd click)
+BUTTON_NUMBERS = {
+    "left click": 1,
+    "middle click": 2,
+    "right click": 3,
+    "scroll up": 4,
+    "scroll down": 5,
+}
 
 
 class CommandRunner:
@@ -314,56 +288,32 @@ class CommandServer(threading.Thread):
                 self.py3_wrapper.report_exception("command failed")
 
 
-def command_parser():
+def build_command_parser():
     """
-    build and return our command parser
+    build our command parser without parsing anything
+    returns the parser and a dict of its subparsers
     """
-
-    class Parser(argparse.ArgumentParser):
-        # print usages and exit on errors
-        def error(self, message):
-            print(f"\x1b[1;31merror: \x1b[0m{message}")
-            self.print_help()
-            self.exit(1)
-
-        # hide choices on errors
-        def _check_value(self, action, value):
-            if action.choices is not None and value not in action.choices:
-                raise argparse.ArgumentError(action, f"invalid choice: '{value}'")
 
     # make parser
-    parser = Parser(formatter_class=argparse.RawTextHelpFormatter)
+    parser = Parser(prog="py3-cmd", formatter_class=argparse.RawTextHelpFormatter)
 
     # parser: add verbose, version
     for short, name, msg in INFORMATION:
         parser.add_argument(f"-{short}", f"--{name}", action="store_true", help=msg)
 
-    # make subparsers // ALIAS_DEPRECATION: remove metavar later
-    metavar = "{click,list,refresh}"
-    subparsers = parser.add_subparsers(dest="command", metavar=metavar)
+    # make subparsers
+    subparsers = parser.add_subparsers(dest="command")
     sps = {}
 
-    # subparsers: add click, list, refresh... hide docstring
-    data = {"formatter_class": argparse.RawTextHelpFormatter}
+    # subparsers: add click, list, refresh. The examples are a section of
+    # their own, not an epilog, so "examples:" is a real heading - colored
+    # like "options:" where argparse colors help (Python 3.14+)
     for name, msg, nargs in SUBPARSERS:
-        data.update({"epilog": EPILOGS[name], "help": msg})
-        # don't show docstring in py3-cmd --help
-        if name in ["docstring"]:
-            del data["help"]
-        sps[name] = subparsers.add_parser(name, **data)
+        sps[name] = subparsers.add_parser(
+            name, help=msg, formatter_class=argparse.RawTextHelpFormatter
+        )
         sps[name].add_argument(nargs=nargs, dest="module", help="module name")
-
-    # ALIAS_DEPRECATION: subparsers: add click (aliases)
-    buttons = {
-        "leftclick": 1,
-        "middleclick": 2,
-        "rightclick": 3,
-        "scrollup": 4,
-        "scrolldown": 5,
-    }
-    for name in sorted(buttons):
-        sps[name] = subparsers.add_parser(name)
-        sps[name].add_argument(nargs="+", dest="module", help="module name")
+        sps[name].add_argument_group("examples", EXAMPLES[name])
 
     # click subparser: add button, index, width, height, relative_{x,y}, x, y
     sp = sps["click"]
@@ -378,19 +328,13 @@ def command_parser():
         else:
             sp.add_argument(arg, metavar="INT", type=int, help=msg)
 
-    # docstring subparser: add check, diff, update
-    sp = sps["docstring"]
-    for name, msg in DOCSTRING_OPTIONS:
-        arg = f"--{name}"
-        sp.add_argument(arg, action="store_true", help=msg)
-
     # refresh subparser: add all
     sp = sps["refresh"]
     for name, msg in REFRESH_OPTIONS:
         arg = f"--{name}"
         sp.add_argument(arg, action="store_true", help=msg)
 
-    # list subparser: add all, core, user, full
+    # list subparser: add all, core, user
     sp = sps["list"]
     for short, name, msg in LIST_OPTIONS:
         name = f"--{name}"
@@ -399,6 +343,15 @@ def command_parser():
             sp.add_argument(short, name, action="store_true", help=msg)
         else:
             sp.add_argument(name, action="store_true", help=msg)
+
+    return parser, sps
+
+
+def command_parser():
+    """
+    build our command parser and parse the args
+    """
+    parser, sps = build_command_parser()
 
     # parse args, post-processing
     options = parser.parse_args()
@@ -416,24 +369,15 @@ def command_parser():
         else:
             options.modifiers = []
     elif options.command == "refresh":
-        # refresh all
-        # ALL_DEPRECATION
         if options.module is None:
             options.module = []
-        # end
-        valid = False
-        if options.all:  # keep this
+        if options.all:
             options.command = "refresh_all"
             options.module = []
-            valid = True
-        if "all" in options.module:  # remove this later
-            options.command = "refresh_all"
-            options.module = []
-            valid = True
-        if not options.module and not valid:
+        elif not options.module:
             sps["refresh"].error("missing positional or optional arguments")
-    elif options.command in ["list", "docstring"]:
-        parse_list_or_docstring(options, sps)
+    elif options.command == "list":
+        parse_list(options, sps)
         parser.exit()
     elif options.version:
         # print version
@@ -446,24 +390,14 @@ def command_parser():
     elif not options.command:
         parser.error("too few arguments")
 
-    # ALIAS_DEPRECATION
-    alias = options.command in buttons
-
     # py3-cmd click 3 dpms ==> py3-cmd click --button 3 dpms
     new_modules = []
     for index, name in enumerate(options.module):
         if name.isdigit():
-            if alias:
-                continue
             if not index:  # zero index
                 options.button = int(name)
         else:
             new_modules.append(name)
-
-    # ALIAS_DEPRECATION: Convert (click) aliases to buttons
-    if alias:
-        options.button = buttons[options.command]
-        options.command = "click"
 
     if options.command == "click" and not new_modules:
         sps[options.command].error("too few arguments")
@@ -472,9 +406,9 @@ def command_parser():
     return options
 
 
-def parse_list_or_docstring(options, sps):
+def parse_list(options, sps):
     """
-    Handle py3-cmd list and docstring options.
+    Handle py3-cmd list options.
     """
     import py3status.docstrings as docstrings
 
@@ -498,30 +432,11 @@ def parse_list_or_docstring(options, sps):
     modules = [Path(x).stem for x in config["module"]]
 
     # list module names and details
-    if config["command"] == "list":
-        tests = [not config[x] for x in ["all", "user", "core"]]
-        if all([not modules] + tests):
-            msg = "missing positional or optional arguments"
-            sps["list"].error(msg)
-        docstrings.show_modules(config, modules)
-
-    # docstring formatting and checking
-    elif config["command"] == "docstring":
-        if config["check"]:
-            docstrings.check_docstrings(False, config, modules)
-        elif config["diff"]:
-            docstrings.check_docstrings(True, config, None)
-        elif config["update"]:
-            if not modules:
-                msg = "missing positional arguments or `modules`"
-                sps["docstring"].error(msg)
-            if "modules" in modules:
-                docstrings.update_docstrings()
-            else:
-                docstrings.update_readme_for_modules(modules)
-        else:
-            msg = "missing positional or optional arguments"
-            sps["docstring"].error(msg)
+    tests = [not config[x] for x in ["all", "user", "core"]]
+    if all([not modules] + tests):
+        msg = "missing positional or optional arguments"
+        sps["list"].error(msg)
+    docstrings.show_modules(config, modules)
 
 
 def send_command():
