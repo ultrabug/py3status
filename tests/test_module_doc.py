@@ -16,7 +16,10 @@ import re
 from collections import OrderedDict
 from pathlib import Path
 
-from py3status.docstrings import core_module_docstrings
+import py3status
+from py3status.docstrings import bundled_module_files, core_module_docstrings
+
+PACKAGE_ROOT = Path(py3status.__file__).resolve().parent
 
 IGNORE_MODULE = []
 
@@ -39,9 +42,6 @@ AST_LITERAL_TYPES = {
     "NameConstant": "value",
     "Constant": "value",
 }
-
-MODULE_PATH = Path(__file__).resolve().parent.parent / "py3status" / "modules"
-
 
 def docstring_params(docstring):
     """
@@ -95,6 +95,24 @@ def docstring_params(docstring):
     return params, obsolete
 
 
+def _resolve_import_source(module_name):
+    """
+    If `module_name` (an `ast.ImportFrom.module`) is one of our own,
+    resolve it to the file it names, so a constant it defines can be
+    read via ast like any constant assigned directly in the importing
+    module.
+
+    We only chase our own package: a third-party import may need a
+    dependency that isn't installed, which is exactly what parsing via
+    ast instead of importing is meant to avoid.
+    """
+    if module_name is None or not module_name.startswith("py3status."):
+        return None
+    rel = Path(*module_name.split(".")[1:])
+    candidate = (PACKAGE_ROOT / rel).with_suffix(".py")
+    return candidate if candidate.is_file() else None
+
+
 def get_module_attributes(path):
     """
     Get the attributes from the module from the ast.  We use ast because this
@@ -103,6 +121,7 @@ def get_module_attributes(path):
     """
     names = {}
     attributes = OrderedDict()
+    seen_imports = set()
 
     def get_values(source, dest, extra=None):
         """
@@ -164,6 +183,19 @@ def get_module_attributes(path):
                     attr = line.targets[0].id
                     value = line.value
                     dest[attr] = get_value(value)
+            elif isinstance(line, ast.ImportFrom):
+                # follow `from py3status.x import NAME` too, so a shared constant documents
+                # as its value rather than None
+                src = _resolve_import_source(line.module)
+                if src is None or src in seen_imports:
+                    continue
+                seen_imports.add(src)
+                with src.open() as f:
+                    imported_tree = ast.parse(f.read(), "")
+                imported_names = {}
+                get_values(imported_tree.body, imported_names)
+                wanted = {alias.asname or alias.name for alias in line.names}
+                dest.update({n: v for n, v in imported_names.items() if n in wanted})
 
     with path.open() as f:
         tree = ast.parse(f.read(), "")
@@ -226,13 +258,13 @@ def _gen_diff(source, target, source_label="Source", target_label="Target"):
 def check_docstrings():
     all_errors = []
     docstrings = core_module_docstrings()
+    paths = {path.stem: path for path in bundled_module_files()}
     for module_name in sorted(docstrings):
         errors = []
         if module_name in IGNORE_MODULE:
             continue
 
-        path = MODULE_PATH / f"{module_name}.py"
-        mod_config = get_module_attributes(path)
+        mod_config = get_module_attributes(paths[module_name])
 
         params, obsolete = docstring_params(docstrings[module_name])
 

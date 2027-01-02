@@ -44,11 +44,16 @@ Download = "https://github.com/ultrabug/py3status/tags"
 Homepage = "https://github.com/ultrabug/py3status"
 
 [project.scripts]
-py3status = "py3status:main"
+py3status = "py3status.__main__:main"
 py3-cmd = "py3status.command:send_command"
 
 [tool.hatch.version]
 path = "py3status/version.py"
+
+[tool.hatch.build]
+exclude = [
+    "/py3status/i3status/tests",
+]
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -116,7 +121,20 @@ lint.extend-select = ["G004"]
 
 [tool.hatch.envs.docs]
 dependencies = [
-    "mkdocs-material>=9.4.5",
-    "Pillow>=3.4.2",
-    "fonttools==4.24.4",
+    "zensical",
+    "mkdocstrings-python",
+    "mkdocs-macros-plugin",
+    "Pillow",
+    "fonttools",
+]
+
+[tool.hatch.envs.docs.scripts]
+generate = "python -m py3status.autodoc {args}"
+build = [
+    "generate",
+    "zensical build",
+]
+serve = [
+    "generate --no-screenshots",
+    "zensical serve {args}",
 ]
