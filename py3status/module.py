@@ -11,6 +11,7 @@ from types import FunctionType
 from py3status.composite import Composite
 from py3status.constants import MARKUP_LANGUAGES, ON_ERROR_VALUES, POSITIONS
 from py3status.formatter import Formatter
+from py3status.helpers import get_instance_name, get_module_name
 from py3status.log import module_logger_name
 from py3status.profiling import profile
 from py3status.py3 import ModuleErrorException, Py3
@@ -25,18 +26,11 @@ def make_quotes(options):
 
 def _exec_file(name, path):
     """
-    Run the file at path as module `name`, as the deprecated loader.load_module()
-    did: a new module sits in sys.modules while it runs, and is taken back out if
-    running it fails; a name already in sys.modules is run again in that module.
+    Run the file at path as a new module `name`, as the deprecated loader.load_module()
+    did for a name not yet in sys.modules: the module sits in sys.modules while it
+    runs, and is taken back out if running it fails, so no half-loaded module is left.
     """
     spec = spec_from_file_location(name, path)
-    module = sys.modules.get(name)
-    if module is not None:
-        module.__spec__ = spec
-        module.__loader__ = spec.loader
-        module.__file__ = spec.origin
-        spec.loader.exec_module(module)
-        return module
     module = module_from_spec(spec)
     sys.modules[name] = module
     try:
@@ -75,8 +69,8 @@ class Module:
         self.method = None
         self.module_class = instance
         self.module_full_name = module
-        self.module_inst = "".join(module.split(" ")[1:])
-        self.module_name = module.split(" ")[0]
+        self.module_inst = get_instance_name(module)
+        self.module_name = get_module_name(module)
         self.on_error = None
         self.output = {}
         self.prevent_refresh = False
@@ -138,7 +132,18 @@ class Module:
         """
         if filepath.suffix != ".py":
             return None
-        py_mod = _exec_file(filepath.stem, filepath.as_posix())
+        name = filepath.stem
+        marker = "__py3status_file__"  # marks the modules we loaded
+        existing = sys.modules.get(name)
+        if existing is not None and not getattr(existing, marker, False):
+            # something we didn't load owns this name (eg the stdlib time vs a
+            # user's time.py): running the file over it would break it
+            name = f"py3status_{name}"
+        # a file we loaded earlier under this name is simply replaced, so a
+        # later module of the same name overwrites the earlier one
+        sys.modules.pop(name, None)
+        py_mod = _exec_file(name, filepath.as_posix())
+        setattr(py_mod, marker, True)
         klass = getattr(py_mod, cls.EXPECTED_CLASS, None)
         return klass() if klass is not None else None
 

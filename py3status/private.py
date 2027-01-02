@@ -1,6 +1,8 @@
 import base64
 import inspect
 
+from py3status.helpers import get_module_name
+
 
 class Private:
     """
@@ -20,7 +22,7 @@ class Private:
     def __init__(self, encoded, module_name):
         self._decoded = False
         self._encoded = encoded
-        self._module_name = module_name.split(" ")[0]
+        self._module_name = get_module_name(module_name)
         self._private = "***"  # this is used when the user is untrusted
         self._value = "encrypted"
 
@@ -98,6 +100,8 @@ def catch_factory(attr):
         # go through the stack to see how we came through the code
         for frame in stack[2:]:
             mod = inspect.getmodule(frame[0])
+            if mod is None:  # eg python -m's own startup code
+                continue
             if remote and mod.__name__.split(".")[-1] == s._module_name:
                 # the call to an external module started in the correct module
                 # so allow this usage

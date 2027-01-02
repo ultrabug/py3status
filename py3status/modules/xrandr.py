@@ -189,6 +189,7 @@ class Py3status:
         self.displayed = None
         self.max_width = 0
         self.layout = None
+        self.wm_msg = self.py3.get_config("wm.msg")
 
     def _get_layout(self):
         """
@@ -389,10 +390,10 @@ class Py3status:
                     if not workspace:
                         continue
                     # switch to workspace
-                    cmd = f'{self.py3.get_wm_msg()} workspace "{workspace}"'
+                    cmd = f'{self.wm_msg} workspace "{workspace}"'
                     self.py3.command_run(cmd)
                     # move it to output
-                    cmd = '{} move workspace to output "{}"'.format(self.py3.get_wm_msg(), output)
+                    cmd = f'{self.wm_msg} move workspace to output "{output}"'
                     self.py3.command_run(cmd)
                     # log this
                     self.py3.log(f"moved workspace {workspace} to output {output}")
