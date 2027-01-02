@@ -470,14 +470,29 @@ class Py3:
             if module_info:
                 module_info["module"].force_update()
 
+    def get_config(self, name):
+        """
+        Return a supported py3status configuration value. Supported names:
+        `module.testing` (`True` when the module runs under module_test),
+        `wm.name`, `wm.msg` (eg `"swaymsg"`) and `wm.nag` (eg `"swaynag"`).
+        Raises `ValueError` for any other name.
+        """
+        if name == "module.testing":
+            return bool(self._py3_wrapper.config.get("testing"))
+        if name in ("wm.name", "wm.msg", "wm.nag"):
+            return self._py3_wrapper.config["wm"][name.removeprefix("wm.")]
+        raise ValueError(f"Unsupported config `{name}`")
+
     def get_wm_msg(self):
         """
+        Deprecated, use get_config("wm.msg") instead.
+
         Return the control program of the current window manager.
 
         On i3, will return "i3-msg"
         On sway, will return "swaymsg"
         """
-        return self._py3_wrapper.config["wm"]["msg"]
+        return self.get_config("wm.msg")
 
     def get_output(self, module_name):
         """
